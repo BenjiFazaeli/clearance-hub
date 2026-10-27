@@ -1,0 +1,36 @@
+# Clearance repositories. ops/bootstrap.sh clones any that are missing into $CLEARANCE_ROOT.
+# Releases of other repos pin clearance-core by tag; clearance-core v0.0.1 is the first tag.
+owner: BenjiFazaeli
+repos:
+  - name: clearance-hub
+    url: https://github.com/BenjiFazaeli/clearance-hub.git
+    default_branch: main
+    pinned_tag: null
+  - name: clearance-core
+    url: https://github.com/BenjiFazaeli/clearance-core.git
+    default_branch: main
+    pinned_tag: v0.0.1
+  - name: clearance-sim
+    url: https://github.com/BenjiFazaeli/clearance-sim.git
+    default_branch: main
+    pinned_tag: null
+  - name: clearance-policies
+    url: https://github.com/BenjiFazaeli/clearance-policies.git
+    default_branch: main
+    pinned_tag: null
+  - name: clearance-vlm
+    url: https://github.com/BenjiFazaeli/clearance-vlm.git
+    default_branch: main
+    pinned_tag: null
+  - name: clearance-scoring
+    url: https://github.com/BenjiFazaeli/clearance-scoring.git
+    default_branch: main
+    pinned_tag: null
+  - name: clearance-runner
+    url: https://github.com/BenjiFazaeli/clearance-runner.git
+    default_branch: main
+    pinned_tag: null
+  - name: clearance-eval
+    url: https://github.com/BenjiFazaeli/clearance-eval.git
+    default_branch: main
+    pinned_tag: null

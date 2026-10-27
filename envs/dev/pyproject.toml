@@ -1,0 +1,31 @@
+[project]
+name = "clearance-dev-env"
+version = "0.0.1"
+description = "Shared development environment: every Clearance package, editable"
+requires-python = "==3.13.*"
+dependencies = [
+    "clearance-hub",
+    "clearance-core",
+    "clearance-sim",
+    "clearance-policies",
+    "clearance-vlm",
+    "clearance-scoring",
+    "clearance-runner",
+    "clearance-eval",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+clearance-hub = { path = "../..", editable = true }
+clearance-core = { path = "../../../clearance-core", editable = true }
+clearance-sim = { path = "../../../clearance-sim", editable = true }
+clearance-policies = { path = "../../../clearance-policies", editable = true }
+clearance-vlm = { path = "../../../clearance-vlm", editable = true }
+clearance-scoring = { path = "../../../clearance-scoring", editable = true }
+clearance-runner = { path = "../../../clearance-runner", editable = true }
+clearance-eval = { path = "../../../clearance-eval", editable = true }

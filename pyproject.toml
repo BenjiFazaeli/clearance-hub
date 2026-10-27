@@ -1,0 +1,33 @@
+[project]
+name = "clearance-hub"
+version = "0.0.1"
+description = "Hub for the Clearance workspace: repo manifest, bootstrap scripts, Slurm and Hermes harness, shared agent rules, exported specifications, and the progress and decision logs"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/clearance_hub"]
+
+[tool.ruff]
+target-version = "py310"
+src = ["src", "tests"]
+extend-exclude = ["envs", "serve"]
+
+[tool.ruff.lint]
+# Pinned so results do not shift with ruff's default rule set.
+select = ["E4", "E7", "E9", "F", "W", "I", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "conformance: simulator conformance suite; runs only when CLEARANCE_SIM_BACKEND is set",
+    "gpu: needs a GPU",
+]

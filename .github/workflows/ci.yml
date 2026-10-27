@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: clearance-hub
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - name: Sync
+        working-directory: clearance-hub
+        run: uv sync --frozen
+      - name: Ruff
+        working-directory: clearance-hub
+        run: uv run --frozen ruff check
+      - name: Fast tests (CPU only)
+        working-directory: clearance-hub
+        run: uv run --frozen pytest -q -m "not conformance and not gpu"
+      - name: Boundaries
+        working-directory: clearance-hub
+        env:
+          CLEARANCE_ALLOW_PROTECTED: ${{ contains(github.event.pull_request.labels.*.name, 'human-approved') && '1' || '0' }}
+        run: uv run --frozen python scripts/check_boundaries.py
