@@ -4,7 +4,7 @@ Workspace setup on PACE ICE, 2026-10-26. Owner: `BenjiFazaeli`. Partner: none gi
 
 **Layout:** everything is on scratch. Repos: `/storage/ice1/5/6/mfazaeli3/DML_F26/main_proj/clearance-*`; environments, caches, tools, configs and state under `/storage/ice1/5/6/mfazaeli3/` (see "Relocation to scratch" below). Run commands from the workspace directory after `source clearance-hub/ops/env.sh`.
 
-**Status: stopped in Phase 4.** Check 4.4 (LIBERO determinism) failed; see below. Phase 5 (commit, push, CI, tag `clearance-core v0.0.1`) has not run. Nothing has been committed or pushed; the eight GitHub repos are empty.
+**Status:** scaffold pushed (Phase 5 done). LIBERO determinism (check 4.4) fails and is recorded as a blocker (`PROGRESS.md`, clearance-sim issue #1); `clearance-sim` is not tagged. CI for the six repos that depend on `clearance-core` waits on the `CLEARANCE_CI_TOKEN` secret.
 
 ## Phase 0: Preflight
 
@@ -147,18 +147,39 @@ Left in home, not created by this setup: your `~/.gitconfig` `[user]` block, `~/
 
 Afterwards the workspace parent folder was renamed to `DML_F26`; the old name contained a space (owner request: spaces break quoting through Hermes SSH and `srun`, and Slurm output paths). All environments were rebuilt and Phase 4 rerun; results below.
 
+## Rename (spaces removed from the workspace path)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Folder renamed | PASS | Workspace now `/storage/ice1/5/6/mfazaeli3/DML_F26/main_proj` |
+| Old path absent | PASS | Searching every repo (including `.git`) and every environment for the old folder name finds nothing |
+| Environments rebuilt | PASS | dev 4 s, libero 5 s (+ asset copy), serve 7 s |
+| Phase 4 rerun | same as above | All fast tests, ruff, boundaries, hooks, `import vllm` pass; LIBERO render passes; determinism fails identically (step 0, max abs diff 0.189, 20/20 steps) |
+| Entry points cd + source `env.sh` | PASS | `in-workbench.sh` remote shell runs `cd <workspace> && source clearance-hub/ops/env.sh`; `workbench.sbatch` does `cd` to the workspace and sources it; `AGENTS.md`, `cron.md` and the hub README start every shell with `cd <workspace> && source clearance-hub/ops/env.sh` |
+| `in-workbench.sh` live test | PASS | Run from `/tmp` under `env -i` (no env vars beyond HOME/PATH/USER), against this session's job 6619907 as a stand-in workbench (state file removed afterwards): landed in `clearance-sim` with the libero env and scratch `HF_HOME`; an argument with a space arrived intact; exit code 7 propagated |
+
+Not touched: `/storage/ice1/5/6/mfazaeli3/DML_F26/hybrid-control-demo` (a separate project that moved with the parent folder). Its `.venv` records the old absolute path and needs `uv sync` in that project.
+
 ## Phase 5: Commit and report
 
-Not run (stopped after the Phase 4 failure).
+| Check | Result | Evidence |
+|---|---|---|
+| Blocker recorded | DONE | `PROGRESS.md` rows 1 and 2; issue https://github.com/BenjiFazaeli/clearance-sim/issues/1; `clearance-sim/README.md` status line (conformance suite not passing for LIBERO) |
+| Commit `Initial scaffold` on `main`, push | PASS | core `a6529f2`, hub `c08f429`, sim `21811bd`, policies `19bd8f8`, vlm `7034e69`, scoring `dedd756`, runner `523b4a9`, eval `028b519`; remote heads match; default branch `main` everywhere |
+| CI: clearance-core | PASS | run 40426601077 (Python 3.8) |
+| CI: clearance-hub | PASS | run 40426600979 |
+| CI: sim, policies, vlm, scoring, runner, eval | FAIL (setup, not code) | Fails at the sibling `actions/checkout` of `clearance-core`: `Input required and not supplied: token`. Needs secret `CLEARANCE_CI_TOKEN` (human action item). Runs: sim 40426606594, policies 40426608606, vlm 40426613206, scoring 40426614715, runner 40426618536, eval 40426622232 |
+| Tag `clearance-core v0.0.1` | PASS | annotated tag on `a6529f2`, pushed |
+| Tag `clearance-sim` | NOT TAGGED (by decision) | Blocked until LIBERO determinism passes |
 
 ## Human action items
 
-1. Decide how to handle the LIBERO determinism failure (above): accept it as a known adapter requirement and continue to Phase 5, or have it fixed first.
+1. LIBERO determinism: diagnosis in progress (clearance-sim issue #1).
 2. Export the 7 spec documents as Markdown into `clearance-specs-in/` in the workspace directory. None exist yet. Then rerun Phase 2.3 (copy, `chmod a-w`, `INDEX.md`) and fill the stubbed interfaces from the spec.
 3. Write the Stage A golden cases in `clearance-scoring/tests/golden/`.
 4. Create `/storage/ice1/5/6/mfazaeli3/.config/clearance/claude-token.env` (mode 600) for headless Claude Code. Also install the `claude` CLI on ICE: it is not on PATH.
-5. Create a GitHub secret `CLEARANCE_CI_TOKEN` (fine-grained token with read access to `clearance-core`) in the 7 repos that depend on `clearance-core`. Without it their CI cannot check out the sibling repo.
+5. **Blocks CI for 6 repos:** create a GitHub secret `CLEARANCE_CI_TOKEN` (fine-grained token with read access to `clearance-core`) in the 7 repos that depend on `clearance-core`. Without it their CI cannot check out the sibling repo.
 6. Configure Hermes on the laptop: terminal backend SSH to ICE, starting from a local clone of `clearance-hub` (`AGENTS.md`).
 7. Confirm the VLM model ID (`CLEARANCE_VLM_MODEL` for `ops/workbench.sbatch`).
 8. Partner: give their GitHub username to invite them, then confirm they accepted the invitations.
-9. Optional: decide whether to remove the pre-existing home items listed under "Relocation to scratch" (notably `~/.cache/uv`, 12 GB of your 30 GB home quota).
+9. Run `uv sync` in `DML_F26/hybrid-control-demo` (its `.venv` has the old path).
