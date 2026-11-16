@@ -131,3 +131,10 @@ Format:
 - Why: owner decision of 2026-11-16. The recompute premise is guarded in the logging checks: every episode log must store the inputs to recompute a margin offline (states, chunks, noise seeds and keys, geometry and its sources), checked per episode by `clearance_sim.state_log.check_recompute_inputs` in `check_robolab_log.py`, so a later numeric fix is a re-score, never a re-run, for episodes no runtime layer acted on.
 - Impact: diagnostic rollouts may be scored with the agent-written module once its pull request is merged; anything online-margin-dependent waits for `tests/golden/`.
 - Follow-up (owner): author the golden values before packages 6, 7 and 9.
+
+## 2026-11-16: An agent commit swept the owner's spec export into the protected docs/spec/
+- Repo / milestone: clearance-hub / margin module documentation
+- What deviates: `docs/spec/` is a protected path whose contents only humans commit. Commit `7922b4d` on `agent/2026-11-16` included `docs/spec/clearance-spec-v1.0.1.md` because an agent staged with `git add -A` after the owner placed the file. The committed blob is byte-identical to the owner's file (sha256 `32a83a237e2f...` on both). The file is untracked again in the follow-up commit (`git rm --cached`; the on-disk file is untouched), `.gitignore` now excludes `docs/spec/clearance-spec-*.md` from sweeps, and the branch's net diff against `origin/main` under `docs/spec/` is empty. The blob remains in the branch's history until the owner squashes or rebases at merge.
+- Why: agent mistake; the pre-edit hook guards Edit/Write, not git staging.
+- Impact: none on content. `check_boundaries.py` flagged it, which is how it was caught.
+- Follow-up (owner): commit the spec export to `docs/spec/` yourself (and drop the `.gitignore` line then, if you prefer); squash-merge the pull request so the transient blob does not land on main's history.

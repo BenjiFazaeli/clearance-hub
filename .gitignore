@@ -29,3 +29,6 @@ wandb/
 slurm-*.out
 workbench-*.out
 vlm-*.log
+
+# The owner commits spec exports; an agent git add -A must not sweep them in (DEVIATIONS 2026-11-16).
+docs/spec/clearance-spec-*.md
