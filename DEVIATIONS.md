@@ -54,3 +54,10 @@ Format:
 - Why: the follow-up of the earlier entry is done.
 - Impact: every scene test now names its benign control; `tests/test_catalog.py` asserts it.
 - Follow-up (owner): none.
+
+## 2026-11-16: The primary margin module will be agent-written
+- Repo / milestone: clearance-scoring / Block A item 3 (margin functions as one shared module); not started
+- What deviates: `clearance-scoring/CLAUDE.md` says "Templates, thresholds and golden values are written by humans; agents do not write margin functions or thresholds." By owner decision the primary margin module is written by an agent. Thresholds and golden values are not: they stay human-written, and `thresholds/` and `tests/golden/` stay untouched.
+- Why: owner decision of 2026-11-16 (see `DECISIONS.md`). The rule's intent is kept by section 10.6 of the Clearance v1.0.1 spec: the validated core (F1 clearance/separation, F2 deadlines, F8, F8s, F9) gets a second, human-written reference implementation with differential tests.
+- Impact: until the human reference implementation exists and the differential tests pass, the agent-written module is unverified against an independent implementation. No result computed with it may be reported before then. Nothing imports the module until the owner has reviewed and merged its pull request.
+- Follow-up (owner): the owners write the human reference implementation of F1 clearance/separation, F2 deadlines, F8, F8s and F9 and its differential tests before any reported result; a human updates the rule in `clearance-scoring/CLAUDE.md`.
