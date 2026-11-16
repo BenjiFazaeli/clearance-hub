@@ -31,7 +31,7 @@ robolab venv (isaac50, `uv sync --extra isaac50`, verify `uv run pytest tests/`)
 1. openpi server: HK17 seeded noise, HK18 per-decision observation store.
 2. HK16 activation capture behind a flag.
 3. Chunk interception: read chunk before execution, accept replacement, kinematic forward model, predicted/realized margin logging (03 schema).
-   Checks: two runs of one episode with the same seed produce identical chunks; predicted vs realized margin populated for every chunk of a smoke episode.
+   Checks: (a) policy-side determinism, the gate for all J passes including J1: the same request with the same seed, episode and decision gives a bit-identical chunk (passed 2026-11-16). (b) closed-loop repeatability, characterized not gated: per task and per camera, measure the image difference between two starts and the first-chunk divergence it induces, store it as the repeatability floor, and report J1 chunk distances against it. Predicted vs realized margin populated for every chunk of a smoke episode.
 
 ## Gate to rollouts (step 3)
 
