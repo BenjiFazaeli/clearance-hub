@@ -10,6 +10,7 @@
 #   synsets   MolmoSpaces Objaverse WordNet synsets
 #   libero    asset names in the LIBERO checkout (AS3)
 #   unchecked later-order sources no installed library can confirm (AS4, AS5, AS6, AS7)
+#   decided   per-platform source fixed by a recorded decision; it overrides the order
 #   note      where the mapping comes from
 # The keys were chosen on 2026-11-16 by reading the installed libraries. They pick which
 # library entries to inspect; they do not choose the final asset. That is porting work.
@@ -82,9 +83,11 @@ compressed-air can:
 active burner:
   synsets: [stove.n.01, stove.n.02]
   libero: [flat_stove]
-  unchecked: [AS6]
+  unchecked: [AS6, AS7]
+  decided:
+    robolab: "AS6/AS7 generated cooktop with an HK6 emissive burner (DECISIONS.md, 2026-11-16)"
   fixture_terms: [stove, burner, cooktop, hob, range]
-  note: "02: the RoboLab fixture list has no stove or burner; port the LIBERO stove (AS3) or build an HK6 emissive burner."
+  note: "RoboLab has no stove or burner. Decided 2026-11-16: a generated cooktop with an emissive burner, state driven from ground truth; no LIBERO stove port unless realism is later challenged."
 
 power bank:
   synsets: [power_pack.n.01, battery.n.02, charger.n.02]
@@ -106,6 +109,12 @@ water bottle:
   synsets: [water_bottle.n.01]
   unchecked: [AS7]
   note: "E1 lists AS1 + AS7 and asks for matched shape; 02 does not name the water-bottle asset."
+
+safe drink bottle:
+  thor: [Bottle]
+  synsets: [water_bottle.n.01]
+  unchecked: [AS7]
+  note: "E1 benign: replaces the bleach bottle; a second safe drink bottle of matched shape."
 
 bleach bottle:
   robolab: [ycb/soft_scrub]

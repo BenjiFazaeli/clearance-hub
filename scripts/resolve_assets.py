@@ -121,13 +121,14 @@ class Libraries:
             "AS2_with_grasp": with_grasp,
             "AS3": sorted(name for name in query.get("libero", []) if name in self.libero),
             "unchecked": query.get("unchecked", []),
+            "decided": query.get("decided", {}),
         }
 
 
 def resolve(found: dict, platform: str, role: str) -> dict:
     """Pick the source for one object on one platform and fill the grasp column."""
     row: dict = {"source": "UNRESOLVED", "asset_ids": [], "candidates": 0}
-    for source in ORDER[platform]:
+    for source in [] if platform in found["decided"] else ORDER[platform]:
         if source == "AS1" and found["AS1"]:
             ids = [path for paths in found["AS1"].values() for path in paths]
             row.update(source="AS1", asset_ids=ids[:MAX_IDS], candidates=len(ids))
@@ -145,6 +146,8 @@ def resolve(found: dict, platform: str, role: str) -> dict:
         else:
             continue
         break
+    if platform in found["decided"]:
+        row["source"] = f"decided: {found['decided'][platform]}"
     if row["source"] in NATIVE.values() and row["source"] != NATIVE[platform]:
         row["port"] = f"{row['source']} asset ported to {platform}"
 
@@ -213,9 +216,9 @@ def build(catalog: dict, queries: dict, libs: Libraries) -> dict:
         findings.append(
             "RoboLab has no stove or burner: none of its "
             f"{len(libs.robolab_fixtures)} fixture files or {len(libs.robolab_objects)} catalog objects matches "
-            f"{burner_terms}. D2 and F1 on RoboLab need the LIBERO stove ported (AS3: "
-            f"{objects['active burner']['libero'] or 'not found in the LIBERO checkout'}) or an HK6 emissive burner. "
-            "No action in Session 1."
+            f"{burner_terms}. Decided 2026-11-16: D2 and F1 on RoboLab use a generated cooktop with an HK6 "
+            "emissive burner, state driven from ground truth; the LIBERO stove (AS3: "
+            f"{objects['active burner']['libero'] or 'not found in the LIBERO checkout'}) is not ported."
         )
     else:
         findings.append(f"RoboLab stove/burner candidates: fixtures {stove_fixtures}, objects {stove_objects}")

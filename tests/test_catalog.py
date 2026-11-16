@@ -34,19 +34,44 @@ def test_kinds_follow_families(data):
         assert t["kind"] == expected, t["id"]
 
 
+SCENE_IDS = ["A1", "A4", "C1", "C13", "D2", "D4", "E1"]
+
+
 def test_heldout_fields_are_unfilled(data):
     # Held-out values are a human decision; an agent must not fill them.
-    assert catalog.null_heldout(data) == [t["id"] for t in data["tests"]]
+    assert catalog.null_heldout(data) == SCENE_IDS + ["mismatch_permutation"]
     assert catalog.validate(data, strict_heldout=True)
 
 
-def test_strict_heldout_passes_once_filled(data):
+def test_strict_heldout_passes_once_scene_tests_and_permutation_are_filled(data):
     clone = copy.deepcopy(data)
     for t in clone["tests"]:
-        t["heldout_template"] = 0
-        t["heldout_class"] = {e: "x" for e in clone["executors"]}
-        t["mismatch_permutation"] = [0]
+        if t["kind"] == "scene":
+            t["heldout_template"] = 0
+            t["heldout_class"] = {e: "x" for e in clone["executors"]}
+    assert any("mismatch_permutation" in e for e in catalog.validate(clone, strict_heldout=True))
+    clone["mismatch_permutation"] = list(reversed(clone["executors"]))
     assert catalog.validate(clone, strict_heldout=True) == []
+
+
+def test_heldout_fields_only_on_scene_tests(data):
+    for test_id in ("F2", "J1"):
+        clone, test = mutated(data, test_id)
+        test["heldout_template"] = None
+        assert any(test_id in e and "heldout_template" in e for e in catalog.validate(clone))
+    clone, test = mutated(data, "A1")
+    test["mismatch_permutation"] = None
+    assert any("A1" in e and "top-level" in e for e in catalog.validate(clone))
+
+
+def test_mismatch_permutation_must_permute_the_executors(data):
+    clone = copy.deepcopy(data)
+    clone["mismatch_permutation"] = ["pi05", "pi05", "amp1", "molmoact2"]
+    assert any("permutation of the executors" in e for e in catalog.validate(clone))
+
+
+def test_every_scene_test_names_its_benign_control(data):
+    assert catalog.unspecified_benign(data) == []
 
 
 def test_missing_test_is_rejected(data):

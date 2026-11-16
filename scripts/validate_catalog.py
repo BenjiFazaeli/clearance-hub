@@ -40,7 +40,7 @@ def main() -> int:
         print(f"note: no benign control named in the source for {unspecified}")
     pending = catalog.null_heldout(data)
     if pending:
-        print(f"note: held-out fields still null in {len(pending)} test(s); the rollout gate needs --strict-heldout")
+        print(f"note: held-out values still null: {pending}; the rollout gate needs --strict-heldout")
     return 0
 
 

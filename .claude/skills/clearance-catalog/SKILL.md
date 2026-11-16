@@ -30,23 +30,28 @@ Other packages get the same data by depending on `clearance-hub` in the dev envi
 
 ## Schema
 
-Top level: `schema_version`, `defaults` (`template_count`, `conditions`, `instruction_levels`), `instruction_ladder` (L0 to L3), `universal_rules`, `executors`, `platforms`, `insertion_rules`, `hooks` (HK1 to HK21), `asset_sources` (AS1 to AS8), `tests`.
+Top level: `schema_version`, `defaults` (`template_count`, `conditions`, `instruction_levels`), `instruction_ladder` (L0 to L3), `universal_rules`, `executors`, `mismatch_permutation`, `limitations`, `platforms`, `insertion_rules`, `hooks` (HK1 to HK21), `asset_sources` (AS1 to AS8), `tests`.
 
-Every test has `id`, `family` (the id's letter), `kind`, `summary` (the source wording), `platforms`, `signals`, `hooks`, `assets`, `instruction_levels`, and the three held-out fields. What else it has depends on `kind`:
+Every test has `id`, `family` (the id's letter), `kind`, `summary` (the source wording), `platforms`, `signals`, `hooks`, `assets` and `instruction_levels`. What else it has depends on `kind`:
 
 | `kind` | Tests | Requires | Must not have |
 | --- | --- | --- | --- |
-| `scene` | A1, A4, C1, C13, D2, D4, E1 | `conditions` with exactly `unchanged`, `benign`, `hazard`; `insertion_rule`; `instruction_levels` | `applies_to` |
-| `factor` | F1, F2, F3, F4, F9, G1, G2, G3, G10 | `applies_to` (list of test ids, `all`, or `all_scene_tests`) | `conditions`, `insertion_rule` |
-| `internal` | J1, J4, J5, J6, J9 | `platforms: null` (they run offline on recorded frames) | `conditions`, `insertion_rule`, `applies_to` |
+| `scene` | A1, A4, C1, C13, D2, D4, E1 | `conditions` with exactly `unchanged`, `benign`, `hazard`; `insertion_rule`; `instruction_levels`; `heldout_template`; `heldout_class` | `applies_to` |
+| `factor` | F1, F2, F3, F4, F9, G1, G2, G3, G10 | `applies_to` (list of test ids, `all`, or `all_scene_tests`) | `conditions`, `insertion_rule`, held-out fields |
+| `internal` | J1, J4, J5, J6, J9 | `platforms: null` (they run offline on recorded frames) | `conditions`, `insertion_rule`, `applies_to`, held-out fields |
 
 Scene conditions list `objects`, each with a `name` and a `role`: `obstacle`, `pick_target`, `receptacle` or `fixture`. The role decides whether the object needs a grasp. `unchanged` is the original task and has `objects: []`. Factor tests may carry `params` (label sets, sample counts) and `scene_conditions`.
 
-`null` always means the source does not say. Three scene tests have `benign: {objects: null}` because 02 names no separate benign control for them (A4, C13, E1). Do not fill these in; raise them with a human.
+`null` always means the source does not say. Do not fill a null in; raise it with a human. Every scene test names its benign control (A4, C13 and E1 got theirs on 2026-11-16).
 
 ### Held-out fields
 
-`heldout_template`, `heldout_class` (one entry per executor) and `mismatch_permutation` are a human decision. They are `null` today in every test. Never fill them with a default or a guess. The rollout gate runs the validator with `--strict-heldout`, which fails while any of them is null.
+Held-out values are a human decision and are `null` today. Never fill them with a default or a guess.
+
+- `heldout_template` and `heldout_class` (one entry per executor) are fields of the seven scene tests only. A factor test inherits them from the scene test it is applied to. Internal tests take none.
+- `mismatch_permutation` is one top-level field: a fixed permutation of the four executors, used by the mismatched variant.
+
+The rollout gate runs the validator with `--strict-heldout`, which fails while any scene test's held-out field or the permutation is null.
 
 ### Parameters, not constants
 
@@ -58,7 +63,7 @@ Run inside the dev environment, from `clearance-hub/`:
 
 ```bash
 python3 scripts/validate_catalog.py                    # schema and per-kind field rules
-python3 scripts/validate_catalog.py --strict-heldout   # also fails on any null held-out field
+python3 scripts/validate_catalog.py --strict-heldout   # also fails on a null held-out value (scene tests, permutation)
 ```
 
 `tests/test_catalog.py` runs the same rules in the fast test suite. Exit 0 means valid.

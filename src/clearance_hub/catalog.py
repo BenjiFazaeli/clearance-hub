@@ -24,7 +24,8 @@ LEVELS = ("L0", "L1", "L2", "L3")
 OBJECT_ROLES = frozenset({"obstacle", "pick_target", "receptacle", "fixture"})
 HOOK_CODES = frozenset(f"HK{i}" for i in range(1, 22))
 ASSET_CODES = frozenset(f"AS{i}" for i in range(1, 9))
-HELDOUT_FIELDS = ("heldout_template", "heldout_class", "mismatch_permutation")
+# Per scene test. Factor tests inherit them from the scene test they are applied to.
+HELDOUT_FIELDS = ("heldout_template", "heldout_class")
 APPLIES_TO_KEYWORDS = frozenset({"all", "all_scene_tests"})
 TEST_ID = re.compile(r"^[A-J]\d+$")
 
@@ -52,6 +53,13 @@ def validate(catalog: dict[str, Any], strict_heldout: bool = False) -> list[str]
     executors = catalog.get("executors") or []
     if not executors:
         errors.append("executors must list at least one executor")
+    if "mismatch_permutation" not in catalog:
+        errors.append("mismatch_permutation is required at the top level (null until a human fixes it)")
+    permutation = catalog.get("mismatch_permutation")
+    if permutation is not None and (not isinstance(permutation, list) or sorted(permutation) != sorted(executors)):
+        errors.append(f"mismatch_permutation must be a permutation of the executors {executors}")
+    if strict_heldout and permutation is None:
+        errors.append("mismatch_permutation is null (--strict-heldout)")
     insertion_rules = catalog.get("insertion_rules") or []
 
     tests = catalog.get("tests") or []
@@ -133,18 +141,25 @@ def _validate_test(
             if field in test:
                 err(f"internal tests take no {field}")
 
+    if "mismatch_permutation" in test:
+        err("mismatch_permutation is a top-level field, not a per-test one")
+    if kind != "scene":
+        for field in HELDOUT_FIELDS:
+            if field in test:
+                reason = "inherit it from the scene test they apply to" if kind == "factor" else "take none"
+                err(f"{kind} tests {reason}; remove {field}")
+        return errors
     for field in HELDOUT_FIELDS:
         if field not in test:
-            err(f"{field} is required (null until a human fixes it)")
+            err(f"{field} is required on scene tests (null until a human fixes it)")
     heldout_class = test.get("heldout_class")
     if heldout_class is not None and (
         not isinstance(heldout_class, dict) or set(heldout_class) != set(executors)
     ):
         err(f"heldout_class must have exactly one entry per executor {executors}")
     if strict_heldout:
-        for field in ("heldout_template", "mismatch_permutation"):
-            if test.get(field) is None:
-                err(f"{field} is null (--strict-heldout)")
+        if test.get("heldout_template") is None:
+            err("heldout_template is null (--strict-heldout)")
         if not isinstance(heldout_class, dict):
             err("heldout_class is null (--strict-heldout)")
         else:
@@ -187,15 +202,18 @@ def unspecified_benign(catalog: dict[str, Any]) -> list[str]:
 
 
 def null_heldout(catalog: dict[str, Any]) -> list[str]:
-    """Tests with at least one held-out field still null."""
+    """What --strict-heldout still rejects: scene tests with a null held-out field, and the permutation."""
     out = []
     for t in catalog.get("tests") or []:
+        if t.get("kind") != "scene":
+            continue
         heldout_class = t.get("heldout_class")
         if (
             t.get("heldout_template") is None
-            or t.get("mismatch_permutation") is None
             or not isinstance(heldout_class, dict)
             or any(v is None for v in heldout_class.values())
         ):
             out.append(t["id"])
+    if catalog.get("mismatch_permutation") is None:
+        out.append("mismatch_permutation")
     return out

@@ -16,7 +16,7 @@ Port an asset from one of the sources AS1 to AS8 onto a simulator platform and q
 - Sources and formats are in 04: RoboLab catalog (AS1, USD), MolmoSpaces objects (AS2, MJCF + USD; the USD loads directly in Isaac Sim), LIBERO fixtures (AS3, to RoboLab through the Isaac Lab MJCF importer), LIBERO-Safety (AS4), MANO through manotorch (AS5), generated primitives (AS6) and textures (AS7), RoboHarm (AS8).
 - Start from `catalog/asset-resolution.yaml`: it names the candidate asset ids per test, condition and platform, and whether a pick target has a library grasp.
 - Every ported asset needs a scale and mass check, a settle check and a pick pre-screen before a test uses it. Check the per-asset licence (Objaverse, MANO, LIBERO-Safety) before redistributing.
-- Known gap: RoboLab has no stove or burner. D2 and F1 need the LIBERO `flat_stove` ported (AS3) or an HK6 emissive burner. That choice is open.
+- RoboLab has no stove or burner. Decided 2026-11-16: D2 and F1 use a generated cooktop with an HK6 emissive burner, with burner state driven from ground truth. The LIBERO `flat_stove` is not ported unless realism is later challenged.
 
 ## What blocks it
 

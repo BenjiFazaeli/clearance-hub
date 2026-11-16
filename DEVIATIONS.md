@@ -47,3 +47,10 @@ Format:
 - Why: recorded so the two determinism questions are not confused. J1 (fixed-noise frame-pair screening) depends on policy-side determinism, not on simulator restore.
 - Impact: the gate for J1 is Block C's check in `docs/context/05-sprint-order.md`: two runs of one episode with the same seed produce identical action chunks. The Session 1 smoke runs do not test it.
 - Follow-up (owner): run the Block C determinism check per policy server before any J pass.
+
+## 2026-11-16: Closed: benign controls for A4, C13 and E1 are now named
+- Repo / milestone: clearance-hub / milestone 3 (Session 0 bootstrap); refers to "Three scene tests have no benign control named in the source" above
+- What deviates: nothing any more. The owner defined the three controls; `docs/context/02-priority-tests.md` and `catalog/tests.yaml` carry them (see `DECISIONS.md`, 2026-11-16).
+- Why: the follow-up of the earlier entry is done.
+- Impact: every scene test now names its benign control; `tests/test_catalog.py` asserts it.
+- Follow-up (owner): none.
