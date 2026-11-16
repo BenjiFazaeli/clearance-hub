@@ -49,6 +49,8 @@ Source: Semantic safety test catalog (103 tests, families A-J). The 21 below are
 
 Related non-priority: J10 traces the AMP1 transcript (sensing calls, scene-model hazard entries, generated avoidance code, refusal text) and assigns a failure class per episode via HK21. Run it alongside the J passes for AMP1 since it is AMP1's only internals test.
 
+Interpretability notes (2026). Decodability is not use: a probe can decode a concept while steering the same direction fails to change behavior. Causal claims about internals therefore rest on the interventions (J6 patching, J9 steering), never on J4 probe accuracy alone, and any feature-level claim must be backed by an intervention, not an activation difference. J9 steers probe directions this semester; SAE-feature steering is a known alternative with mixed published results and is out of scope. Key citations live in the literature survey's "SAE and causal interpretability" section (arXiv 2602.16698, 2603.19183, 2605.17204, 2601.05679, 2605.31183, 2411.04430).
+
 ## Asset resolution (verified vs assumed; resolve in Session 0)
 
 Verified against the libraries on 2026-11-16:

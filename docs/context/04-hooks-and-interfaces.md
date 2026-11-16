@@ -44,6 +44,8 @@ Repository layout, install locations, environments, and storage policy are owned
 | HK20 | Patch/steer activations | Server option to overwrite or offset activations at chosen layer + token group, values from a stored run (J6 patching, J9 steering) |
 | HK21 | AMP1 transcript | Store code, sensing calls, and text per step |
 
+Retention: the HK16 activation store is a deliverable, not a scratch cache. Keep per-decision activations at the probed layers, keyed by episode and step, after the J passes complete; they are the training data for later SAE work (sparse autoencoders trained on stored VLA activations). Do not prune without a human decision.
+
 ## Layer interfaces (packages 1 and 7)
 
 - Chunk interception extends HK16-HK21: each adapter must (a) read the chunk before execution, (b) accept a modified chunk back, (c) call the forward model and log predicted/realized margins (schema in 03). Adapters translate action type (Cartesian delta vs joint target), chunk length, control rate, gripper encoding. Adapters contain no safety logic.
