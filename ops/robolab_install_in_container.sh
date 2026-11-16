@@ -30,7 +30,10 @@ GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --extra isaac50 --extra test
 # The pi0-family client reaches the openpi server through openpi-client (policies/pi0_family/README.md).
 # It is outside RoboLab's lock, so later runs use the env's python directly or `uv run --no-sync`.
 uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" -e "$EXT/openpi/packages/openpi-client"
+# The state logger (clearance-sim) and the episode log format (clearance-core), editable from the
+# workspace. --no-deps: they need only numpy and h5py, which RoboLab's lock already pins.
+uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" --no-deps -e "$CODE/clearance-core" -e "$CODE/clearance-sim"
 
 uv pip list --python "$UV_PROJECT_ENVIRONMENT/bin/python" --format=freeze | grep -Ei '^(isaacsim|isaaclab|robolab|torch|numpy|openpi-client|warp-lang|imageio-ffmpeg)=' || true
-"$UV_PROJECT_ENVIRONMENT/bin/python" -c "import isaaclab, robolab; print('import ok:', isaaclab.__file__, robolab.__file__)"
+"$UV_PROJECT_ENVIRONMENT/bin/python" -c "import isaaclab, robolab, clearance_core, clearance_sim; print('import ok:', isaaclab.__file__, robolab.__file__, clearance_sim.__file__)"
 du -sh "$UV_PROJECT_ENVIRONMENT"

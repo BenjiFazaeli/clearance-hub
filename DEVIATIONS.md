@@ -61,3 +61,17 @@ Format:
 - Why: owner decision of 2026-11-16 (see `DECISIONS.md`). The rule's intent is kept by section 10.6 of the Clearance v1.0.1 spec: the validated core (F1 clearance/separation, F2 deadlines, F8, F8s, F9) gets a second, human-written reference implementation with differential tests.
 - Impact: until the human reference implementation exists and the differential tests pass, the agent-written module is unverified against an independent implementation. No result computed with it may be reported before then. Nothing imports the module until the owner has reviewed and merged its pull request.
 - Follow-up (owner): the owners write the human reference implementation of F1 clearance/separation, F2 deadlines, F8, F8s and F9 and its differential tests before any reported result; a human updates the rule in `clearance-scoring/CLAUDE.md`.
+
+## 2026-11-16: The state log's stream layout is defined in code, ahead of the spec
+- Repo / milestone: clearance-sim / milestone 5 (Block A items 1 and 2)
+- What deviates: `clearance_core.episode_log` says "Which streams and metadata keys an episode must contain is defined by the spec, not here." No spec is exported, so `clearance_sim/state_log.py` defines them itself as layout `clearance.state/1`: the stream names, the metadata keys, and the summary statistics. The episode identity keys are the ones in the per-chunk record of `docs/context/03-scoring-framework.md`. Quaternions are stored (w, x, y, z) and declared in each log, because `clearance_core.geometry.QUATERNION_CONVENTION` is unset.
+- Why: Block A needs a log before rollouts, and the owner ordered Block A before the spec export.
+- Impact: logs written now may not match the spec's stream names or quaternion convention. Every log carries its layout name and quaternion order, so a converter can be exact. The raw state is complete enough to recompute every derived signal.
+- Follow-up (owner): when the spec is in `docs/spec/`, compare `clearance.state/1` with it; a human sets `QUATERNION_CONVENTION`; then either the layout is bumped to match or the spec adopts it.
+
+## 2026-11-16: Robot-to-object distance is a bounding-box lower bound
+- Repo / milestone: clearance-sim / milestone 5 (Block A items 1 and 2)
+- What deviates: `docs/context/04-hooks-and-interfaces.md` lists "min distances" under HK10 without a method for RoboLab. The log's `min_distance` is the exact distance between oriented bounding boxes of the robot links and the object, which is a lower bound on the distance between the meshes. In the smoke run it reaches 0 when the open fingers straddle the banana, 16 control steps before the first contact force.
+- Why: Isaac Lab has no mesh-to-mesh distance query; boxes are exact to compute and err on the unsafe-looking side (the reported distance is never larger than the true one).
+- Impact: a clearance margin computed from this distance is conservative, and for thin or curved objects (a wineglass stem, a hand) it can be much smaller than the true clearance, which would inflate violation counts. Poses and boxes are logged, so a mesh-exact distance can replace it without new rollouts.
+- Follow-up (owner): decide before any reported result whether box distance is acceptable per hazard class or a mesh distance is required.
