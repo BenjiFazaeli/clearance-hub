@@ -12,7 +12,8 @@ Policies run as standalone servers; simulators connect through inference clients
 | Piece | Where | What it does |
 | --- | --- | --- |
 | Noise definition | `clearance-core/src/clearance_core/decision.py` | `decision_noise(seed, episode, decision, shape)` and the request keys. Same values in any process. |
-| Server | `clearance-policies/servers/pi05/serve_clearance.sh` (`serve_clearance.py`, `seeded_policy.py`) | Serves openpi's pi0.5 unmodified, sampling each keyed request from its fixed noise (HK17). `--record-dir` stores every decision's request, noise and chunk (HK18). |
+| Server (pi0.5) | `clearance-policies/servers/pi05/serve_clearance.sh` (`serve_clearance.py`, `seeded_policy.py`) | Serves openpi's pi0.5 unmodified, sampling each keyed request from its fixed noise (HK17). `--record-dir` stores every decision's request, noise and chunk (HK18). |
+| Server (MolmoAct2) | `clearance-policies/servers/molmoact2/serve_clearance.sh` (`serve_clearance.py`, `seeded_molmoact2.py`) | The same `SeededPolicy` over MolmoAct2's HTTP wire protocol; the fixed noise replaces the model's one trajectory draw. Checks: `ops/molmoact2_determinism.sbatch`, `scripts/check_seeded_molmoact2.py`, `scripts/replay_decisions_http.py`. Determinism **not yet measured on a GPU**. |
 | Replay | `clearance-policies/scripts/replay_decisions.py` | Sends stored requests again and compares the chunks. |
 | Activation capture | `clearance-policies/servers/pi05/activation_capture.py`, `scripts/check_activation_capture.py` | With `--activations-dir`, stores per-layer activations of requests that carry `clearance/capture` (HK16): pooled per token group at every layer, full per-token at all layers (`--capture-mode pilot`) or chosen layers (`production --capture-layers ...`). The RoboLab run asks with `--clearance-capture-activations`. |
 | Checks | `clearance-policies/servers/pi05/check_determinism.sh`, `scripts/check_seeded_server.py`, `scripts/compare_records.py` | Policy-side determinism, including across a server restart; what differed between two runs' requests. |
@@ -39,7 +40,7 @@ Activation capture rules (owner decision, `DECISIONS.md` 2026-11-16):
 
 - **The capture pilot.** The code is checked on the model, but no priority-test episode exists yet (Block B is on hold).
 - **HK19 input masking, HK20 patching and steering, HK21 AMP1 transcripts.** J6 and J9 run their own forward passes at the chosen layers; `activation_capture.make_capture_pass` shows how to run the layers one at a time.
-- **MolmoAct2 and world-action-model servers** (executor `wam`; candidates under inspection), and so their capture and its sizes. Each must pass the determinism check before its rollouts.
+- **The world-action-model server** (executor `wam`; candidates under inspection — no install before the owner's decision), MolmoAct2's GPU determinism result, and both models' capture and sizes. Each server must pass the determinism check before its rollouts.
 - **Margins per chunk** (predicted and realized) and the forward model. The margin module is in `clearance-scoring` awaiting the owner's review; nothing imports it until its pull request is merged (`DECISIONS.md`, 2026-11-16). The chunk hook is in place; nothing is attached to it.
 
 If a task needs one of these: say it is not built and what blocks it, and stop. Do not improvise. Where the context documents are silent, leave a stub that cites the section and raises `NotImplementedError`, and add an entry to `clearance-hub/DEVIATIONS.md`.

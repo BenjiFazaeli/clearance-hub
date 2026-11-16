@@ -72,6 +72,7 @@ esac
 #   robolab      Python 3.11  RoboLab, Isaac Sim 5.0, Isaac Lab 2.2.0
 #   molmospaces  Python 3.11  MolmoSpaces (MuJoCo) + openpi-client
 #   simevals     Python 3.11  DROID sim-evals, used inside the Isaac Sim 5.0.0 image
+#   molmoact2    Python 3.11  MolmoAct2 policy server (torch 2.11), ops/molmoact2_install.sbatch
 #   libero_team  Python 3.8   upstream LIBERO                              dir: libero
 #   openpi_team  Python 3.11  openpi policy server                         dir: openpi
 # UV_PROJECT_ENVIRONMENT is set per environment by clearance_activate, not globally:
@@ -97,7 +98,7 @@ clearance_env_path() {
   case "$env" in
     dev) echo "$CLEARANCE_ENVS/dev" ;;
     policies) echo "$CLEARANCE_ENVS/policies" ;;
-    robolab|molmospaces|simevals) echo "$CLEARANCE_TEAM_ENVS/$env" ;;
+    robolab|molmospaces|simevals|molmoact2) echo "$CLEARANCE_TEAM_ENVS/$env" ;;
     libero_team|openpi_team) echo "$CLEARANCE_TEAM_ENVS/${env%_team}" ;;
     *) echo "$CLEARANCE_ENVS/$repo-$env" ;;
   esac
