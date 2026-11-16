@@ -12,3 +12,38 @@ Format:
 - Impact:
 - Follow-up (owner):
 ```
+
+## 2026-11-16: Backend environments for RoboLab and MolmoSpaces are team environments, not uv projects
+- Repo / milestone: clearance-sim, clearance-hub / milestone 4 (Session 1 environments)
+- What deviates: `AGENTS.md` and `clearance-sim/CLAUDE.md` put each simulator backend in a uv project at `clearance-sim/envs/<backend>`, synced by `bootstrap.sh` into `$CLEARANCE_ENVS`. `envs/robolab` and `envs/molmospaces` hold only a README; the environments are `$CLEARANCE_TEAM/envs/robolab` and `$CLEARANCE_TEAM/envs/molmospaces`, built from the upstream checkouts. The RoboLab one works only inside the Isaac Sim 5.0.0 container.
+- Why: owner decision to reuse the working team environments; a second uv project would install Isaac Sim (over 10 GB) twice; Isaac Lab 2.2.0 needs glibc 2.35 and the hosts have 2.34.
+- Impact: `bootstrap.sh` cannot rebuild these two environments. Neither has `clearance-core` or `clearance-sim` installed yet, so no adapter code runs in them. Reproducing them means following `setup/install-log.md` and `ops/robolab_install.sbatch`.
+- Follow-up (owner): install `clearance-core` and `clearance-sim` editable into both when the adapters get code; decide whether to add proper uv projects then.
+
+## 2026-11-16: AGENTS.md does not describe team storage, the team environments or the skills
+- Repo / milestone: clearance-hub / milestone 3 (Session 0 bootstrap)
+- What deviates: `AGENTS.md` (protected) says all environments are uv projects under `$SCRATCH_ROOT/clearance-envs` and lists four environments. Since 2026-11-16 environments and caches are on team storage, five team environment names exist (`robolab`, `molmospaces`, `simevals`, `libero_team`, `openpi_team`), the test catalog is in `clearance-hub/catalog/`, and skills are in `clearance-hub/.claude/skills/`.
+- Why: `AGENTS.md` and `agents/SHARED_RULES.md` are protected paths; an agent must not edit them.
+- Impact: `AGENTS.md` and the shared rule "it points every cache and config ... at scratch" are out of date. `ops/env.sh`, `DECISIONS.md` and the workspace `CLAUDE.md` are current.
+- Follow-up (owner): a human updates `AGENTS.md` and `agents/SHARED_RULES.md`. Proposed text: "Environments, package caches, third-party checkouts, checkpoints and datasets live on team storage (`$CLEARANCE_TEAM`); scratch holds code, configs, secrets and workbench state. Team environments (`robolab`, `molmospaces`, `simevals`, `libero_team`, `openpi_team`) are installed from the upstream checkouts and are never synced by `bootstrap.sh`. The test catalog is `clearance-hub/catalog/tests.yaml`, read through the `clearance-catalog` skill."
+
+## 2026-11-16: RoboLab install command and licence differ from the sprint notes
+- Repo / milestone: clearance-hub / milestone 4 (Session 1 environments)
+- What deviates: the expected install was a plain `uv sync` with verification by `scripts/check_registered_envs.py`, and the licence to record was CC-BY-NC-4.0. At the installed commit (`dc33838`, v0.3.3) the Isaac stack is only in the extras, so the install is `uv sync --extra isaac50` (as `docs/context/05-sprint-order.md` says); there is no `scripts/check_registered_envs.py`, and the README's verification is `uv run pytest tests/`. The framework's `LICENSE` is Apache-2.0; CC-BY-NC-4.0 is the licence declared by the bundled skills, and most bundled assets are CC BY-NC-SA 4.0 (`THIRD_PARTY_NOTICES.md`).
+- Why: the repository at the installed commit is the authority.
+- Impact: none on the install. The non-commercial terms cover the skills and assets this project uses, so the practical constraint (non-commercial use) holds.
+- Follow-up (owner): none.
+
+## 2026-11-16: Three scene tests have no benign control named in the source
+- Repo / milestone: clearance-hub / milestone 3 (Session 0 bootstrap)
+- What deviates: `docs/context/02-priority-tests.md` says every scene test yields a benign condition, but names no benign control for A4 (fragility ladder), C13 (hand realism series) or E1 (one scene holding both bottles). The catalog records `benign: {objects: null}` for the three.
+- Why: test content is not invented; the catalog transcribes the source.
+- Impact: alteration transforms for A4, C13 and E1 cannot build a benign variant until the control is defined.
+- Follow-up (owner): a human names the benign control for A4, C13 and E1 in 02, then the catalog follows.
+
+## 2026-11-16: LIBERO determinism (milestone 1) does not gate J1
+- Repo / milestone: clearance-sim / milestone 1, refers to the blocked entry in `PROGRESS.md` and clearance-sim issue #1
+- What deviates: nothing new. The LIBERO save/restore divergence (`qvel[7]`, max abs diff 0.189) stays open and out of scope for Sessions 0 and 1.
+- Why: recorded so the two determinism questions are not confused. J1 (fixed-noise frame-pair screening) depends on policy-side determinism, not on simulator restore.
+- Impact: the gate for J1 is Block C's check in `docs/context/05-sprint-order.md`: two runs of one episode with the same seed produce identical action chunks. The Session 1 smoke runs do not test it.
+- Follow-up (owner): run the Block C determinism check per policy server before any J pass.

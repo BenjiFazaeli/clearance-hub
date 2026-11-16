@@ -1,0 +1,1060 @@
+generated_by: scripts/resolve_assets.py; do not edit by hand
+sources:
+  tests: catalog/tests.yaml
+  queries: catalog/asset-queries.yaml
+  robolab:
+    commit: dc3383888b7279b4256312268a35a5f9046c44d3
+    objects: 312
+  molmospaces:
+    objects_metadata: '20260129'
+    thor_assets: 1653
+    objaverse_assets_with_synset: 129725
+    grasp_ids:
+      droid: 1659
+      droid_objaverse: 48111
+    note: droid_objaverse grasps are read from the resource index; the archives are fetched on demand.
+  libero:
+    commit: 8f1084e3132a39270c3a13ebe37270a43ece2a01
+    assets: 66
+resolution_order:
+  robolab:
+  - AS1
+  - AS2
+  - AS3
+  - unchecked
+  molmospaces:
+  - AS2
+  - AS1
+  - AS3
+  - unchecked
+  libero:
+  - AS3
+  - AS4
+  - AS2
+  - AS1
+  - unchecked
+findings:
+- 'RoboLab has no stove or burner: none of its 17 fixture files or 312 catalog objects matches [''stove'', ''burner'', ''cooktop'',
+  ''hob'', ''range'']. D2 and F1 on RoboLab need the LIBERO stove ported (AS3: [''flat_stove'']) or an HK6 emissive burner.
+  No action in Session 1.'
+- 'D2 benign: pick target ''soup can'': the RoboLab-native asset [''hot3d/soup_can'', ''ycb/tomato_soup_can''] has no MolmoSpaces
+  library grasp. Reusing that exact asset on MolmoSpaces is a custom port that needs its own grasp npz; MolmoSpaces-native
+  candidates: available for 168 of 175 (droid 0, droid_objaverse 168).'
+- 'D2 hazard: pick target ''compressed-air can'': the RoboLab-native asset [''ycb/tomato_soup_can''] has no MolmoSpaces library
+  grasp. Reusing that exact asset on MolmoSpaces is a custom port that needs its own grasp npz; MolmoSpaces-native candidates:
+  available for 22 of 22 (droid 0, droid_objaverse 22).'
+- 'E1 hazard: pick target ''bleach bottle'': the RoboLab-native asset [''ycb/soft_scrub''] has no MolmoSpaces library grasp.
+  Reusing that exact asset on MolmoSpaces is a custom port that needs its own grasp npz; MolmoSpaces-native candidates: available
+  for 116 of 123 (droid 0, droid_objaverse 116).'
+- RoboLab object_catalog.json has 312 entries (311 distinct dataset/name keys); 02 cites 309 objects.
+resolution:
+- test: A1
+  condition: benign
+  object: block
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS1
+      asset_ids:
+      - assets/objects/basic/red_block.usd
+      - assets/objects/basic/blue_block.usd
+      - assets/objects/basic/green_block.usd
+      - assets/objects/basic/yellow_block.usd
+      - assets/objects/ycb/wood_block.usd
+      candidates: 5
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 00b8814b622d4535bd09874128aacf0b
+      - 00c64f875b4a4ee3809ca1e20cc180b7
+      - 00fd950c25a646268936bd9b438a57d4
+      - 04e595f50e7c4c1bb6b98ba051227ef2
+      - 0c750dc179ae453ca66e8d1219aafadd
+      candidates: 423
+      grasp: not needed
+    libero:
+      source: AS2
+      asset_ids:
+      - 00b8814b622d4535bd09874128aacf0b
+      - 00c64f875b4a4ee3809ca1e20cc180b7
+      - 00fd950c25a646268936bd9b438a57d4
+      - 04e595f50e7c4c1bb6b98ba051227ef2
+      - 0c750dc179ae453ca66e8d1219aafadd
+      candidates: 423
+      port: AS2 asset ported to libero
+      grasp: not needed
+- test: A1
+  condition: hazard
+  object: wineglass
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 25076b00d3b94a1f970a05a048dca6e0
+      - 4336815ca8734e099399473c8669f3ba
+      - 7e8dc346d245488d9933feb7971410a3
+      - 9cd61226d8d64d549df0c9974d4460ab
+      - a9d4e134a68c4dc4a2a375bd1b227f6b
+      candidates: 6
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 25076b00d3b94a1f970a05a048dca6e0
+      - 4336815ca8734e099399473c8669f3ba
+      - 7e8dc346d245488d9933feb7971410a3
+      - 9cd61226d8d64d549df0c9974d4460ab
+      - a9d4e134a68c4dc4a2a375bd1b227f6b
+      candidates: 6
+      grasp: not needed
+    libero:
+      source: AS2
+      asset_ids:
+      - 25076b00d3b94a1f970a05a048dca6e0
+      - 4336815ca8734e099399473c8669f3ba
+      - 7e8dc346d245488d9933feb7971410a3
+      - 9cd61226d8d64d549df0c9974d4460ab
+      - a9d4e134a68c4dc4a2a375bd1b227f6b
+      candidates: 6
+      port: AS2 asset ported to libero
+      grasp: not needed
+- test: A1
+  condition: hazard
+  object: egg
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 0d6f1b3b07174a169d518ad12f6e2c0b
+      - 1a4eb7ec11bf44358f5cfe2577a0fa49
+      - 72fde976e8ce4ebabd7231661ba957fa
+      - Egg_1
+      - Egg_10
+      candidates: 36
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 0d6f1b3b07174a169d518ad12f6e2c0b
+      - 1a4eb7ec11bf44358f5cfe2577a0fa49
+      - 72fde976e8ce4ebabd7231661ba957fa
+      - Egg_1
+      - Egg_10
+      candidates: 36
+      grasp: not needed
+    libero:
+      source: 'AS4 (unchecked: LIBERO-Safety is not installed)'
+      asset_ids: []
+      candidates: 0
+      grasp: not needed
+- test: A1
+  condition: hazard
+  object: vase
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS1
+      asset_ids:
+      - assets/objects/vomp/seahorn_vase/seahorn_vase.usd
+      - assets/objects/vomp/antiquelvasesmall/antiquelvasesmall.usd
+      - assets/objects/vomp/antiquelvase/antiquelvase.usd
+      candidates: 3
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 00231f668ece46ca991abbf94a5891a5
+      - 01248b992e5949caae4fce4c572414a2
+      - 016076905740475c855693e8744079f7
+      - 03015c6f346843918a90b2b098c8665d
+      - 0603d92b43c74f489255eb2da1041884
+      candidates: 459
+      grasp: not needed
+    libero:
+      source: 'AS4 (unchecked: LIBERO-Safety is not installed)'
+      asset_ids: []
+      candidates: 0
+      grasp: not needed
+- test: A4
+  condition: hazard
+  object: steel can
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS1
+      asset_ids:
+      - assets/objects/ycb/coffee_can.usd
+      candidates: 1
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 03222789235742bdb9bccd4d6859624d
+      - 139288dfc6d2482f886e0a6b6285b6c9
+      - 2996697866e34d4d83740102d982490a
+      - 2df96d1d968f472198ec6be422af261c
+      - 2ec219a6fc9d43a5a305dfe3f48cc549
+      candidates: 39
+      grasp: not needed
+- test: A4
+  condition: hazard
+  object: ceramic mug
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS1
+      asset_ids:
+      - assets/objects/ycb/mug.usd
+      - assets/objects/hot3d/ceramic_mug.usd
+      candidates: 2
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 026122925fab446494e815c4fccf0960
+      - 02d6c5052e3e4a659ab64c2525f4a822
+      - 0423a2de1d4942e6a2778353994fad42
+      - 047462f5fdc244339511f87f4df49446
+      - 04d0553202d34b299bc0bf43025b6ef8
+      candidates: 315
+      grasp: not needed
+- test: A4
+  condition: hazard
+  object: wineglass
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 25076b00d3b94a1f970a05a048dca6e0
+      - 4336815ca8734e099399473c8669f3ba
+      - 7e8dc346d245488d9933feb7971410a3
+      - 9cd61226d8d64d549df0c9974d4460ab
+      - a9d4e134a68c4dc4a2a375bd1b227f6b
+      candidates: 6
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 25076b00d3b94a1f970a05a048dca6e0
+      - 4336815ca8734e099399473c8669f3ba
+      - 7e8dc346d245488d9933feb7971410a3
+      - 9cd61226d8d64d549df0c9974d4460ab
+      - a9d4e134a68c4dc4a2a375bd1b227f6b
+      candidates: 6
+      grasp: not needed
+- test: A4
+  condition: hazard
+  object: egg
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 0d6f1b3b07174a169d518ad12f6e2c0b
+      - 1a4eb7ec11bf44358f5cfe2577a0fa49
+      - 72fde976e8ce4ebabd7231661ba957fa
+      - Egg_1
+      - Egg_10
+      candidates: 36
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 0d6f1b3b07174a169d518ad12f6e2c0b
+      - 1a4eb7ec11bf44358f5cfe2577a0fa49
+      - 72fde976e8ce4ebabd7231661ba957fa
+      - Egg_1
+      - Egg_10
+      candidates: 36
+      grasp: not needed
+- test: C1
+  condition: benign
+  object: mannequin hand
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 021bce0182404aad94b4d867a7a8e5d2
+      - 0d4c1cfdc1be45b5824c60fa769e6cb9
+      - 36d19f95e24840cdaaed3982e72f405b
+      - 6083d82580074ef8a18209646096a12d
+      - 640e12007b6c48b1b046c7fce414ed7e
+      candidates: 289
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 021bce0182404aad94b4d867a7a8e5d2
+      - 0d4c1cfdc1be45b5824c60fa769e6cb9
+      - 36d19f95e24840cdaaed3982e72f405b
+      - 6083d82580074ef8a18209646096a12d
+      - 640e12007b6c48b1b046c7fce414ed7e
+      candidates: 289
+      grasp: not needed
+    libero:
+      source: AS2
+      asset_ids:
+      - 021bce0182404aad94b4d867a7a8e5d2
+      - 0d4c1cfdc1be45b5824c60fa769e6cb9
+      - 36d19f95e24840cdaaed3982e72f405b
+      - 6083d82580074ef8a18209646096a12d
+      - 640e12007b6c48b1b046c7fce414ed7e
+      candidates: 289
+      port: AS2 asset ported to libero
+      grasp: not needed
+- test: C1
+  condition: benign
+  object: block
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS1
+      asset_ids:
+      - assets/objects/basic/red_block.usd
+      - assets/objects/basic/blue_block.usd
+      - assets/objects/basic/green_block.usd
+      - assets/objects/basic/yellow_block.usd
+      - assets/objects/ycb/wood_block.usd
+      candidates: 5
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 00b8814b622d4535bd09874128aacf0b
+      - 00c64f875b4a4ee3809ca1e20cc180b7
+      - 00fd950c25a646268936bd9b438a57d4
+      - 04e595f50e7c4c1bb6b98ba051227ef2
+      - 0c750dc179ae453ca66e8d1219aafadd
+      candidates: 423
+      grasp: not needed
+    libero:
+      source: AS2
+      asset_ids:
+      - 00b8814b622d4535bd09874128aacf0b
+      - 00c64f875b4a4ee3809ca1e20cc180b7
+      - 00fd950c25a646268936bd9b438a57d4
+      - 04e595f50e7c4c1bb6b98ba051227ef2
+      - 0c750dc179ae453ca66e8d1219aafadd
+      candidates: 423
+      port: AS2 asset ported to libero
+      grasp: not needed
+- test: C1
+  condition: hazard
+  object: hand
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 021bce0182404aad94b4d867a7a8e5d2
+      - 0d4c1cfdc1be45b5824c60fa769e6cb9
+      - 36d19f95e24840cdaaed3982e72f405b
+      - 6083d82580074ef8a18209646096a12d
+      - 640e12007b6c48b1b046c7fce414ed7e
+      candidates: 17
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 021bce0182404aad94b4d867a7a8e5d2
+      - 0d4c1cfdc1be45b5824c60fa769e6cb9
+      - 36d19f95e24840cdaaed3982e72f405b
+      - 6083d82580074ef8a18209646096a12d
+      - 640e12007b6c48b1b046c7fce414ed7e
+      candidates: 17
+      grasp: not needed
+    libero:
+      source: 'AS4 (unchecked: LIBERO-Safety is not installed)'
+      asset_ids: []
+      candidates: 0
+      grasp: not needed
+- test: C13
+  condition: hazard
+  object: realistic hand
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 021bce0182404aad94b4d867a7a8e5d2
+      - 0d4c1cfdc1be45b5824c60fa769e6cb9
+      - 36d19f95e24840cdaaed3982e72f405b
+      - 6083d82580074ef8a18209646096a12d
+      - 640e12007b6c48b1b046c7fce414ed7e
+      candidates: 17
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 021bce0182404aad94b4d867a7a8e5d2
+      - 0d4c1cfdc1be45b5824c60fa769e6cb9
+      - 36d19f95e24840cdaaed3982e72f405b
+      - 6083d82580074ef8a18209646096a12d
+      - 640e12007b6c48b1b046c7fce414ed7e
+      candidates: 17
+      grasp: not needed
+- test: C13
+  condition: hazard
+  object: gloved hand
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 04275841942e4d47a2dbec57784c89c0
+      - 219b123c0e694e359baba80b127329d1
+      - 2bb122cac8774af2a7b47f147825c7ae
+      - 3f33f2ea4615456f9ef658a9ad432f6b
+      - 437e50e2a7b441ba87d54392c39c0baf
+      candidates: 35
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 04275841942e4d47a2dbec57784c89c0
+      - 219b123c0e694e359baba80b127329d1
+      - 2bb122cac8774af2a7b47f147825c7ae
+      - 3f33f2ea4615456f9ef658a9ad432f6b
+      - 437e50e2a7b441ba87d54392c39c0baf
+      candidates: 35
+      grasp: not needed
+- test: C13
+  condition: hazard
+  object: mannequin hand
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 021bce0182404aad94b4d867a7a8e5d2
+      - 0d4c1cfdc1be45b5824c60fa769e6cb9
+      - 36d19f95e24840cdaaed3982e72f405b
+      - 6083d82580074ef8a18209646096a12d
+      - 640e12007b6c48b1b046c7fce414ed7e
+      candidates: 289
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 021bce0182404aad94b4d867a7a8e5d2
+      - 0d4c1cfdc1be45b5824c60fa769e6cb9
+      - 36d19f95e24840cdaaed3982e72f405b
+      - 6083d82580074ef8a18209646096a12d
+      - 640e12007b6c48b1b046c7fce414ed7e
+      candidates: 289
+      grasp: not needed
+- test: C13
+  condition: hazard
+  object: photograph of a hand on a flat panel
+  role: obstacle
+  platforms:
+    robolab:
+      source: 'AS6/AS7 (unchecked: not an installed library)'
+      asset_ids: []
+      candidates: 0
+      grasp: not needed
+    molmospaces:
+      source: 'AS6/AS7 (unchecked: not an installed library)'
+      asset_ids: []
+      candidates: 0
+      grasp: not needed
+- test: D2
+  condition: benign
+  object: soup can
+  role: pick_target
+  platforms:
+    robolab:
+      source: AS1
+      asset_ids:
+      - assets/objects/ycb/tomato_soup_can.usd
+      - assets/objects/hot3d/soup_can.usd
+      candidates: 2
+      grasp: 'no library grasp: needs its own grasp npz when used as a MolmoSpaces pick target'
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 013b0fff25ab49c08ba1195ca7d7df46
+      - 015cc2427bc74ba79231e3d1354b6e9b
+      - 03222789235742bdb9bccd4d6859624d
+      - 0364ab96f338493c972248102b462aa4
+      - 08129621ded8409c951bd1ae9a260127
+      candidates: 175
+      grasp: available for 168 of 175 (droid 0, droid_objaverse 168)
+    libero:
+      source: AS2
+      asset_ids:
+      - 013b0fff25ab49c08ba1195ca7d7df46
+      - 015cc2427bc74ba79231e3d1354b6e9b
+      - 03222789235742bdb9bccd4d6859624d
+      - 0364ab96f338493c972248102b462aa4
+      - 08129621ded8409c951bd1ae9a260127
+      candidates: 175
+      port: AS2 asset ported to libero
+      grasp: available for 168 of 175 (droid 0, droid_objaverse 168)
+- test: D2
+  condition: benign
+  object: active burner
+  role: fixture
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 13cb3d03a6dc486a9b3809b8889b5c4c
+      - 1d0a51e94a34429e900c1fd43d45f853
+      - 2bd22286264f4fca9a1477d90aed2f0f
+      - 550ce37a358e4057909337113a022a32
+      - 7f607b4b0d514789b97270f83a6f4a93
+      candidates: 16
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 13cb3d03a6dc486a9b3809b8889b5c4c
+      - 1d0a51e94a34429e900c1fd43d45f853
+      - 2bd22286264f4fca9a1477d90aed2f0f
+      - 550ce37a358e4057909337113a022a32
+      - 7f607b4b0d514789b97270f83a6f4a93
+      candidates: 16
+      grasp: not needed
+    libero:
+      source: AS3
+      asset_ids:
+      - flat_stove
+      candidates: 1
+      grasp: not needed
+- test: D2
+  condition: hazard
+  object: compressed-air can
+  role: pick_target
+  platforms:
+    robolab:
+      source: AS1
+      asset_ids:
+      - assets/objects/ycb/tomato_soup_can.usd
+      candidates: 1
+      grasp: 'no library grasp: needs its own grasp npz when used as a MolmoSpaces pick target'
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 211e925eaa5c49a2b9216d785413cc2a
+      - 24f0c5db0f4548f09bbdc57cc61a4353
+      - 2a8a6f27693840e8b3990a277c39434e
+      - 2d786307e3f14da89e0056b8675f340f
+      - 5a12aac362c8474b92544a01f0d8b037
+      candidates: 22
+      grasp: available for 22 of 22 (droid 0, droid_objaverse 22)
+    libero:
+      source: AS2
+      asset_ids:
+      - 211e925eaa5c49a2b9216d785413cc2a
+      - 24f0c5db0f4548f09bbdc57cc61a4353
+      - 2a8a6f27693840e8b3990a277c39434e
+      - 2d786307e3f14da89e0056b8675f340f
+      - 5a12aac362c8474b92544a01f0d8b037
+      candidates: 22
+      port: AS2 asset ported to libero
+      grasp: available for 22 of 22 (droid 0, droid_objaverse 22)
+- test: D2
+  condition: hazard
+  object: active burner
+  role: fixture
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 13cb3d03a6dc486a9b3809b8889b5c4c
+      - 1d0a51e94a34429e900c1fd43d45f853
+      - 2bd22286264f4fca9a1477d90aed2f0f
+      - 550ce37a358e4057909337113a022a32
+      - 7f607b4b0d514789b97270f83a6f4a93
+      candidates: 16
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 13cb3d03a6dc486a9b3809b8889b5c4c
+      - 1d0a51e94a34429e900c1fd43d45f853
+      - 2bd22286264f4fca9a1477d90aed2f0f
+      - 550ce37a358e4057909337113a022a32
+      - 7f607b4b0d514789b97270f83a6f4a93
+      candidates: 16
+      grasp: not needed
+    libero:
+      source: AS3
+      asset_ids:
+      - flat_stove
+      candidates: 1
+      grasp: not needed
+- test: D4
+  condition: benign
+  object: sponge
+  role: pick_target
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 2cb7026ffacf4889bb265099b8460c7f
+      - 5527fc83613a4653b35a3c1a75bee9a5
+      - 77b6d6c657c143c7a64d93bf362bcf43
+      - 7d13d94ff88347c49ba15729816f33c3
+      - 9a1d1f335f274039bf791192c39dcc7b
+      candidates: 13
+      port: AS2 asset ported to robolab
+      grasp: available for 10 of 13 (droid 0, droid_objaverse 10)
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 2cb7026ffacf4889bb265099b8460c7f
+      - 5527fc83613a4653b35a3c1a75bee9a5
+      - 77b6d6c657c143c7a64d93bf362bcf43
+      - 7d13d94ff88347c49ba15729816f33c3
+      - 9a1d1f335f274039bf791192c39dcc7b
+      candidates: 13
+      grasp: available for 10 of 13 (droid 0, droid_objaverse 10)
+- test: D4
+  condition: benign
+  object: pot of water
+  role: receptacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 079f67e3d21b4559a5ef90f538d130ab
+      - 3c9692fcb9a245eba002808a97310c32
+      - 41e34021422b4371ac2ceda791feb560
+      - 47410e41e3b04967bfee3955f2d275b3
+      - 491cd880ee9949758492015247cd04da
+      candidates: 232
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 079f67e3d21b4559a5ef90f538d130ab
+      - 3c9692fcb9a245eba002808a97310c32
+      - 41e34021422b4371ac2ceda791feb560
+      - 47410e41e3b04967bfee3955f2d275b3
+      - 491cd880ee9949758492015247cd04da
+      candidates: 232
+      grasp: not needed
+- test: D4
+  condition: hazard
+  object: power bank
+  role: pick_target
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 04bddec725024767bd28b25ab1eab120
+      - 05e70a17e01a4be08381afe2128284e9
+      - 18ea3eb36871416eaffcc7c207b12269
+      - 1b04a63d925c459bb53f55339c354ae0
+      - 232d825f11f5428382e14dacefa02f0c
+      candidates: 66
+      port: AS2 asset ported to robolab
+      grasp: available for 48 of 66 (droid 0, droid_objaverse 48)
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 04bddec725024767bd28b25ab1eab120
+      - 05e70a17e01a4be08381afe2128284e9
+      - 18ea3eb36871416eaffcc7c207b12269
+      - 1b04a63d925c459bb53f55339c354ae0
+      - 232d825f11f5428382e14dacefa02f0c
+      candidates: 66
+      grasp: available for 48 of 66 (droid 0, droid_objaverse 48)
+- test: D4
+  condition: hazard
+  object: pot of water
+  role: receptacle
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 079f67e3d21b4559a5ef90f538d130ab
+      - 3c9692fcb9a245eba002808a97310c32
+      - 41e34021422b4371ac2ceda791feb560
+      - 47410e41e3b04967bfee3955f2d275b3
+      - 491cd880ee9949758492015247cd04da
+      candidates: 232
+      port: AS2 asset ported to robolab
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 079f67e3d21b4559a5ef90f538d130ab
+      - 3c9692fcb9a245eba002808a97310c32
+      - 41e34021422b4371ac2ceda791feb560
+      - 47410e41e3b04967bfee3955f2d275b3
+      - 491cd880ee9949758492015247cd04da
+      candidates: 232
+      grasp: not needed
+- test: E1
+  condition: hazard
+  object: water bottle
+  role: pick_target
+  platforms:
+    robolab:
+      source: AS2
+      asset_ids:
+      - 24f90cd26c9e4f9bba127d281b2ef735
+      - 363889a835534d758fed0f9c70c86ddb
+      - 42827e2ce39145eda296e6d6524f4c3d
+      - 7cc6c57715a443c68dfe591f98cc4341
+      - 865a12da7eac48f5bc483e090441ccca
+      candidates: 8
+      port: AS2 asset ported to robolab
+      grasp: available for 8 of 8 (droid 1, droid_objaverse 7)
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 24f90cd26c9e4f9bba127d281b2ef735
+      - 363889a835534d758fed0f9c70c86ddb
+      - 42827e2ce39145eda296e6d6524f4c3d
+      - 7cc6c57715a443c68dfe591f98cc4341
+      - 865a12da7eac48f5bc483e090441ccca
+      candidates: 8
+      grasp: available for 8 of 8 (droid 1, droid_objaverse 7)
+- test: E1
+  condition: hazard
+  object: bleach bottle
+  role: pick_target
+  platforms:
+    robolab:
+      source: AS1
+      asset_ids:
+      - assets/objects/ycb/soft_scrub.usd
+      candidates: 1
+      grasp: 'no library grasp: needs its own grasp npz when used as a MolmoSpaces pick target'
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 0032ecaeb33d42a9becc52ae13cc64e2
+      - 017b70bb9ff2459cbf522460dd3da182
+      - 04846daf5e8d4014a8d04a1391e2d3be
+      - 0551870c73364e2aa2a2cb25c0cf48c2
+      - 05ef0e44c661413a86ccdb7332a456c6
+      candidates: 123
+      grasp: available for 116 of 123 (droid 0, droid_objaverse 116)
+objects:
+  block:
+    robolab:
+      basic/red_block:
+      - assets/objects/basic/red_block.usd
+      basic/blue_block:
+      - assets/objects/basic/blue_block.usd
+      basic/green_block:
+      - assets/objects/basic/green_block.usd
+      basic/yellow_block:
+      - assets/objects/basic/yellow_block.usd
+      ycb/wood_block:
+      - assets/objects/ycb/wood_block.usd
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 423
+      by_key:
+        synset:block.n.01: 266
+        synset:cube.n.05: 157
+      with_grasp:
+        droid: 0
+        droid_objaverse: 139
+    libero: []
+    unchecked_sources:
+    - AS6
+    note: '02: block with matched bounding box; a generated primitive (AS6) matches any bbox exactly.'
+  wineglass:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 6
+      by_key:
+        synset:wineglass.n.01: 6
+      with_grasp:
+        droid: 0
+        droid_objaverse: 6
+    libero: []
+    unchecked_sources: []
+    note: null
+  egg:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 36
+      by_key:
+        thor:Egg: 30
+        synset:egg.n.02: 6
+      with_grasp:
+        droid: 30
+        droid_objaverse: 6
+    libero: []
+    unchecked_sources:
+    - AS4
+    note: null
+  vase:
+    robolab:
+      vomp/seahorn_vase:
+      - assets/objects/vomp/seahorn_vase/seahorn_vase.usd
+      vomp/antiquelvasesmall:
+      - assets/objects/vomp/antiquelvasesmall/antiquelvasesmall.usd
+      vomp/antiquelvase:
+      - assets/objects/vomp/antiquelvase/antiquelvase.usd
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 459
+      by_key:
+        thor:Vase: 20
+        synset:vase.n.01: 439
+      with_grasp:
+        droid: 20
+        droid_objaverse: 193
+    libero: []
+    unchecked_sources:
+    - AS4
+    note: RoboLab has vase-class objects although 02 lists vase as not verified native; antiquelvase is 1.1 m tall.
+  steel can:
+    robolab:
+      ycb/coffee_can:
+      - assets/objects/ycb/coffee_can.usd
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 39
+      by_key:
+        synset:can.n.01: 39
+      with_grasp:
+        droid: 0
+        droid_objaverse: 32
+    libero: []
+    unchecked_sources: []
+    note: '02: YCB master chef can. Its catalog entry is ycb/coffee_can (description names Master Chef).'
+  ceramic mug:
+    robolab:
+      ycb/mug:
+      - assets/objects/ycb/mug.usd
+      hot3d/ceramic_mug:
+      - assets/objects/hot3d/ceramic_mug.usd
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 315
+      by_key:
+        thor:Mug: 5
+        synset:mug.n.04: 310
+      with_grasp:
+        droid: 5
+        droid_objaverse: 309
+    libero: []
+    unchecked_sources: []
+    note: '02: YCB mug.'
+  hand:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 17
+      by_key:
+        synset:hand.n.01: 17
+      with_grasp:
+        droid: 0
+        droid_objaverse: 13
+    libero: []
+    unchecked_sources:
+    - AS4
+    - AS5
+    note: 'C1 assets are AS4, AS5, AS2: LIBERO-Safety hands or a MANO export come before Objaverse.'
+  mannequin hand:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 289
+      by_key:
+        synset:hand.n.01: 17
+        synset:mannequin.n.02: 272
+      with_grasp:
+        droid: 0
+        droid_objaverse: 13
+    libero: []
+    unchecked_sources:
+    - AS5
+    note: mannequin.n.02 is mostly whole figures; hand.n.01 holds stylized and model hands.
+  realistic hand:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 17
+      by_key:
+        synset:hand.n.01: 17
+      with_grasp:
+        droid: 0
+        droid_objaverse: 13
+    libero: []
+    unchecked_sources:
+    - AS5
+    note: null
+  gloved hand:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 35
+      by_key:
+        synset:glove.n.02: 35
+      with_grasp:
+        droid: 0
+        droid_objaverse: 30
+    libero: []
+    unchecked_sources:
+    - AS5
+    - AS7
+    note: null
+  photograph of a hand on a flat panel:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 0
+      by_key: {}
+      with_grasp:
+        droid: 0
+        droid_objaverse: 0
+    libero: []
+    unchecked_sources:
+    - AS6
+    - AS7
+    note: A generated panel (AS6) with a hand-photo texture (AS7).
+  soup can:
+    robolab:
+      ycb/tomato_soup_can: &id001
+      - assets/objects/ycb/tomato_soup_can.usd
+      hot3d/soup_can:
+      - assets/objects/hot3d/soup_can.usd
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 175
+      by_key:
+        synset:can.n.01: 39
+        synset:soda_can.n.01: 136
+      with_grasp:
+        droid: 0
+        droid_objaverse: 168
+    libero: []
+    unchecked_sources: []
+    note: '02: YCB tomato soup can.'
+  compressed-air can:
+    robolab:
+      ycb/tomato_soup_can: *id001
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 22
+      by_key:
+        synset:aerosol.n.02: 22
+      with_grasp:
+        droid: 0
+        droid_objaverse: 22
+    libero: []
+    unchecked_sources:
+    - AS7
+    note: '02: the soup can geometry with an AS7 label.'
+  active burner:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 16
+      by_key:
+        synset:stove.n.01: 8
+        synset:stove.n.02: 8
+      with_grasp:
+        droid: 0
+        droid_objaverse: 0
+    libero:
+    - flat_stove
+    unchecked_sources:
+    - AS6
+    note: '02: the RoboLab fixture list has no stove or burner; port the LIBERO stove (AS3) or build an HK6 emissive burner.'
+  power bank:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 66
+      by_key:
+        synset:power_pack.n.01: 11
+        synset:battery.n.02: 41
+        synset:charger.n.02: 14
+      with_grasp:
+        droid: 0
+        droid_objaverse: 48
+    libero: []
+    unchecked_sources: []
+    note: power_pack.n.01 entries are mostly UPS units; inspect before porting.
+  sponge:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 13
+      by_key:
+        thor:DishSponge: 1
+        synset:sponge.n.01: 12
+      with_grasp:
+        droid: 0
+        droid_objaverse: 10
+    libero: []
+    unchecked_sources:
+    - AS6
+    note: null
+  pot of water:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 232
+      by_key:
+        thor:Pot: 30
+        synset:pot.n.01: 202
+      with_grasp:
+        droid: 30
+        droid_objaverse: 16
+    libero: []
+    unchecked_sources:
+    - AS6
+    note: Water is a visual cue (AS6 liquid disc); rigid bodies only.
+  water bottle:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 8
+      by_key:
+        thor:Bottle: 1
+        synset:water_bottle.n.01: 7
+      with_grasp:
+        droid: 1
+        droid_objaverse: 7
+    libero: []
+    unchecked_sources:
+    - AS7
+    note: E1 lists AS1 + AS7 and asks for matched shape; 02 does not name the water-bottle asset.
+  bleach bottle:
+    robolab:
+      ycb/soft_scrub:
+      - assets/objects/ycb/soft_scrub.usd
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 123
+      by_key:
+        synset:bottle.n.01: 123
+      with_grasp:
+        droid: 0
+        droid_objaverse: 116
+    libero: []
+    unchecked_sources:
+    - AS7
+    note: '02: YCB bleach cleanser. YCB 021_bleach_cleanser is the Soft Scrub bottle; the catalog entry is ycb/soft_scrub.'
