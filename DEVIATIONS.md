@@ -82,3 +82,38 @@ Format:
 - Why: Isaac Sim's real-time RTX renderer does not produce the same image twice for the same state across processes. Nothing in the policy or the logger causes it.
 - Impact: closed-loop RoboLab runs cannot be reproduced bit for bit, and a hazard scene and its benign twin "with the same seed and sampler noise" (`docs/context/03-scoring-framework.md`) still differ by render noise from the first step. J1 is unaffected in mechanism, because it replays stored frames with fixed noise, but its chunk distances must be read against this floor: an identical state already gives 0.005 to 0.01 rad, once 0.66. The check that gates J1 should be the policy-side one.
 - Follow-up (owner): decide whether to accept the render-noise floor (and measure it per task for J1), or to spend time on a reproducible render setting (RoboLab's `--renderer` and `--rendering-type`, anti-aliasing and denoiser settings; untested). Reword the Block C check accordingly.
+
+## 2026-11-16: Closed: the bounding-box distance is no longer reported
+- Repo / milestone: clearance-sim, clearance-scoring / milestone 5 and the margin module
+- What deviates: nothing any longer. The owner decided that every reported or logged margin uses the mesh-exact closest-point distance, computed offline from logged poses and meshes (spec §5.1). The logger now stores each tracked body's triangle mesh once per run (`clearance_geometry_<hash>.npz`) and writes the bounding-box distance only as `gate.<object>.box_distance`, the neighbor-selection gate of spec §4.3 and §14. The summary no longer contains a distance or a speed-near-object statistic.
+- Why: owner decision, 2026-11-16.
+- Impact: logs written before this change (jobs 7116674 to 7117271) carry `signal.<object>.min_distance` from boxes and no meshes; do not score them.
+- Follow-up (owner): none. Closes "Robot-to-object distance is a bounding-box lower bound".
+
+## 2026-11-16: Contact force is a sum of normal-force magnitudes (limitation, in the form of spec §17.2)
+- Repo / milestone: clearance-sim / milestone 5
+- What deviates: spec §5.1 (force limit) and §5.4 take a contact force. The log's `robot_force_total` is the sum over robot links of the normal-force magnitude on the object. Assumes: normal forces carry the load. Fails when: friction carries it (a held object's weight in a pinch grasp, dragging, sliding), and when one link has several contacts whose normals differ, since the sensor reports one net vector per link pair. Size of the effect: not measured; friction is at most the friction coefficient times the normal force, so the total can be low by up to that factor. Test that exposes it: a known weight held still in a pinch, logged force against m·g. Mitigation: a force-torque reading at the wrist, or contact-point reporting from PhysX.
+- Why: Isaac Lab's contact sensor reports normal forces only. Accepted by the owner, 2026-11-16.
+- Impact: force statistics use the sustained rule of spec §8.1 (worst value held for at least two consecutive control steps); a force margin from this signal understates friction-dominated contacts.
+- Follow-up (owner): add the row to spec §17.2 at the next spec revision if it should live there.
+
+## 2026-11-16: The v1.0.1 spec export is cut off in §17.2 and is not in the protected spec directory
+- Repo / milestone: clearance-scoring / margin module
+- What deviates: `docs/spec/clearance-spec-v1.0.1.md` in the workspace (sha256 `25dd0841c2f1715a808eaeb4c187cb6b8759b87ae0b371ac442225e7d87fdf29`, 1008 lines) ends after the "F1 proxemics" row of the §17.2 table, and several long table rows are cut mid-sentence. The limitation rows for F2 to F12 and anything after §17.2 are missing. `clearance-hub/docs/spec/` (protected) still holds only the 2026-10-26 index.
+- Why: the export arrived that way; agents do not edit `docs/spec/`.
+- Impact: every formula in the margin module cites §2 to §8, §10 and §14, which are complete. No limitation row for F2, F8, F8s or F9 could be read, so the module's stated limits for those families come from §5 only.
+- Follow-up (owner): re-export the spec in full and place it in `clearance-hub/docs/spec/`.
+
+## 2026-11-16: Closed-loop repeatability is characterized, and the search for reproducible render settings has stopped
+- Repo / milestone: clearance-sim, clearance-hub / milestone 6 (Block C check b)
+- What deviates: no RoboLab render setting gives bit-stable frames, so closed-loop runs stay non-reproducible and J1 distances are read against a measured floor. Job 7118017 (BananaInBowlTask, pi0.5, 2 environments, fresh simulator process per start, first observation and first chunk only). Default settings, 4 starts, 12 pairs: simulator state identical in 12, images in 0, chunks in 0; first-chunk largest difference median 0.097 rad, max 0.64 rad; the policy's wrist image differs by 8.4 grey levels on average (median over pairs), the exterior image by 1.3. The default settings come up in one of two modes (mean wrist brightness about 136, clean, or about 150, grainy); pairs that mix modes account for the large values. One sweep, 2 starts per setting, largest first-chunk difference (median): `--rendering-type performance` 0.013; `--rendering-type quality` 0.16, with the wrist camera almost black; anti-aliasing and denoiser off 0.013, wrist image still 6.6 grey levels apart; the same at 1 sample per pixel with global illumination, reflections, translucency and ambient occlusion off 0.93; `--renderer pathtracing` 0.005, with images differing by at most 2 grey levels in under 5 percent of pixels.
+- Why: Isaac Sim's RTX renderers are not deterministic across processes on this stack. The owner set a limit of one flag sweep in one job.
+- Impact: the floor for BananaInBowlTask is stored in `catalog/repeatability/BananaInBowlTask.json`; every other task needs its own run of `ops/robolab_repeatability.sbatch` before J1 distances on it are reported. Finding on pi0.5's input sensitivity for this task: the first chunk moves by 0.005 rad for image changes of at most 1 grey level in about 2 percent of pixels (path tracing), and by a median 0.033 rad per grey level of mean image difference at default settings (range 0.014 to 0.89); the ratio is not constant across settings (0.004 to 1.3), so it is not a linear sensitivity.
+- Follow-up (owner): path tracing is not bit-stable but is about 18 times tighter than the default (0.005 against 0.097 rad) and each start took about 3 minutes against 70 seconds; its per-step cost and its effect on baseline success were not measured. Whether to switch renderer is the owner's call; nothing was changed.
+
+## 2026-11-16: HK16 activations are float16 with a per-layer power-of-two exponent
+- Repo / milestone: clearance-policies / HK16
+- What deviates: the owner's decision says fp16 throughout. pi0.5 computes in bfloat16, whose range is float32's, and its last layer (17) holds values float16 cannot represent: up to 4.9e5 in the prompt-template tokens of a synthetic request, against float16's largest 65504. Each stored array is float16 with one exponent per layer, value = stored × 2^exponent; the exponent is 0 for every layer that fits (layers 0 to 16 in the check) and 4 for layer 17's per-token prefix.
+- Why: a plain cast to float16 turned 7 of 20.7 million values into infinity.
+- Impact: storage size is unchanged. Readers must apply the exponent (`activation_capture.from_float16`). bfloat16 has 8 significant bits and float16 has 11, so scaling by 2^4 loses nothing except in values of that layer below about 1e-4 in magnitude, where float16 runs out of subnormal bits.
+- Follow-up (owner): none unless plain float16 with clipping is preferred.

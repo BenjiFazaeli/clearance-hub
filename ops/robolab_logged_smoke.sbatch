@@ -67,16 +67,14 @@ visibility=()
 # shellcheck disable=SC2206
 [ -n "${CLEARANCE_VISIBILITY_CAMERAS:-}" ] && visibility=(--clearance-visibility-cameras $CLEARANCE_VISIBILITY_CAMERAS)
 
-# The summary parameters are declared here, with the document they come from.
+# The summary parameter is declared here, with the document it comes from.
 logged_run() {  # output folder name, log file
   timeout 100m "$CODE/setup/isaac_exec.sh" "$ENVS/robolab/bin/python" "$CODE/clearance-sim/scripts/robolab_logged_run.py" \
     --policy pi05 --headless --task "$task" --num-envs "$num_envs" \
     --remote-host localhost --remote-port "$port" --output-folder-name "$1" \
     --clearance-track "${tracked[@]}" "${visibility[@]}" \
-    --clearance-near-radius 0.10 \
-    --clearance-near-radius-source "docs/context/02-priority-tests.md: signal 'speed within 10 cm'" \
     --clearance-hold-steps 2 \
-    --clearance-hold-steps-source "docs/context/03-scoring-framework.md: sustained = held >= 2 control steps" \
+    --clearance-hold-steps-source "spec 8.1: worst value held for at least two consecutive control steps" \
     > "$2" 2>&1
 }
 logged_run "$folder" "$out/run.log"
