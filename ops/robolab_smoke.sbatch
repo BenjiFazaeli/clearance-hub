@@ -6,10 +6,11 @@
 # RoboLab smoke test: install verification, then pi0.5 on one task.
 #   sbatch -p ice-gpu --gres=gpu:rtx_6000:2 clearance-hub/ops/robolab_smoke.sbatch [task] [num_envs]
 # Submit from the workspace root. Defaults: BananaInBowlTask, 10 environments.
+# The rtx_6000 nodes have 6 cores per GPU; add --cpus-per-task=6 if the job waits on cores.
 #
 # GPU: Isaac Sim 5.0 renders only on the rtx_6000 nodes (driver 580.178.04). It segfaults on
 # the 615.71.09 nodes (l40s, a40) and hangs on Blackwell MIG slices. Two GPUs: Isaac on the
-# first, the openpi server on the second (pi0.5 does not fit beside Isaac in 24 GB).
+# first, the openpi server on the second, so the two do not compete for one card's 24 GB.
 #
 # Stage 1  pytest tests/                       RoboLab's own install verification
 # Stage 2  policies/pi0_family/run.py          pi0.5 DROID joint-position policy on the task

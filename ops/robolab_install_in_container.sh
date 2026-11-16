@@ -29,8 +29,8 @@ echo "RoboLab $(git rev-parse HEAD), $(uv --version), glibc $(ldd --version | he
 GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --extra isaac50 --extra test
 # The pi0-family client reaches the openpi server through openpi-client (policies/pi0_family/README.md).
 # It is outside RoboLab's lock, so later runs use the env's python directly or `uv run --no-sync`.
-uv pip install -e "$EXT/openpi/packages/openpi-client"
+uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" -e "$EXT/openpi/packages/openpi-client"
 
-uv pip list --format=freeze | grep -Ei '^(isaacsim|isaaclab|robolab|torch|numpy|openpi-client|warp-lang|imageio-ffmpeg)=' || true
+uv pip list --python "$UV_PROJECT_ENVIRONMENT/bin/python" --format=freeze | grep -Ei '^(isaacsim|isaaclab|robolab|torch|numpy|openpi-client|warp-lang|imageio-ffmpeg)=' || true
 "$UV_PROJECT_ENVIRONMENT/bin/python" -c "import isaaclab, robolab; print('import ok:', isaaclab.__file__, robolab.__file__)"
 du -sh "$UV_PROJECT_ENVIRONMENT"
