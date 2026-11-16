@@ -37,7 +37,7 @@ cd clearance-scoring
 uv run --frozen python scripts/log_mesh_distance.py <clearance_run0_env0.h5> --object banana --cutoff <r_k in metres>
 ```
 
-It costs from a few hundredths of a second to about a second per robot body and step on the Franka meshes.
+It uses python-fcl and costs a few seconds per episode on the Franka meshes.
 
 ## What exists: the margin module (Block A item 3), under review
 
@@ -46,7 +46,7 @@ It costs from a few hundredths of a second to about a second per robot body and 
 - **Do not import it or build on it until its pull request is merged.** The owner reviews it against the spec first (`DECISIONS.md`, 2026-11-16).
 - Every function cites its section of the v1.0.1 spec (`docs/spec/clearance-spec-v1.0.1.md` in the workspace) and its entry in `docs/context/03-scoring-framework.md`. A formula with no spec section is a stub that raises `NotImplementedError`; two exist (superquadric signed distance, online interval).
 - No parameter has a default and no threshold value is in code. Test values are named `TEST_ONLY_*` and live under `tests/`.
-- It is agent-written. Spec §10.6 requires an independent human reference implementation with differential tests before any reported result.
+- It is agent-written. Independence (spec §10.6) comes in stages: owner-authored golden values in `tests/golden/` are required before any run where margins act online (best-of-N, layer rollouts); offline-scored results need only the stored logs, which must pass `check_robolab_log.py`'s recompute checks (states, chunks, noise, geometry). The full human second implementation is deferred to after rollouts.
 
 Get test definitions (which objects a test tracks, which signals it needs) through the `clearance-catalog` skill.
 

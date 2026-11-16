@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run a command inside the workbench allocation (see ops/workbench.sbatch):
 #   ops/in-workbench.sh <repo> [env] -- <command...>
-# env: omitted or "dev" -> shared dev env; "libero"/"openpi" -> <repo>/envs/<env>; "serve" -> <repo>/serve.
+# env: omitted or "dev" -> shared dev env (for clearance-policies: its own "policies" env);
+#      "libero"/"openpi" -> <repo>/envs/<env>; "serve" -> <repo>/serve.
 # Exits with the command's exit code.
 set -euo pipefail
 hub="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

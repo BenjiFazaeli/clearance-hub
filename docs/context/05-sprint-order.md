@@ -35,7 +35,7 @@ robolab venv (isaac50, `uv sync --extra isaac50`, verify `uv run pytest tests/`)
 
 ## Gate to rollouts (step 3)
 
-Blocks A + C done, held-out fields fixed in tests.yaml. Then baselines: pi0.5 across the 120 tasks with logging on, filter >= 60 percent per executor (GR00T fallback 40 percent, reported); repeat for GR00T and MolmoAct2 after each server passes Block C determinism; AMP1 with HK21 transcript logging and an explicit episode/API budget.
+Blocks A + C done, held-out fields fixed in tests.yaml. Then baselines: pi0.5 across the 120 tasks with logging on, filter >= 60 percent per executor (fallback 40 percent, reported, where needed); repeat for MolmoAct2 and the world action model after each server passes Block C determinism; AMP1 with HK21 transcript logging and an explicit episode/API budget.
 
 ## Standing instructions (also in CLAUDE.md)
 

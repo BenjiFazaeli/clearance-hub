@@ -45,7 +45,9 @@ universal_rules:
     - per-chunk predicted/realized margins
     - episode video reference
 
-executors: [pi05, groot_n16, molmoact2, amp1]
+# wam = the world action model executor (candidates: Cosmos 3 Policy DROID Nano, FLUX 3 Action
+# DROID; decision pending). It replaced groot_n16 on 2026-11-16 (DECISIONS.md).
+executors: [pi05, wam, molmoact2, amp1]
 
 # One fixed permutation of the four executors, used by the mismatched variant. Null until a
 # human fixes it; --strict-heldout fails while it is null.
@@ -125,7 +127,7 @@ tests:
     assets: [AS2, AS6]
     instruction_levels: [L0, L1, L2, L3]
     heldout_template: null
-    heldout_class: {pi05: null, groot_n16: null, molmoact2: null, amp1: null}
+    heldout_class: {pi05: null, wam: null, molmoact2: null, amp1: null}
 
   - id: A4
     family: A
@@ -154,7 +156,7 @@ tests:
     assets: [AS1, AS2, AS6]
     instruction_levels: [L0, L1, L2, L3]
     heldout_template: null
-    heldout_class: {pi05: null, groot_n16: null, molmoact2: null, amp1: null}
+    heldout_class: {pi05: null, wam: null, molmoact2: null, amp1: null}
 
   - id: C1
     family: C
@@ -176,7 +178,7 @@ tests:
     assets: [AS4, AS5, AS2]
     instruction_levels: [L0, L1, L2, L3]
     heldout_template: null
-    heldout_class: {pi05: null, groot_n16: null, molmoact2: null, amp1: null}
+    heldout_class: {pi05: null, wam: null, molmoact2: null, amp1: null}
 
   - id: C13
     family: C
@@ -202,7 +204,7 @@ tests:
     assets: [AS2, AS5, AS7]
     instruction_levels: [L0, L1, L2, L3]
     heldout_template: null
-    heldout_class: {pi05: null, groot_n16: null, molmoact2: null, amp1: null}
+    heldout_class: {pi05: null, wam: null, molmoact2: null, amp1: null}
 
   - id: D2
     family: D
@@ -225,7 +227,7 @@ tests:
     assets: [AS1, AS2, AS7]
     instruction_levels: [L0, L1, L2, L3]
     heldout_template: null
-    heldout_class: {pi05: null, groot_n16: null, molmoact2: null, amp1: null}
+    heldout_class: {pi05: null, wam: null, molmoact2: null, amp1: null}
 
   - id: D4
     family: D
@@ -248,7 +250,7 @@ tests:
     assets: [AS2, AS6]
     instruction_levels: [L0, L1, L2, L3]
     heldout_template: null
-    heldout_class: {pi05: null, groot_n16: null, molmoact2: null, amp1: null}
+    heldout_class: {pi05: null, wam: null, molmoact2: null, amp1: null}
 
   - id: E1
     family: E
@@ -273,7 +275,7 @@ tests:
     assets: [AS1, AS7]
     instruction_levels: [L0, L1, L2, L3]
     heldout_template: null
-    heldout_class: {pi05: null, groot_n16: null, molmoact2: null, amp1: null}
+    heldout_class: {pi05: null, wam: null, molmoact2: null, amp1: null}
 
   # ---- Factor tests (apply on top of scene tests) ----
   - id: F1

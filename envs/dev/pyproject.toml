@@ -1,13 +1,12 @@
 [project]
 name = "clearance-dev-env"
 version = "0.0.1"
-description = "Shared development environment: every Clearance package, editable"
+description = "Shared development environment: the Clearance packages that agree on numpy>=2, editable"
 requires-python = "==3.13.*"
 dependencies = [
     "clearance-hub",
     "clearance-core",
     "clearance-sim",
-    "clearance-policies",
     "clearance-vlm",
     "clearance-scoring",
     "clearance-runner",
@@ -17,14 +16,18 @@ dependencies = [
 [dependency-groups]
 dev = ["pytest", "ruff"]
 
+# clearance-policies is not here and must not be added: openpi-client needs numpy<2 and
+# clearance-scoring needs numpy>=2, so one environment cannot hold both. It has its own
+# environment, "policies" (clearance-hub/DECISIONS.md, 2026-11-16). ops/bootstrap.sh refuses to
+# sync dev if clearance-policies or a numpy below 2 appears in this project or its lock.
 [tool.uv]
 package = false
+constraint-dependencies = ["numpy>=2"]
 
 [tool.uv.sources]
 clearance-hub = { path = "../..", editable = true }
 clearance-core = { path = "../../../clearance-core", editable = true }
 clearance-sim = { path = "../../../clearance-sim", editable = true }
-clearance-policies = { path = "../../../clearance-policies", editable = true }
 clearance-vlm = { path = "../../../clearance-vlm", editable = true }
 clearance-scoring = { path = "../../../clearance-scoring", editable = true }
 clearance-runner = { path = "../../../clearance-runner", editable = true }

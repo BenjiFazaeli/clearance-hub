@@ -60,7 +60,9 @@ case ":$PATH:" in
 esac
 
 # Environments (DECISIONS.md, 2026-10-26), all under $CLEARANCE_ENVS:
-#   dev     Python 3.13  every Clearance package (editable), pytest, ruff   project: clearance-hub/envs/dev
+#   dev       Python 3.13  hub, core, sim, scoring, vlm, runner, eval (editable), numpy>=2, pytest, ruff   project: clearance-hub/envs/dev
+#   policies  Python 3.11  clearance-policies and openpi-client (numpy<2), pytest, ruff   project: clearance-policies
+#             clearance-policies never uses dev: `clearance_activate clearance-policies` gives this one.
 #   libero  Python 3.11  LIBERO stack + clearance-core/-sim                 project: clearance-sim/envs/libero
 #   openpi  Python 3.11  pi0.5 policy server (synced on demand)             project: clearance-policies/envs/openpi
 #   serve   Python 3.13  vLLM server                                        project: clearance-vlm/serve
@@ -78,8 +80,10 @@ esac
 # clearance_project_dir <repo> [env]: the uv project that defines an environment.
 clearance_project_dir() {
   local repo="$1" env="${2:-dev}"
+  [ "$repo" = clearance-policies ] && [ "$env" = dev ] && env=policies
   case "$env" in
     dev) echo "$CLEARANCE_ROOT/clearance-hub/envs/dev" ;;
+    policies) echo "$CLEARANCE_ROOT/clearance-policies" ;;
     serve) echo "$CLEARANCE_ROOT/$repo/serve" ;;
     *) echo "$CLEARANCE_ROOT/$repo/envs/$env" ;;
   esac
@@ -88,8 +92,11 @@ clearance_project_dir() {
 # clearance_env_path <repo> [env]: where that environment lives.
 clearance_env_path() {
   local repo="$1" env="${2:-dev}"
+  # clearance-policies left the shared dev environment (DECISIONS.md, 2026-11-16).
+  [ "$repo" = clearance-policies ] && [ "$env" = dev ] && env=policies
   case "$env" in
     dev) echo "$CLEARANCE_ENVS/dev" ;;
+    policies) echo "$CLEARANCE_ENVS/policies" ;;
     robolab|molmospaces|simevals) echo "$CLEARANCE_TEAM_ENVS/$env" ;;
     libero_team|openpi_team) echo "$CLEARANCE_TEAM_ENVS/${env%_team}" ;;
     *) echo "$CLEARANCE_ENVS/$repo-$env" ;;

@@ -37,7 +37,7 @@ Repository layout, install locations, environments, and storage policy are owned
 
 | Code | Hook | Implementation |
 | --- | --- | --- |
-| HK16 | Activation capture | Forward hooks in each policy server (openpi, GR00T, MolmoAct2), saved per decision, keyed episode+step, behind a flag |
+| HK16 | Activation capture | Forward hooks in each policy server (openpi, MolmoAct2, the world action model), saved per decision, keyed episode+step, behind a flag |
 | HK17 | Fixed sampling noise | Seed flow-matching noise per decision in the server; paired runs differ only in input |
 | HK18 | Frame replay | Store the exact observation per decision; offline script feeds stored frames back (RoboLab: HDF5 + examples/run_recorded.py) |
 | HK19 | Input masking | Remove hazard pixels using HK13 masks; delete clause tokens from prompt |

@@ -10,8 +10,11 @@
 # Each start is a fresh simulator process that renders the first observation and asks the
 # fixed-noise policy server for the first chunk; nothing is stepped. The floor is the spread
 # of the image and chunk differences between starts.
-# With CLEARANCE_RENDER_SWEEP=1 (pass --export=ALL,CLEARANCE_RENDER_SWEEP) the job also tries
-# other render settings, two starts each, and reports whether any gives bit-identical frames.
+# The render-setting search is closed: one sweep on 2026-11-16 found no setting with
+# bit-identical frames (DEVIATIONS.md), and the default settings stay. CLEARANCE_PATHTRACING=1
+# (pass --export=ALL,CLEARANCE_PATHTRACING) also measures the path-tracing renderer, kept as an
+# optional flag by owner decision: it came closest (images within 2 grey levels) at about three
+# times the render time.
 # The rtx_6000 nodes have 6 cores per GPU; add --cpus-per-task=6 if the job waits on cores.
 set -uo pipefail
 task="${1:-BananaInBowlTask}"
@@ -66,18 +69,14 @@ echo "=== default render settings: $starts starts, 2 samples each ==="
 for i in $(seq 1 "$starts"); do sample default "start$i" 2 || status=1; done
 "$dev" "$CODE/clearance-sim/scripts/repeatability_floor.py" "$out/default" --out "$out/floor_default.json" || status=1
 
-if [ "${CLEARANCE_RENDER_SWEEP:-0}" = 1 ]; then
-  sweep() {  # config name, render arguments...
-    local name="$1"; shift
-    echo "=== render settings '$name': $* ==="
-    sample "$name" start1 1 "$@" && sample "$name" start2 1 "$@" || { echo "$name: could not run"; return; }
-    "$dev" "$CODE/clearance-sim/scripts/repeatability_floor.py" "$out/$name" --out "$out/floor_$name.json"
-  }
-  sweep performance --rendering-type performance
-  sweep quality --rendering-type quality
-  sweep no_aa_no_denoiser --render antialiasing_mode=Off enable_dl_denoiser=false
-  sweep no_aa_no_denoiser_1spp --render antialiasing_mode=Off enable_dl_denoiser=false samples_per_pixel=1 enable_global_illumination=false enable_reflections=false enable_translucency=false enable_ambient_occlusion=false
-  sweep pathtracing --renderer pathtracing
+if [ "${CLEARANCE_PATHTRACING:-0}" = 1 ]; then
+  echo "=== render settings 'pathtracing': --renderer pathtracing ==="
+  if sample pathtracing start1 1 --renderer pathtracing && sample pathtracing start2 1 --renderer pathtracing; then
+    "$dev" "$CODE/clearance-sim/scripts/repeatability_floor.py" "$out/pathtracing" --out "$out/floor_pathtracing.json" || status=1
+  else
+    echo "pathtracing: could not run"
+    status=1
+  fi
 fi
 kill "$server" 2>/dev/null
 wait "$server" 2>/dev/null

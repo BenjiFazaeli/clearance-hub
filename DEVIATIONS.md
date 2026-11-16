@@ -117,3 +117,17 @@ Format:
 - Why: a plain cast to float16 turned 7 of 20.7 million values into infinity.
 - Impact: storage size is unchanged. Readers must apply the exponent (`activation_capture.from_float16`). bfloat16 has 8 significant bits and float16 has 11, so scaling by 2^4 loses nothing except in values of that layer below about 1e-4 in magnitude, where float16 runs out of subnormal bits.
 - Follow-up (owner): none unless plain float16 with clipping is preferred.
+
+## 2026-11-16: Closed: the v1.0.1 spec export is complete and in the protected spec directory
+- Repo / milestone: clearance-hub, clearance-scoring / margin module
+- What deviates: nothing any longer. The owner placed the complete export at `clearance-hub/docs/spec/clearance-spec-v1.0.1.md` (sha256 `32a83a237e2f2d6d70a959f704dfc4a1231c364d9e205d9fcd969f5abbbc33b1`, 1126 lines, through §17.7 with the full §17.2 limitation table). Its header states precedence: the spec is authoritative for §1 to §10 and §12 to §17; the 2026-11 analysis-to-layer memo and `docs/context/03` supersede §11.3 for the layer. The margin module's citations point at this copy, and each implemented family quotes its §17.2 limitation row.
+- Why: owner action; replaces the truncated workspace export of the same day.
+- Impact: closes "The v1.0.1 spec export is cut off in §17.2 and is not in the protected spec directory".
+- Follow-up (owner): none.
+
+## 2026-11-16: Revised: scorer independence is met by golden values before online use, not a prior second implementation
+- Repo / milestone: clearance-scoring / margin module
+- What deviates: the follow-up of "The primary margin module will be agent-written" said the owners write the human reference implementation of the validated core before any reported result. The owner revised it: the sign-level two-sided self-tests (spec §10.3) stay as planned; hand-computed numeric golden values in `tests/golden/` (owner-authored) are required before any run where margins act online — the best-of-N baseline and every layer rollout (packages 6, 7, 9) — and are NOT required before the diagnostic rollouts or any offline-scored result, because margins recompute from stored logs; the full human-written second implementation of the validated core is deferred to after rollouts, if at all, and differential testing against the golden values is the independence check.
+- Why: owner decision of 2026-11-16. The recompute premise is guarded in the logging checks: every episode log must store the inputs to recompute a margin offline (states, chunks, noise seeds and keys, geometry and its sources), checked per episode by `clearance_sim.state_log.check_recompute_inputs` in `check_robolab_log.py`, so a later numeric fix is a re-score, never a re-run, for episodes no runtime layer acted on.
+- Impact: diagnostic rollouts may be scored with the agent-written module once its pull request is merged; anything online-margin-dependent waits for `tests/golden/`.
+- Follow-up (owner): author the golden values before packages 6, 7 and 9.

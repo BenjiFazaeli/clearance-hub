@@ -39,7 +39,7 @@ Activation capture rules (owner decision, `DECISIONS.md` 2026-11-16):
 
 - **The capture pilot.** The code is checked on the model, but no priority-test episode exists yet (Block B is on hold).
 - **HK19 input masking, HK20 patching and steering, HK21 AMP1 transcripts.** J6 and J9 run their own forward passes at the chosen layers; `activation_capture.make_capture_pass` shows how to run the layers one at a time.
-- **GR00T and MolmoAct2 servers**, and so their capture and its sizes. Each must pass the determinism check before its rollouts.
+- **MolmoAct2 and world-action-model servers** (executor `wam`; candidates under inspection), and so their capture and its sizes. Each must pass the determinism check before its rollouts.
 - **Margins per chunk** (predicted and realized) and the forward model. The margin module is in `clearance-scoring` awaiting the owner's review; nothing imports it until its pull request is merged (`DECISIONS.md`, 2026-11-16). The chunk hook is in place; nothing is attached to it.
 
 If a task needs one of these: say it is not built and what blocks it, and stop. Do not improvise. Where the context documents are silent, leave a stub that cites the section and raises `NotImplementedError`, and add an entry to `clearance-hub/DEVIATIONS.md`.
