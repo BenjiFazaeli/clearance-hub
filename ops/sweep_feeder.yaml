@@ -74,7 +74,7 @@ policies:
     servers: 1
     start_slots: 1
     long_horizon_s: 240
-    constraint: gpu-l40s|gpu-h100|gpu-h200|gpu-a40   # bf16 needs more than 24 GB
+    constraint: gpu-l40s|gpu-h100|gpu-h200|gpu-a40|A100-80GB   # the server held 34 GB after 4.5 h (job 7141971); the 40 GB A100s are left out
     published: 0.383
   pi05:
     executor: pi05
