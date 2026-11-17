@@ -8,7 +8,9 @@
 # Submit from the workspace root. Once the server listens, the job writes "<host> <port>" to
 #   $CLEARANCE_TEAM/runs/servers/<name>_<jobid>
 # RoboLab jobs take that file as CLEARANCE_SERVER_FILE (ops/robolab_baseline.sbatch) and wait
-# for it. The file is removed when the server stops; scancel the job to stop it.
+# for it. The file is removed when the server stops; scancel the job to stop it. Set
+# CLEARANCE_ACCEPT_MINUTES to the time limit minus the longest client job, so the server stops
+# taking new jobs while it can still finish the ones it has.
 #
 # Sharing is safe because requests are keyed: the sampling of each decision is fixed by
 # (seed, episode, decision), whatever order requests arrive in, and episode ids carry the
@@ -44,6 +46,11 @@ for _ in $(seq 1 240); do
   if python3 -c "import socket,sys; s=socket.socket(); s.settimeout(2); sys.exit(s.connect_ex(('localhost',$port)))"; then
     echo "$(hostname -f) $port" > "$file.tmp" && mv "$file.tmp" "$file"
     echo "serving $name at $(cat "$file") (announced in $file)"
+    # CLEARANCE_ACCEPT_MINUTES: withdraw the announcement after this long, so no new job attaches
+    # to a server that will stop under it; jobs already attached are served until the end.
+    if [ -n "${CLEARANCE_ACCEPT_MINUTES:-}" ]; then
+      ( sleep $((CLEARANCE_ACCEPT_MINUTES * 60)); rm -f "$file"; echo "$(date +%H:%M) announcement withdrawn; serving attached jobs only" ) &
+    fi
     break
   fi
 done

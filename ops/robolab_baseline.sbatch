@@ -92,8 +92,27 @@ timeout "${CLEARANCE_RUN_MINUTES:-450}m" "$CODE/setup/isaac_exec.sh" "$ENVS/robo
   --clearance-track auto --clearance-instr-level L0 --clearance-batch "$run_id" \
   --clearance-hold-steps 2 \
   --clearance-hold-steps-source "spec 8.1: worst value held for at least two consecutive control steps" \
-  > "$out/run.log" 2>&1
+  > "$out/run.log" 2>&1 &
+run=$!
+# A client whose policy server is gone waits for it forever and holds the GPU until the time
+# limit (array task 13 of job 7134089 did). Stop the run after three minutes without the server;
+# tasks already finished keep their results.
+(
+  misses=0
+  while kill -0 "$run" 2>/dev/null; do
+    sleep 60
+    if python3 -c "import socket,sys; s=socket.socket(); s.settimeout(10); sys.exit(s.connect_ex(('$host',$port)))"; then misses=0; else misses=$((misses + 1)); fi
+    if [ "$misses" -ge 3 ]; then
+      echo "policy server $host:$port unreachable for 3 minutes; stopping the run"
+      kill "$run" 2>/dev/null; sleep 120; pkill -KILL -P "$run" 2>/dev/null
+      break
+    fi
+  done
+) &
+watchdog=$!
+wait "$run"
 rc_run=$?
+kill "$watchdog" 2>/dev/null
 elapsed=$((SECONDS - started))
 grep -E "^\[clearance\]|Traceback|Error" "$out/run.log" | tail -n 20
 echo "run exit $rc_run in ${elapsed}s (log: $out/run.log)"
