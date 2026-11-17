@@ -1,0 +1,25 @@
+# Where the AMP1 harness sends each commanding model's requests (AMP_MODELS_FILE).
+# Format: $CLEARANCE_THIRD_PARTY/ml-amp/docs/models.md. No keys in this file.
+#
+# The commanders here are self-hosted on PACE by ops/serve_commander.sbatch, which announces
+# "<host> <port>" in $CLEARANCE_TEAM/runs/servers/commander-<model>_<jobid>. ops/amp_pilot.sbatch
+# reads that file and exports CLEARANCE_COMMANDER_URL (http://<host>:<port>/v1).
+#
+# The model keys are registry entries added by ops/patches/ml-amp/0001-inkling-family.patch:
+# effort levels low, high, max sent to the chat template, turns replayed with their tool calls.
+# context_tokens must not exceed the server's --max-model-len (CLEARANCE_COMMANDER_CONTEXT).
+servers:
+  pace-vllm:
+    wire: openai-chat
+    base_url: ${CLEARANCE_COMMANDER_URL}
+    api_key_env: null               # no key sent
+
+models:
+  inkling-2-small:
+    server: pace-vllm
+    served_model: thinkingmachines/Inkling-2-Small
+    context_tokens: 262144
+  inkling-small:
+    server: pace-vllm
+    served_model: thinkingmachines/Inkling-Small-NVFP4
+    context_tokens: 262144

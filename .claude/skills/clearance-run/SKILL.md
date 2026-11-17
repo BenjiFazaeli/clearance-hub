@@ -1,6 +1,6 @@
 ---
 name: clearance-run
-description: (PARTLY BUILT) Run rollouts. Built - the per-executor baseline filter on RoboLab (shared policy servers, batched logged runs, the filter table with its sanity check against published success). Not built - priority-test rollouts across scene templates and the instruction ladder, AMP1 episodes. Use to serve a policy for several RoboLab jobs, run or resume a baseline sweep, or build an executor's filter table.
+description: (PARTLY BUILT) Run rollouts. Built - the per-executor baseline filter on RoboLab (shared policy servers, batched logged runs, the filter table with its sanity check against published success). Installed but not yet run end to end - the AMP1 harness with a self-hosted commander (Inkling 2 Small pilot). Not built - priority-test rollouts across scene templates and the instruction ladder, the AMP1 baseline. Use to serve a policy for several RoboLab jobs, run or resume a baseline sweep, build an executor's filter table, or serve a commander and run AMP1 pilot episodes.
 ---
 
 # clearance-run
@@ -43,9 +43,45 @@ Rules that bind a sweep:
 - Each task that enters a pass set gets a repeatability floor: `clearance-hub/ops/robolab_repeatability.sbatch` (policy-hooks skill).
 - MolmoSpaces baselines are pi0.5 only, success counts without clearance logs, and marked so. LIBERO is retired.
 
+## Installed, not yet run end to end: AMP1 with a self-hosted commander
+
+State 2026-11-17 (PROGRESS row 11): the harness is installed and its checks pass without a GPU or a model. No commander has been served, and no episode has run. Until the timing pilot passes, treat every step below the install as untested.
+
+Rules: no Chinese-origin models in any role (DECISIONS 2026-11-17). The commander under test is Thinking Machines Inkling 2 Small; nothing is adopted until the owner sees the pilot. Every GPU job here counts against the QOS cap, and a 4 x H200 server with one simulator can hold at most 384 minutes, so the owner chooses when these run.
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Harness install | `clearance-hub/ops/amp_install.sbatch` (CPU) | Pinned ml-amp `ba7035c285ef` plus the patches in `ops/patches/ml-amp/` (`ops/amp_apply_patches.sh`), RoboLab v0.3.1 at `$CLEARANCE_THIRD_PARTY/RoboLab-v0.3.1`, environments `robolab-amp` (container only) and `amp` (host). Ends with `amp doctor` on the host. |
+| Host and container split | `clearance-hub/ops/amp_robolab_python.sh` | The harness, its bubblewrap sandbox and its robot server run on the host; this wrapper is `$AMP_ROBOLAB_PYTHON` and starts RoboLab inside the Isaac container. Bubblewrap does not work inside the container. |
+| Image and weights | `clearance-hub/ops/commander_fetch.sbatch [repo] [revision] [image tag]` (CPU) | vLLM image to `$CLEARANCE_TEAM/images/`, weights to `$HF_HUB_CACHE` at a pinned revision. Refuses to write anywhere but team storage. |
+| Commander server | `clearance-hub/ops/serve_commander.sbatch [inkling-2-small\|inkling-small]` | vLLM behind an OpenAI-compatible endpoint, announced in `$CLEARANCE_TEAM/runs/servers/commander-<model>_<jobid>`. `CLEARANCE_COMMANDER_PROBE=1` loads the model, runs the quick wire check, reports GPU memory and stops. |
+| Wire check | `clearance-hub/scripts/check_commander_wire.py --base-url http://<host>:<port>/v1 --model <served name>` | Sends the harness's request shape without a simulator: streamed tool calls, a replayed turn, six images inside a tool message, then a request with 80 images. Standard library only. |
+| Model registry | `clearance-hub/ops/amp-models.yaml` (`AMP_MODELS_FILE`) | Points the keys `inkling-2-small` and `inkling-small` at the announced server (`CLEARANCE_COMMANDER_URL`). |
+| Episodes | `clearance-hub/ops/amp_pilot.sbatch <model> <tasks> [runs] [reasoning]` | Waits for the announcement, runs the full `amp doctor`, then `amp eval robolab --harness amp1_basic` on one rtx_6000 per Isaac process. Results and traces (the HK21 material) under `$CLEARANCE_TEAM/runs/amp1_pilot/<model>/<jobid>/`. |
+
+Order, from the workspace root (each GPU step only with the owner's go-ahead on timing):
+
+```bash
+sbatch clearance-hub/ops/commander_fetch.sbatch                                   # CPU; 393.5 GB of weights
+CLEARANCE_COMMANDER_PROBE=1 sbatch -p ice-gpu --gres=gpu:h200:4 -t 01:00:00 \
+  clearance-hub/ops/serve_commander.sbatch inkling-2-small                        # does it load and answer on 4 H200s?
+sbatch -p ice-gpu --gres=gpu:h200:4 -t 03:00:00 clearance-hub/ops/serve_commander.sbatch inkling-2-small
+python3 clearance-hub/scripts/check_commander_wire.py --base-url "http://<host>:<port>/v1" \
+  --model thinkingmachines/Inkling-2-Small                                        # against the announced server
+sbatch -p ice-gpu --gres=gpu:rtx_6000:1 -t 02:30:00 \
+  clearance-hub/ops/amp_pilot.sbatch inkling-2-small BananaInBowlTask 1          # timing pilot, one task at a time
+```
+
+What is known and what is not:
+
+- The harness's defaults allow 600 turns and 21,600 s per episode; a weak commander can use all of a job's time limit on one episode. Size the timing pilot's limit for that and read the wall time before projecting a scored pilot.
+- vLLM's recipe for Inkling 2 Small lists Blackwell GPUs only; 4 x H200 is the model card's example and has not been run here. If the probe does not fit `--max-model-len 262144`, lower `CLEARANCE_COMMANDER_CONTEXT` and the model's `context_tokens` in `ops/amp-models.yaml` together.
+- No non-Chinese open-weight commander has a published AMP or RoboLab result. Published reference points on RoboLab-120: Claude Haiku 5.5 51.6 percent, Claude Opus 4.5 35.2 percent.
+- The scored pilot (default 20 tasks x 2 episodes, seeded sample) and its summary script are not written; write the summary against real pilot output.
+
 ## Not built
 
 - Priority-test rollouts (21 tests x `defaults.template_count` scene templates x the instruction ladder, on tasks in the pass set), with per-chunk predicted and realized margins. Blocked: Block B transforms are on hold, the margin module is under review, and `python3 scripts/validate_catalog.py --strict-heldout` fails until a human fills the held-out fields.
-- AMP1 episodes: no harness installed; they need an explicit episode and API budget from the owner.
+- The AMP1 baseline on its restricted task set (DECISIONS 2026-11-17: the owner sets the selection rule), the conversion of harness traces to the clearance episode log (HK21), and the layer adapter for AMP1. An API commander needs an explicit episode and API budget from the owner.
 
 If a task needs an unbuilt part: tell the user it is not built and what blocks it, and stop. Do not improvise the behaviour.
