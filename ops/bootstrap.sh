@@ -31,7 +31,8 @@ done
 
 declare -A owner=([dev]=clearance-hub [policies]=clearance-policies [libero]=clearance-sim [serve]=clearance-vlm [openpi]=clearance-policies)
 envs=("$@")
-[ ${#envs[@]} -gt 0 ] || envs=(dev policies libero serve)
+# libero is no longer synced by default: the platform was retired 2026-11-17 (DECISIONS.md).
+[ ${#envs[@]} -gt 0 ] || envs=(dev policies serve)
 
 # dev_is_clean <project dir>: fails if the dev project would bring clearance-policies or numpy<2.
 dev_is_clean() {

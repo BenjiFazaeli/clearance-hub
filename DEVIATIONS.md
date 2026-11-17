@@ -138,3 +138,10 @@ Format:
 - Why: agent mistake; the pre-edit hook guards Edit/Write, not git staging.
 - Impact: none on content. `check_boundaries.py` flagged it, which is how it was caught.
 - Follow-up (owner): commit the spec export to `docs/spec/` yourself (and drop the `.gitignore` line then, if you prefer); squash-merge the pull request so the transient blob does not land on main's history.
+
+## 2026-11-17: LIBERO retired; milestone 1 and 2 and the conformance suite are out of scope
+- Repo / milestone: clearance-sim / milestones 1 and 2; clearance-hub (bootstrap, skills)
+- What deviates: the 2026-10-26 scaffold made LIBERO the first backend: milestone 1 (save/restore determinism, issue #1: qvel diverges after restore) and milestone 2 (the LIBERO backend conformance suite) gated tagging `clearance-sim`. By owner decision of 2026-11-17 LIBERO is retired from the project: the study is DROID zero-shot, pi05_libero is a fine-tuned checkpoint, and no executor in the set runs LIBERO zero-shot. Issue #1 is closed as out of scope; milestones 1 and 2 are retired; the libero environment is no longer maintained or synced by default; the libero-alter skill is dropped. `src/clearance_sim/conformance/` is a protected path and is left exactly as it is: the suite is retired by this record, not by an edit.
+- Why: owner decision (DECISIONS.md, 2026-11-17).
+- Impact: no baseline, filter or result table carries a LIBERO row. The catalog's LIBERO platform fields stay as inert documentation. LIBERO-Safety assets (AS4: hands, egg, vase) are still used, through asset-port, on the remaining platforms. The earlier entry "LIBERO determinism (milestone 1) does not gate J1" is moot.
+- Follow-up (owner): decide whether `clearance-sim` tagging needs a new gate now that the LIBERO conformance gate is retired; remove or replace the protected conformance suite when convenient.
