@@ -21,6 +21,8 @@ lasts until its last episode ends, so a task with any failed episode runs to its
 | MolmoAct2, two jobs at once on one H100 server, BananaInBowlTask | 7134162, 7134163 | 10 each | 640, 643 | 64 | 642, 687 | 1017, 1058 |
 | FLUX 3 Action, two jobs at once on one H100 server, BananaInBowlTask (runs ended at steps 371 and 212) | 7134164, 7134165 | 10 each | 1094, 946 | 109, 95 | 254, 353 | 522, 295 |
 | pi0.5 sweep, six jobs on one shared server (progress bars, first batches) | array 7134089 | 10 each | | | | 1.2 to 1.7 s per step all told |
+| MolmoAct2 sweep, two jobs on one A100 server, 300 s tasks (4500 steps) | 7141985, 7142548 | 10 each | | | | 2.0 to 2.2 s per step all told; 2 h 28 min for the first task |
+| FLUX 3 Action sweep, two jobs on one server, 300 s tasks | 7142857, 7143178 | 10 each | | | | 1.6 and 2.1 s per step all told |
 
 Job 7132092 as a whole: 4233 s for 2 tasks (20 episodes), of which 3809 s inside the two
 runs and 424 s outside them (container and Kit start, the two simulation starts of 23 s and
@@ -74,17 +76,34 @@ short so the limit can be short.
   per task, so each job asks for 3 h (`CLEARANCE_RUN_MINUTES=170`).
 - Concurrency: a job array capped at 6 (three rtx_6000 pairs), leaving one pair for smokes.
   Six 3 h jobs are 1080 GPU-minutes, which leaves room under the cap for one server.
-- pi0.5 needs one shared server. MolmoAct2 and FLUX 3 Action run as **pods**
-  (`ops/submit_pod.sh`, `ops/robolab_baseline_pod.sh`): one heterogeneous job holding two
-  rtx_6000 simulators and the server they share, so a server lives exactly as long as its
-  simulators and never idles or stops under a running batch. A pod's GPU time is 3 GPUs x its
-  limit: three pods of 190 minutes are 1710 GPU-minutes, just under the cap, and use the same
-  three rtx_6000 pairs. Their batches are packed to 240 s of horizon
-  (`catalog/baselines/robolab_batches_240.txt`, 46 lines, 23 pods) because their steps are
-  slower. `ops/pod_driver.sbatch`, a CPU job, feeds the pods to the queue three at a time
-  (MaxSubmit is 50 and a pod is three jobs) and builds the filter table at the end.
-- Any other GPU job of the same user counts against the cap. A 16-hour OnDemand session with
-  one GPU is 960 GPU-minutes at its start and leaves room for one pod, not three.
+- All three executors run this shape: single-GPU simulator jobs against shared servers. A
+  MolmoAct2 server carries two jobs, a FLUX 3 Action server three, a pi0.5 server six.
+  MolmoAct2 and FLUX 3 Action batches are packed to 240 s of horizon
+  (`catalog/baselines/robolab_batches_240.txt`, 46 lines) because their steps are slower;
+  each job asks for 190 minutes. A line of one 300 s task only just fits that at 2.0 to
+  2.2 s per step, so a rerun of such a line asks for 240.
+- A server job lasts 8 hours and stops taking new jobs 270 minutes after it announced
+  (`CLEARANCE_ACCEPT_MINUTES`), so every job attached to it ends before it does. Under the cap
+  a server therefore costs about 400 GPU-minutes on average (itself, plus its successor's
+  overlap), as much as three to four simulator jobs. Three servers and seven simulators is
+  about what 1920 GPU-minutes hold; a fourth server leaves room for two simulators.
+- **The feeder** (`ops/sweep_feeder.sbatch`, a CPU job; rules in `src/clearance_hub/feeder.py`,
+  numbers in `ops/sweep_feeder.yaml`) keeps the sweeps going with no session open. Every five
+  minutes it reads the queue, each sweep's finished tasks and the announced servers, and
+  queues what is needed next: the next batch lines up to what the open servers carry, a new
+  server 30 minutes before one stops taking jobs, a rerun of a line's unfinished tasks. It
+  counts the GPU-minutes of everything running, of every pending job that could start (so a
+  job queued by hand keeps its room) and of what it submits, and stays under the cap. It
+  exists because a sweep cannot be queued whole (50 submitted jobs per user) and a job that
+  starts without a server wastes its GPU. It was checked on a compute node before use (job
+  7145002: same plan as from a session, both servers reachable, and a job submitted from
+  inside the job ran with its own resources).
+- Any other GPU job of the same user counts against the cap. A 10-hour OnDemand session with
+  one GPU is 600 GPU-minutes at its start; a 2-hour commander server on four H200s is 480.
+- The pod shape (one heterogeneous job = two simulators and their server; `ops/submit_pod.sh`,
+  `ops/robolab_baseline_pod.sh`, `ops/pod_driver.sbatch`) was set aside: its first real job
+  (7140161) stayed pending over two hours, because it needs three GPUs on separate nodes in one
+  scheduler pass. The scripts remain, untested on GPUs.
 
 ## Projection for one executor (120 tasks, 1200 episodes)
 

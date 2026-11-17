@@ -13,7 +13,10 @@ Protocol (DECISIONS 2026-11-17): 10 episodes per task at L0, clearance logging o
 | --- | --- | --- |
 | Shared policy server | `clearance-hub/ops/serve_policy.sbatch <pi05\|molmoact2\|flux3> [--record-dir DIR]` | Starts a clearance server on a non-Isaac GPU and announces `<host> <port>` in `$CLEARANCE_TEAM/runs/servers/<name>_<jobid>`. Requests are keyed and episode ids carry the client's job id, so several RoboLab jobs share one server. |
 | Baseline job | `clearance-hub/ops/robolab_baseline.sbatch` | One rtx_6000, one Isaac process, a batch of tasks, 10 environments x 1 run each, every rigid object tracked. Runs `check_robolab_log.py` on every task. As a job array it takes line (array index + 1) of `CLEARANCE_BATCH_FILE`. `CLEARANCE_SERVER_FILE` may be a glob; the job uses one of the servers that answer. |
-| Pods (MolmoAct2, FLUX 3 Action) | `clearance-hub/ops/submit_pod.sh`, `ops/robolab_baseline_pod.sh`, `ops/pod_driver.sbatch` | One heterogeneous job = two rtx_6000 simulators + their server. The driver (a CPU job) feeds a sweep's pods three at a time, stops if the first pod fails at start, records them in `runs/baseline/<policy>/pods.tsv` and builds the table. `ops/array_table.sbatch` builds the table of an array sweep. |
+| Sweep feeder | `clearance-hub/ops/sweep_feeder.sbatch` (CPU job), `scripts/sweep_feeder.py`, `src/clearance_hub/feeder.py`, settings `ops/sweep_feeder.yaml` | Keeps the sweeps of all three executors going with no session open. Every five minutes it queues what is needed next: batch lines up to what the open servers carry, a new server before one stops taking jobs, a rerun of a line's unfinished tasks, the filter table when a sweep ends. It stays under the GPU-minute cap and leaves room for any pending GPU job that could start. One feeder runs at a time and queues its own successor after 18 hours. |
+| Server lifetime | `CLEARANCE_ACCEPT_MINUTES` on `serve_policy.sbatch`; the watchdog in `robolab_baseline.sbatch` | A server withdraws its announcement before its time limit, so no new job attaches to a server about to stop. A simulator job stops itself after three minutes without its server and keeps its finished tasks. |
+| Table of one array | `clearance-hub/ops/array_table.sbatch` | Builds the table of an array sweep when the array ends. |
+| Pods (set aside) | `clearance-hub/ops/submit_pod.sh`, `ops/robolab_baseline_pod.sh`, `ops/pod_driver.sbatch` | One heterogeneous job = two rtx_6000 simulators + their server. Never ran on GPUs: the first one stayed pending over two hours (DECISIONS 2026-11-17). Do not use without testing. |
 | Task list and batches | `clearance-hub/catalog/baselines/robolab_tasks.txt`, `robolab_batches.txt`; `scripts/baseline_batches.py` | The 120 benchmark tasks, packed into jobs by summed episode horizon. |
 | Filter table | `clearance-hub/scripts/baseline_table.py`, `src/clearance_hub/baselines.py` | Reads every job folder of a sweep and writes `catalog/baselines/<executor>.yaml`: successes out of 10 per task, pass, the informational fallback column, incomplete tasks by name, and aggregate success beside the published figure. |
 | Throughput | `clearance-hub/docs/throughput.md` | Measured step times, the job shape, and the time and storage projection. |
@@ -31,6 +34,18 @@ python3 clearance-hub/scripts/baseline_table.py pi05 "$CLEARANCE_THIRD_PARTY/Rob
   --threshold 0.6 --fallback 0.4 --threshold-source "docs/context/05" --published 0.28 \
   --task-list clearance-hub/catalog/baselines/robolab_tasks.txt --out clearance-hub/catalog/baselines/pi05.yaml
 ```
+
+While the feeder runs (`squeue -n sweep-feeder`), it owns the sweeps: do not submit `baseline-<policy>` arrays or `serve-<policy>` jobs beside it, and do not change their throttles.
+
+```bash
+cat "$CLEARANCE_TEAM/runs/baseline/feeder_status.txt"          # where each sweep stands, and the last actions
+touch "$CLEARANCE_TEAM/runs/baseline/feeder.hold"              # pause: nothing new is queued (remove the file to go on)
+touch "$CLEARANCE_TEAM/runs/baseline/feeder.stop"              # the feeder exits; running and queued jobs stay
+python3 clearance-hub/scripts/sweep_feeder.py --once --dry-run # what a pass would do now; submits nothing
+sbatch clearance-hub/ops/sweep_feeder.sbatch                   # start it (from the workspace root)
+```
+
+To make room under the cap for a job that is not queued yet, raise `reserve_gpu_minutes` in `ops/sweep_feeder.yaml`; the feeder reads the file on every pass. A GPU job that is already pending and could start is counted without any setting. Lines the feeder gives up on (three jobs ran and left tasks unfinished) are listed in the status file and in the table's `incomplete`.
 
 Rules that bind a sweep:
 
