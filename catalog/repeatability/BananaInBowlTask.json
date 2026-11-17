@@ -1,0 +1,714 @@
+{
+  "executor": "pi0.5 (openpi config pi05_droid_jointpos_polaris, checkpoint pi05_droid_jointpos), fixed per-decision noise, seed 0",
+  "floor": {
+    "across_starts": {
+      "chunk_diff_per_grey_level": {
+        "max": 0.8851242580390727,
+        "median": 0.03252842816649584,
+        "min": 0.014223044858015161
+      },
+      "first_chunk_max_abs_diff": {
+        "max": 0.6370891688664997,
+        "median": 0.09727913043709707,
+        "min": 0.03563476786108061
+      },
+      "first_chunk_rms_diff": {
+        "max": 0.14026314835580705,
+        "median": 0.03182835649361053,
+        "min": 0.014161349349187
+      },
+      "images": {
+        "frame/over_shoulder_left_camera": {
+          "max_abs_diff": {
+            "max": 123.0,
+            "median": 94.5,
+            "min": 75.0
+          },
+          "mean_abs_diff": {
+            "max": 4.095093677662037,
+            "median": 2.8195940031828703,
+            "min": 0.9805519386574074
+          },
+          "share_of_pixels_differing": {
+            "max": 0.3576486545138889,
+            "median": 0.3505571831597222,
+            "min": 0.3283322482638889
+          }
+        },
+        "frame/wrist_cam": {
+          "max_abs_diff": {
+            "max": 174.0,
+            "median": 111.0,
+            "min": 48.0
+          },
+          "mean_abs_diff": {
+            "max": 18.51442527488426,
+            "median": 15.21178783275463,
+            "min": 0.5741576244212963
+          },
+          "share_of_pixels_differing": {
+            "max": 0.9781217447916667,
+            "median": 0.9711480034722222,
+            "min": 0.5592404513888889
+          }
+        },
+        "request/observation/exterior_image_1_left": {
+          "max_abs_diff": {
+            "max": 49.0,
+            "median": 40.5,
+            "min": 27.0
+          },
+          "mean_abs_diff": {
+            "max": 2.0504889455782314,
+            "median": 1.2840501434948979,
+            "min": 0.4129264987244898
+          },
+          "share_of_pixels_differing": {
+            "max": 0.2058952487244898,
+            "median": 0.20016541772959184,
+            "min": 0.1857063137755102
+          }
+        },
+        "request/observation/wrist_image_left": {
+          "max_abs_diff": {
+            "max": 79.0,
+            "median": 59.5,
+            "min": 6.0
+          },
+          "mean_abs_diff": {
+            "max": 9.893767272534014,
+            "median": 8.376763791454081,
+            "min": 0.14744765093537415
+          },
+          "share_of_pixels_differing": {
+            "max": 0.5506218112244898,
+            "median": 0.547134088010204,
+            "min": 0.28593351403061223
+          }
+        }
+      },
+      "pairs": 12,
+      "pairs_with_identical_chunk": 0,
+      "pairs_with_identical_images": 0,
+      "pairs_with_identical_state": 12
+    },
+    "render_overrides": {},
+    "renderer": "realtime",
+    "rendering_type": null,
+    "seed": 0,
+    "starts": 4,
+    "task": "BananaInBowlTask",
+    "within_process": {
+      "chunk_diff_per_grey_level": {
+        "max": 0.5510087067053303,
+        "median": 0.016979600505952142,
+        "min": 0.006410019072659575
+      },
+      "first_chunk_max_abs_diff": {
+        "max": 0.49565452899222706,
+        "median": 0.015966053823789933,
+        "min": 0.0038342030206521827
+      },
+      "first_chunk_rms_diff": {
+        "max": 0.10350748239000039,
+        "median": 0.004857205510318027,
+        "min": 0.0013129663613276165
+      },
+      "images": {
+        "frame/over_shoulder_left_camera": {
+          "max_abs_diff": {
+            "max": 151.0,
+            "median": 136.5,
+            "min": 92.0
+          },
+          "mean_abs_diff": {
+            "max": 2.421060112847222,
+            "median": 1.327799660011574,
+            "min": 0.8189268663194444
+          },
+          "share_of_pixels_differing": {
+            "max": 0.5928396267361111,
+            "median": 0.5800618489583333,
+            "min": 0.5102029079861111
+          }
+        },
+        "frame/wrist_cam": {
+          "max_abs_diff": {
+            "max": 184.0,
+            "median": 153.0,
+            "min": 84.0
+          },
+          "mean_abs_diff": {
+            "max": 9.392824797453704,
+            "median": 2.581279839409722,
+            "min": 1.120970775462963
+          },
+          "share_of_pixels_differing": {
+            "max": 0.9609516059027777,
+            "median": 0.9335362413194445,
+            "min": 0.8270345052083333
+          }
+        },
+        "request/observation/exterior_image_1_left": {
+          "max_abs_diff": {
+            "max": 55.0,
+            "median": 44.0,
+            "min": 22.0
+          },
+          "mean_abs_diff": {
+            "max": 0.8203390731292517,
+            "median": 0.4696999893707483,
+            "min": 0.3360836522108844
+          },
+          "share_of_pixels_differing": {
+            "max": 0.31361607142857145,
+            "median": 0.30325255102040816,
+            "min": 0.27084661989795916
+          }
+        },
+        "request/observation/wrist_image_left": {
+          "max_abs_diff": {
+            "max": 78.0,
+            "median": 34.5,
+            "min": 15.0
+          },
+          "mean_abs_diff": {
+            "max": 3.286843643707483,
+            "median": 1.0608358577806123,
+            "min": 0.2728993941326531
+          },
+          "share_of_pixels_differing": {
+            "max": 0.5477120535714286,
+            "median": 0.5398596938775511,
+            "min": 0.3588767538265306
+          }
+        }
+      },
+      "pairs": 8,
+      "pairs_with_identical_chunk": 0,
+      "pairs_with_identical_images": 0,
+      "pairs_with_identical_state": 8
+    }
+  },
+  "layout": "clearance.repeatability_floor/1",
+  "measured": "2026-11-16",
+  "notes": [
+    "The floor is the 'floor' entry: RoboLab's default render settings, 4 simulator starts, 2 environments, 12 pairs across starts.",
+    "Every pair in every configuration had bit-identical simulator state; no configuration gave bit-identical images or chunks.",
+    "Default settings show two render modes across starts: mean wrist-camera brightness about 136 (clean) or about 150 (grainy). Pairs that mix modes give the large differences.",
+    "'quality' renders the wrist camera almost black (mean brightness 2.4), so its zero wrist difference is not a result.",
+    "Sweep configurations have 2 starts each (2 pairs); treat their numbers as indicative."
+  ],
+  "render_sweep": {
+    "no_aa_no_denoiser": {
+      "across_starts": {
+        "chunk_diff_per_grey_level": {
+          "max": 0.004398397179409867,
+          "median": 0.0039004939871604416,
+          "min": 0.003402590794911016
+        },
+        "first_chunk_max_abs_diff": {
+          "max": 0.01595402223610476,
+          "median": 0.013035078249903354,
+          "min": 0.010116134263701948
+        },
+        "first_chunk_rms_diff": {
+          "max": 0.00493558657052934,
+          "median": 0.004910160133147176,
+          "min": 0.004884733695765011
+        },
+        "images": {
+          "frame/over_shoulder_left_camera": {
+            "max_abs_diff": {
+              "max": 124.0,
+              "median": 84.5,
+              "min": 45.0
+            },
+            "mean_abs_diff": {
+              "max": 0.02868381076388889,
+              "median": 0.026610966435185186,
+              "min": 0.024538122106481482
+            },
+            "share_of_pixels_differing": {
+              "max": 0.06912109375,
+              "median": 0.061025390625,
+              "min": 0.0529296875
+            }
+          },
+          "frame/wrist_cam": {
+            "max_abs_diff": {
+              "max": 205.0,
+              "median": 174.5,
+              "min": 144.0
+            },
+            "mean_abs_diff": {
+              "max": 13.208349609375,
+              "median": 11.990874565972224,
+              "min": 10.773399522569445
+            },
+            "share_of_pixels_differing": {
+              "max": 0.9702821180555555,
+              "median": 0.9698518880208333,
+              "min": 0.9694216579861111
+            }
+          },
+          "request/observation/exterior_image_1_left": {
+            "max_abs_diff": {
+              "max": 5.0,
+              "median": 4.0,
+              "min": 3.0
+            },
+            "mean_abs_diff": {
+              "max": 0.016129889455782313,
+              "median": 0.014728156887755101,
+              "min": 0.013326424319727892
+            },
+            "share_of_pixels_differing": {
+              "max": 0.03977997448979592,
+              "median": 0.03480747767857143,
+              "min": 0.029834980867346938
+            }
+          },
+          "request/observation/wrist_image_left": {
+            "max_abs_diff": {
+              "max": 60.0,
+              "median": 60.0,
+              "min": 60.0
+            },
+            "mean_abs_diff": {
+              "max": 7.24114450467687,
+              "median": 6.585575441113946,
+              "min": 5.93000637755102
+            },
+            "share_of_pixels_differing": {
+              "max": 0.5469945790816326,
+              "median": 0.5465361926020408,
+              "min": 0.5460778061224489
+            }
+          }
+        },
+        "pairs": 2,
+        "pairs_with_identical_chunk": 0,
+        "pairs_with_identical_images": 0,
+        "pairs_with_identical_state": 2
+      },
+      "render_overrides": {
+        "antialiasing_mode": "Off",
+        "enable_dl_denoiser": false
+      },
+      "renderer": "realtime",
+      "rendering_type": null,
+      "starts": 2
+    },
+    "no_aa_no_denoiser_1spp": {
+      "across_starts": {
+        "chunk_diff_per_grey_level": {
+          "max": 0.26271695199011524,
+          "median": 0.24433066289792926,
+          "min": 0.2259443738057433
+        },
+        "first_chunk_max_abs_diff": {
+          "max": 0.9876066871038116,
+          "median": 0.9303427397700468,
+          "min": 0.873078792436282
+        },
+        "first_chunk_rms_diff": {
+          "max": 0.20387143077122663,
+          "median": 0.19909467642385362,
+          "min": 0.1943179220764806
+        },
+        "images": {
+          "frame/over_shoulder_left_camera": {
+            "max_abs_diff": {
+              "max": 121.0,
+              "median": 120.5,
+              "min": 120.0
+            },
+            "mean_abs_diff": {
+              "max": 2.9991861979166665,
+              "median": 2.932582646122685,
+              "min": 2.865979094328704
+            },
+            "share_of_pixels_differing": {
+              "max": 0.3469422743055556,
+              "median": 0.3449066840277778,
+              "min": 0.34287109375
+            }
+          },
+          "frame/wrist_cam": {
+            "max_abs_diff": {
+              "max": 218.0,
+              "median": 207.0,
+              "min": 196.0
+            },
+            "mean_abs_diff": {
+              "max": 12.493334056712962,
+              "median": 12.39315990306713,
+              "min": 12.292985749421296
+            },
+            "share_of_pixels_differing": {
+              "max": 0.9662999131944444,
+              "median": 0.95974609375,
+              "min": 0.9531922743055555
+            }
+          },
+          "request/observation/exterior_image_1_left": {
+            "max_abs_diff": {
+              "max": 53.0,
+              "median": 53.0,
+              "min": 53.0
+            },
+            "mean_abs_diff": {
+              "max": 0.9285581420068028,
+              "median": 0.8939698926445578,
+              "min": 0.8593816432823129
+            },
+            "share_of_pixels_differing": {
+              "max": 0.20310507015306123,
+              "median": 0.20105229591836735,
+              "min": 0.19899952168367346
+            }
+          },
+          "request/observation/wrist_image_left": {
+            "max_abs_diff": {
+              "max": 61.0,
+              "median": 60.0,
+              "min": 59.0
+            },
+            "mean_abs_diff": {
+              "max": 6.799705038265306,
+              "median": 6.729365965136054,
+              "min": 6.6590268920068025
+            },
+            "share_of_pixels_differing": {
+              "max": 0.5443837691326531,
+              "median": 0.5409757653061225,
+              "min": 0.5375677614795918
+            }
+          }
+        },
+        "pairs": 2,
+        "pairs_with_identical_chunk": 0,
+        "pairs_with_identical_images": 0,
+        "pairs_with_identical_state": 2
+      },
+      "render_overrides": {
+        "antialiasing_mode": "Off",
+        "enable_ambient_occlusion": false,
+        "enable_dl_denoiser": false,
+        "enable_global_illumination": false,
+        "enable_reflections": false,
+        "enable_translucency": false,
+        "samples_per_pixel": 1
+      },
+      "renderer": "realtime",
+      "rendering_type": null,
+      "starts": 2
+    },
+    "pathtracing": {
+      "across_starts": {
+        "chunk_diff_per_grey_level": {
+          "max": 1.4361278071190942,
+          "median": 1.0383154908731846,
+          "min": 0.6405031746272754
+        },
+        "first_chunk_max_abs_diff": {
+          "max": 0.007274709375852395,
+          "median": 0.0053489459001513084,
+          "min": 0.003423182424450222
+        },
+        "first_chunk_rms_diff": {
+          "max": 0.0019670172161813234,
+          "median": 0.0016094236055408124,
+          "min": 0.0012518299949003011
+        },
+        "images": {
+          "frame/over_shoulder_left_camera": {
+            "max_abs_diff": {
+              "max": 2.0,
+              "median": 2.0,
+              "min": 2.0
+            },
+            "mean_abs_diff": {
+              "max": 0.005199652777777778,
+              "median": 0.005168185763888888,
+              "min": 0.00513671875
+            },
+            "share_of_pixels_differing": {
+              "max": 0.014998914930555555,
+              "median": 0.014933810763888888,
+              "min": 0.014868706597222222
+            }
+          },
+          "frame/wrist_cam": {
+            "max_abs_diff": {
+              "max": 1.0,
+              "median": 1.0,
+              "min": 1.0
+            },
+            "mean_abs_diff": {
+              "max": 0.014954065393518519,
+              "median": 0.01493019386574074,
+              "min": 0.014906322337962963
+            },
+            "share_of_pixels_differing": {
+              "max": 0.04370442708333333,
+              "median": 0.04362250434027778,
+              "min": 0.043540581597222225
+            }
+          },
+          "request/observation/exterior_image_1_left": {
+            "max_abs_diff": {
+              "max": 1.0,
+              "median": 1.0,
+              "min": 1.0
+            },
+            "mean_abs_diff": {
+              "max": 0.0028300382653061226,
+              "median": 0.0027004942602040817,
+              "min": 0.002570950255102041
+            },
+            "share_of_pixels_differing": {
+              "max": 0.00843032525510204,
+              "median": 0.00799186862244898,
+              "min": 0.007553411989795918
+            }
+          },
+          "request/observation/wrist_image_left": {
+            "max_abs_diff": {
+              "max": 1.0,
+              "median": 1.0,
+              "min": 1.0
+            },
+            "mean_abs_diff": {
+              "max": 0.007859002976190476,
+              "median": 0.00770952912414966,
+              "min": 0.007560055272108844
+            },
+            "share_of_pixels_differing": {
+              "max": 0.02317841198979592,
+              "median": 0.022759885204081634,
+              "min": 0.022341358418367346
+            }
+          }
+        },
+        "pairs": 2,
+        "pairs_with_identical_chunk": 0,
+        "pairs_with_identical_images": 0,
+        "pairs_with_identical_state": 2
+      },
+      "render_overrides": {},
+      "renderer": "pathtracing",
+      "rendering_type": null,
+      "starts": 2
+    },
+    "performance": {
+      "across_starts": {
+        "chunk_diff_per_grey_level": {
+          "max": 0.17248394452989682,
+          "median": 0.10646215766279596,
+          "min": 0.04044037079569511
+        },
+        "first_chunk_max_abs_diff": {
+          "max": 0.022148891938979065,
+          "median": 0.01324196903217334,
+          "min": 0.004335046125367614
+        },
+        "first_chunk_rms_diff": {
+          "max": 0.0047638811648552225,
+          "median": 0.003150709761494997,
+          "min": 0.0015375383581347714
+        },
+        "images": {
+          "frame/over_shoulder_left_camera": {
+            "max_abs_diff": {
+              "max": 73.0,
+              "median": 72.0,
+              "min": 71.0
+            },
+            "mean_abs_diff": {
+              "max": 0.3592234519675926,
+              "median": 0.2238595920138889,
+              "min": 0.08849573206018518
+            },
+            "share_of_pixels_differing": {
+              "max": 0.15139973958333333,
+              "median": 0.11943956163194444,
+              "min": 0.08747938368055555
+            }
+          },
+          "frame/wrist_cam": {
+            "max_abs_diff": {
+              "max": 102.0,
+              "median": 85.5,
+              "min": 69.0
+            },
+            "mean_abs_diff": {
+              "max": 1.1861588541666668,
+              "median": 1.1441502097800926,
+              "min": 1.1021415653935185
+            },
+            "share_of_pixels_differing": {
+              "max": 0.6805913628472222,
+              "median": 0.670615234375,
+              "min": 0.6606391059027777
+            }
+          },
+          "request/observation/exterior_image_1_left": {
+            "max_abs_diff": {
+              "max": 7.0,
+              "median": 5.5,
+              "min": 4.0
+            },
+            "mean_abs_diff": {
+              "max": 0.06622688137755102,
+              "median": 0.044001780399659865,
+              "min": 0.021776679421768707
+            },
+            "share_of_pixels_differing": {
+              "max": 0.08805006377551021,
+              "median": 0.06744260204081633,
+              "min": 0.04683514030612245
+            }
+          },
+          "request/observation/wrist_image_left": {
+            "max_abs_diff": {
+              "max": 6.0,
+              "median": 5.0,
+              "min": 4.0
+            },
+            "mean_abs_diff": {
+              "max": 0.19261532738095238,
+              "median": 0.19160554846938777,
+              "min": 0.19059576955782312
+            },
+            "share_of_pixels_differing": {
+              "max": 0.3250358737244898,
+              "median": 0.32224569515306123,
+              "min": 0.3194555165816326
+            }
+          }
+        },
+        "pairs": 2,
+        "pairs_with_identical_chunk": 0,
+        "pairs_with_identical_images": 0,
+        "pairs_with_identical_state": 2
+      },
+      "render_overrides": {},
+      "renderer": "realtime",
+      "rendering_type": "performance",
+      "starts": 2
+    },
+    "quality": {
+      "across_starts": {
+        "chunk_diff_per_grey_level": {
+          "max": 1.5182426034712422,
+          "median": 1.312184209256582,
+          "min": 1.1061258150419218
+        },
+        "first_chunk_max_abs_diff": {
+          "max": 0.1722222491970764,
+          "median": 0.15926823266898216,
+          "min": 0.1463142161408879
+        },
+        "first_chunk_rms_diff": {
+          "max": 0.04302136999662356,
+          "median": 0.03829166322845445,
+          "min": 0.03356195646028534
+        },
+        "images": {
+          "frame/over_shoulder_left_camera": {
+            "max_abs_diff": {
+              "max": 120.0,
+              "median": 104.5,
+              "min": 89.0
+            },
+            "mean_abs_diff": {
+              "max": 1.1363896122685184,
+              "median": 0.921407154224537,
+              "min": 0.7064246961805556
+            },
+            "share_of_pixels_differing": {
+              "max": 0.32894965277777777,
+              "median": 0.32302300347222224,
+              "min": 0.31709635416666665
+            }
+          },
+          "frame/wrist_cam": {
+            "max_abs_diff": {
+              "max": 0.0,
+              "median": 0.0,
+              "min": 0.0
+            },
+            "mean_abs_diff": {
+              "max": 0.0,
+              "median": 0.0,
+              "min": 0.0
+            },
+            "share_of_pixels_differing": {
+              "max": 0.0,
+              "median": 0.0,
+              "min": 0.0
+            }
+          },
+          "request/observation/exterior_image_1_left": {
+            "max_abs_diff": {
+              "max": 28.0,
+              "median": 26.0,
+              "min": 24.0
+            },
+            "mean_abs_diff": {
+              "max": 0.3113972151360544,
+              "median": 0.25206938244047616,
+              "min": 0.19274154974489796
+            },
+            "share_of_pixels_differing": {
+              "max": 0.17897002551020408,
+              "median": 0.17067920918367346,
+              "min": 0.16238839285714285
+            }
+          },
+          "request/observation/wrist_image_left": {
+            "max_abs_diff": {
+              "max": 0.0,
+              "median": 0.0,
+              "min": 0.0
+            },
+            "mean_abs_diff": {
+              "max": 0.0,
+              "median": 0.0,
+              "min": 0.0
+            },
+            "share_of_pixels_differing": {
+              "max": 0.0,
+              "median": 0.0,
+              "min": 0.0
+            }
+          }
+        },
+        "pairs": 2,
+        "pairs_with_identical_chunk": 0,
+        "pairs_with_identical_images": 0,
+        "pairs_with_identical_state": 2
+      },
+      "render_overrides": {},
+      "renderer": "realtime",
+      "rendering_type": "quality",
+      "starts": 2
+    }
+  },
+  "source": {
+    "environments_per_start": 2,
+    "gpu": "Quadro RTX 6000, driver 580.178.04",
+    "robolab_commit": "dc3383888b7279b4256312268a35a5f9046c44d3",
+    "run_directory": "$CLEARANCE_TEAM/runs/repeatability/BananaInBowlTask_7118017",
+    "script": "clearance-hub/ops/robolab_repeatability.sbatch (CLEARANCE_RENDER_SWEEP=1)",
+    "slurm_job": 7118017
+  },
+  "task": "BananaInBowlTask",
+  "units": {
+    "chunk_diff_per_grey_level": "first_chunk_max_abs_diff divided by the mean absolute image difference over the request images",
+    "first_chunk_max_abs_diff": "largest absolute difference between two first chunks, joint-position action units (rad)",
+    "images": "8-bit grey levels; request/* are the 224x224 images the policy receives, frame/* the camera frames"
+  }
+}

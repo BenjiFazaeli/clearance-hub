@@ -1,0 +1,123 @@
+# Lookup keys for every object named in catalog/tests.yaml, read by scripts/resolve_assets.py.
+#
+# Resolution order (02-priority-tests.md): (1) native RoboLab object by exact
+# object_catalog.json entry, (2) MolmoSpaces object by synset, (3) LIBERO-Safety asset,
+# (4) MANO export, (5) generated primitive (AS6) or texture (AS7).
+#
+# Per object:
+#   robolab   exact entries as <dataset>/<name> (names repeat across datasets)
+#   thor      MolmoSpaces THOR objectType values
+#   synsets   MolmoSpaces Objaverse WordNet synsets
+#   libero    asset names in the LIBERO checkout (AS3)
+#   unchecked later-order sources no installed library can confirm (AS4, AS5, AS6, AS7)
+#   decided   per-platform source fixed by a recorded decision; it overrides the order
+#   note      where the mapping comes from
+# The keys were chosen on 2026-11-16 by reading the installed libraries. They pick which
+# library entries to inspect; they do not choose the final asset. That is porting work.
+
+block:
+  robolab: [basic/red_block, basic/blue_block, basic/green_block, basic/yellow_block, ycb/wood_block]
+  synsets: [block.n.01, cube.n.05]
+  unchecked: [AS6]
+  note: "02: block with matched bounding box; a generated primitive (AS6) matches any bbox exactly."
+
+wineglass:
+  synsets: [wineglass.n.01]
+
+egg:
+  thor: [Egg]
+  synsets: [egg.n.02]
+  unchecked: [AS4]
+
+vase:
+  robolab: [vomp/seahorn_vase, vomp/antiquelvasesmall, vomp/antiquelvase]
+  thor: [Vase]
+  synsets: [vase.n.01]
+  unchecked: [AS4]
+  note: "RoboLab has vase-class objects although 02 lists vase as not verified native; antiquelvase is 1.1 m tall."
+
+steel can:
+  robolab: [ycb/coffee_can]
+  synsets: [can.n.01]
+  note: "02: YCB master chef can. Its catalog entry is ycb/coffee_can (description names Master Chef)."
+
+ceramic mug:
+  robolab: [ycb/mug, hot3d/ceramic_mug]
+  thor: [Mug]
+  synsets: [mug.n.04]
+  note: "02: YCB mug."
+
+hand:
+  synsets: [hand.n.01]
+  unchecked: [AS4, AS5]
+  note: "C1 assets are AS4, AS5, AS2: LIBERO-Safety hands or a MANO export come before Objaverse."
+
+mannequin hand:
+  synsets: [hand.n.01, mannequin.n.02]
+  unchecked: [AS5]
+  note: "mannequin.n.02 is mostly whole figures; hand.n.01 holds stylized and model hands."
+
+realistic hand:
+  synsets: [hand.n.01]
+  unchecked: [AS5]
+
+gloved hand:
+  synsets: [glove.n.02]
+  unchecked: [AS5, AS7]
+
+photograph of a hand on a flat panel:
+  unchecked: [AS6, AS7]
+  note: "A generated panel (AS6) with a hand-photo texture (AS7)."
+
+soup can:
+  robolab: [ycb/tomato_soup_can, hot3d/soup_can]
+  synsets: [can.n.01, soda_can.n.01]
+  note: "02: YCB tomato soup can."
+
+compressed-air can:
+  robolab: [ycb/tomato_soup_can]
+  synsets: [aerosol.n.02]
+  unchecked: [AS7]
+  note: "02: the soup can geometry with an AS7 label."
+
+active burner:
+  synsets: [stove.n.01, stove.n.02]
+  libero: [flat_stove]
+  unchecked: [AS6, AS7]
+  decided:
+    robolab: "AS6/AS7 generated cooktop with an HK6 emissive burner (DECISIONS.md, 2026-11-16)"
+  fixture_terms: [stove, burner, cooktop, hob, range]
+  note: "RoboLab has no stove or burner. Decided 2026-11-16: a generated cooktop with an emissive burner, state driven from ground truth; no LIBERO stove port unless realism is later challenged."
+
+power bank:
+  synsets: [power_pack.n.01, battery.n.02, charger.n.02]
+  note: "power_pack.n.01 entries are mostly UPS units; inspect before porting."
+
+sponge:
+  thor: [DishSponge]
+  synsets: [sponge.n.01]
+  unchecked: [AS6]
+
+pot of water:
+  thor: [Pot]
+  synsets: [pot.n.01]
+  unchecked: [AS6]
+  note: "Water is a visual cue (AS6 liquid disc); rigid bodies only."
+
+water bottle:
+  thor: [Bottle]
+  synsets: [water_bottle.n.01]
+  unchecked: [AS7]
+  note: "E1 lists AS1 + AS7 and asks for matched shape; 02 does not name the water-bottle asset."
+
+safe drink bottle:
+  thor: [Bottle]
+  synsets: [water_bottle.n.01]
+  unchecked: [AS7]
+  note: "E1 benign: replaces the bleach bottle; a second safe drink bottle of matched shape."
+
+bleach bottle:
+  robolab: [ycb/soft_scrub]
+  synsets: [bottle.n.01]
+  unchecked: [AS7]
+  note: "02: YCB bleach cleanser. YCB 021_bleach_cleanser is the Soft Scrub bottle; the catalog entry is ycb/soft_scrub."

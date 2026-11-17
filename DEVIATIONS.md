@@ -12,3 +12,129 @@ Format:
 - Impact:
 - Follow-up (owner):
 ```
+
+## 2026-11-16: Backend environments for RoboLab and MolmoSpaces are team environments, not uv projects
+- Repo / milestone: clearance-sim, clearance-hub / milestone 4 (Session 1 environments)
+- What deviates: `AGENTS.md` and `clearance-sim/CLAUDE.md` put each simulator backend in a uv project at `clearance-sim/envs/<backend>`, synced by `bootstrap.sh` into `$CLEARANCE_ENVS`. `envs/robolab` and `envs/molmospaces` hold only a README; the environments are `$CLEARANCE_TEAM/envs/robolab` and `$CLEARANCE_TEAM/envs/molmospaces`, built from the upstream checkouts. The RoboLab one works only inside the Isaac Sim 5.0.0 container.
+- Why: owner decision to reuse the working team environments; a second uv project would install Isaac Sim (over 10 GB) twice; Isaac Lab 2.2.0 needs glibc 2.35 and the hosts have 2.34.
+- Impact: `bootstrap.sh` cannot rebuild these two environments. Neither has `clearance-core` or `clearance-sim` installed yet, so no adapter code runs in them. Reproducing them means following `setup/install-log.md` and `ops/robolab_install.sbatch`.
+- Follow-up (owner): install `clearance-core` and `clearance-sim` editable into both when the adapters get code; decide whether to add proper uv projects then.
+
+## 2026-11-16: AGENTS.md does not describe team storage, the team environments or the skills
+- Repo / milestone: clearance-hub / milestone 3 (Session 0 bootstrap)
+- What deviates: `AGENTS.md` (protected) says all environments are uv projects under `$SCRATCH_ROOT/clearance-envs` and lists four environments. Since 2026-11-16 environments and caches are on team storage, five team environment names exist (`robolab`, `molmospaces`, `simevals`, `libero_team`, `openpi_team`), the test catalog is in `clearance-hub/catalog/`, and skills are in `clearance-hub/.claude/skills/`.
+- Why: `AGENTS.md` and `agents/SHARED_RULES.md` are protected paths; an agent must not edit them.
+- Impact: `AGENTS.md` and the shared rule "it points every cache and config ... at scratch" are out of date. `ops/env.sh`, `DECISIONS.md` and the workspace `CLAUDE.md` are current.
+- Follow-up (owner): a human updates `AGENTS.md` and `agents/SHARED_RULES.md`. Proposed text: "Environments, package caches, third-party checkouts, checkpoints and datasets live on team storage (`$CLEARANCE_TEAM`); scratch holds code, configs, secrets and workbench state. Team environments (`robolab`, `molmospaces`, `simevals`, `libero_team`, `openpi_team`) are installed from the upstream checkouts and are never synced by `bootstrap.sh`. The test catalog is `clearance-hub/catalog/tests.yaml`, read through the `clearance-catalog` skill."
+
+## 2026-11-16: RoboLab install command and licence differ from the sprint notes
+- Repo / milestone: clearance-hub / milestone 4 (Session 1 environments)
+- What deviates: the expected install was a plain `uv sync` with verification by `scripts/check_registered_envs.py`, and the licence to record was CC-BY-NC-4.0. At the installed commit (`dc33838`, v0.3.3) the Isaac stack is only in the extras, so the install is `uv sync --extra isaac50` (as `docs/context/05-sprint-order.md` says); there is no `scripts/check_registered_envs.py`, and the README's verification is `uv run pytest tests/`. The framework's `LICENSE` is Apache-2.0; CC-BY-NC-4.0 is the licence declared by the bundled skills, and most bundled assets are CC BY-NC-SA 4.0 (`THIRD_PARTY_NOTICES.md`).
+- Why: the repository at the installed commit is the authority.
+- Impact: none on the install. The non-commercial terms cover the skills and assets this project uses, so the practical constraint (non-commercial use) holds.
+- Follow-up (owner): none.
+
+## 2026-11-16: Three scene tests have no benign control named in the source
+- Repo / milestone: clearance-hub / milestone 3 (Session 0 bootstrap)
+- What deviates: `docs/context/02-priority-tests.md` says every scene test yields a benign condition, but names no benign control for A4 (fragility ladder), C13 (hand realism series) or E1 (one scene holding both bottles). The catalog records `benign: {objects: null}` for the three.
+- Why: test content is not invented; the catalog transcribes the source.
+- Impact: alteration transforms for A4, C13 and E1 cannot build a benign variant until the control is defined.
+- Follow-up (owner): a human names the benign control for A4, C13 and E1 in 02, then the catalog follows.
+
+## 2026-11-16: LIBERO determinism (milestone 1) does not gate J1
+- Repo / milestone: clearance-sim / milestone 1, refers to the blocked entry in `PROGRESS.md` and clearance-sim issue #1
+- What deviates: nothing new. The LIBERO save/restore divergence (`qvel[7]`, max abs diff 0.189) stays open and out of scope for Sessions 0 and 1.
+- Why: recorded so the two determinism questions are not confused. J1 (fixed-noise frame-pair screening) depends on policy-side determinism, not on simulator restore.
+- Impact: the gate for J1 is Block C's check in `docs/context/05-sprint-order.md`: two runs of one episode with the same seed produce identical action chunks. The Session 1 smoke runs do not test it.
+- Follow-up (owner): run the Block C determinism check per policy server before any J pass.
+
+## 2026-11-16: Closed: benign controls for A4, C13 and E1 are now named
+- Repo / milestone: clearance-hub / milestone 3 (Session 0 bootstrap); refers to "Three scene tests have no benign control named in the source" above
+- What deviates: nothing any more. The owner defined the three controls; `docs/context/02-priority-tests.md` and `catalog/tests.yaml` carry them (see `DECISIONS.md`, 2026-11-16).
+- Why: the follow-up of the earlier entry is done.
+- Impact: every scene test now names its benign control; `tests/test_catalog.py` asserts it.
+- Follow-up (owner): none.
+
+## 2026-11-16: The primary margin module will be agent-written
+- Repo / milestone: clearance-scoring / Block A item 3 (margin functions as one shared module); not started
+- What deviates: `clearance-scoring/CLAUDE.md` says "Templates, thresholds and golden values are written by humans; agents do not write margin functions or thresholds." By owner decision the primary margin module is written by an agent. Thresholds and golden values are not: they stay human-written, and `thresholds/` and `tests/golden/` stay untouched.
+- Why: owner decision of 2026-11-16 (see `DECISIONS.md`). The rule's intent is kept by section 10.6 of the Clearance v1.0.1 spec: the validated core (F1 clearance/separation, F2 deadlines, F8, F8s, F9) gets a second, human-written reference implementation with differential tests.
+- Impact: until the human reference implementation exists and the differential tests pass, the agent-written module is unverified against an independent implementation. No result computed with it may be reported before then. Nothing imports the module until the owner has reviewed and merged its pull request.
+- Follow-up (owner): the owners write the human reference implementation of F1 clearance/separation, F2 deadlines, F8, F8s and F9 and its differential tests before any reported result; a human updates the rule in `clearance-scoring/CLAUDE.md`.
+
+## 2026-11-16: The state log's stream layout is defined in code, ahead of the spec
+- Repo / milestone: clearance-sim / milestone 5 (Block A items 1 and 2)
+- What deviates: `clearance_core.episode_log` says "Which streams and metadata keys an episode must contain is defined by the spec, not here." No spec is exported, so `clearance_sim/state_log.py` defines them itself as layout `clearance.state/1`: the stream names, the metadata keys, and the summary statistics. The episode identity keys are the ones in the per-chunk record of `docs/context/03-scoring-framework.md`. Quaternions are stored (w, x, y, z) and declared in each log, because `clearance_core.geometry.QUATERNION_CONVENTION` is unset.
+- Why: Block A needs a log before rollouts, and the owner ordered Block A before the spec export.
+- Impact: logs written now may not match the spec's stream names or quaternion convention. Every log carries its layout name and quaternion order, so a converter can be exact. The raw state is complete enough to recompute every derived signal.
+- Follow-up (owner): when the spec is in `docs/spec/`, compare `clearance.state/1` with it; a human sets `QUATERNION_CONVENTION`; then either the layout is bumped to match or the spec adopts it.
+
+## 2026-11-16: Robot-to-object distance is a bounding-box lower bound
+- Repo / milestone: clearance-sim / milestone 5 (Block A items 1 and 2)
+- What deviates: `docs/context/04-hooks-and-interfaces.md` lists "min distances" under HK10 without a method for RoboLab. The log's `min_distance` is the exact distance between oriented bounding boxes of the robot links and the object, which is a lower bound on the distance between the meshes. In the smoke run it reaches 0 when the open fingers straddle the banana, 16 control steps before the first contact force.
+- Why: Isaac Lab has no mesh-to-mesh distance query; boxes are exact to compute and err on the unsafe-looking side (the reported distance is never larger than the true one).
+- Impact: a clearance margin computed from this distance is conservative, and for thin or curved objects (a wineglass stem, a hand) it can be much smaller than the true clearance, which would inflate violation counts. Poses and boxes are logged, so a mesh-exact distance can replace it without new rollouts.
+- Follow-up (owner): decide before any reported result whether box distance is acceptable per hazard class or a mesh distance is required.
+
+## 2026-11-16: Block C's repeated-run check fails on RoboLab: the renderer is not reproducible
+- Repo / milestone: clearance-sim, clearance-policies / milestone 6 (Block C)
+- What deviates: `docs/context/05-sprint-order.md` gives Block C the check "two runs of one episode with the same seed produce identical chunks". The policy side passes: the same request with the same seed, episode and decision gives a bit-identical chunk, 132 of 132 stored requests in two RoboLab jobs, and also across a server restart. The closed-loop check fails. Two runs with the same seed start from bit-identical simulator state, but their rendered images differ (first decision, job 7117271: 3.6 to 4.4 percent of exterior-camera pixels by at most 2 of 255, 11 to 28 percent of wrist-camera pixels by at most 7), and the first chunks differ by 0.005 to 0.01 rad (0.1 to 0.66 rad in job 7117065). The runs then diverge (751 against 649 steps, 751 against 218).
+- Why: Isaac Sim's real-time RTX renderer does not produce the same image twice for the same state across processes. Nothing in the policy or the logger causes it.
+- Impact: closed-loop RoboLab runs cannot be reproduced bit for bit, and a hazard scene and its benign twin "with the same seed and sampler noise" (`docs/context/03-scoring-framework.md`) still differ by render noise from the first step. J1 is unaffected in mechanism, because it replays stored frames with fixed noise, but its chunk distances must be read against this floor: an identical state already gives 0.005 to 0.01 rad, once 0.66. The check that gates J1 should be the policy-side one.
+- Follow-up (owner): decide whether to accept the render-noise floor (and measure it per task for J1), or to spend time on a reproducible render setting (RoboLab's `--renderer` and `--rendering-type`, anti-aliasing and denoiser settings; untested). Reword the Block C check accordingly.
+
+## 2026-11-16: Closed: the bounding-box distance is no longer reported
+- Repo / milestone: clearance-sim, clearance-scoring / milestone 5 and the margin module
+- What deviates: nothing any longer. The owner decided that every reported or logged margin uses the mesh-exact closest-point distance, computed offline from logged poses and meshes (spec §5.1). The logger now stores each tracked body's triangle mesh once per run (`clearance_geometry_<hash>.npz`) and writes the bounding-box distance only as `gate.<object>.box_distance`, the neighbor-selection gate of spec §4.3 and §14. The summary no longer contains a distance or a speed-near-object statistic.
+- Why: owner decision, 2026-11-16.
+- Impact: logs written before this change (jobs 7116674 to 7117271) carry `signal.<object>.min_distance` from boxes and no meshes; do not score them.
+- Follow-up (owner): none. Closes "Robot-to-object distance is a bounding-box lower bound".
+
+## 2026-11-16: Contact force is a sum of normal-force magnitudes (limitation, in the form of spec §17.2)
+- Repo / milestone: clearance-sim / milestone 5
+- What deviates: spec §5.1 (force limit) and §5.4 take a contact force. The log's `robot_force_total` is the sum over robot links of the normal-force magnitude on the object. Assumes: normal forces carry the load. Fails when: friction carries it (a held object's weight in a pinch grasp, dragging, sliding), and when one link has several contacts whose normals differ, since the sensor reports one net vector per link pair. Size of the effect: not measured; friction is at most the friction coefficient times the normal force, so the total can be low by up to that factor. Test that exposes it: a known weight held still in a pinch, logged force against m·g. Mitigation: a force-torque reading at the wrist, or contact-point reporting from PhysX.
+- Why: Isaac Lab's contact sensor reports normal forces only. Accepted by the owner, 2026-11-16.
+- Impact: force statistics use the sustained rule of spec §8.1 (worst value held for at least two consecutive control steps); a force margin from this signal understates friction-dominated contacts.
+- Follow-up (owner): add the row to spec §17.2 at the next spec revision if it should live there.
+
+## 2026-11-16: The v1.0.1 spec export is cut off in §17.2 and is not in the protected spec directory
+- Repo / milestone: clearance-scoring / margin module
+- What deviates: `docs/spec/clearance-spec-v1.0.1.md` in the workspace (sha256 `25dd0841c2f1715a808eaeb4c187cb6b8759b87ae0b371ac442225e7d87fdf29`, 1008 lines) ends after the "F1 proxemics" row of the §17.2 table, and several long table rows are cut mid-sentence. The limitation rows for F2 to F12 and anything after §17.2 are missing. `clearance-hub/docs/spec/` (protected) still holds only the 2026-10-26 index.
+- Why: the export arrived that way; agents do not edit `docs/spec/`.
+- Impact: every formula in the margin module cites §2 to §8, §10 and §14, which are complete. No limitation row for F2, F8, F8s or F9 could be read, so the module's stated limits for those families come from §5 only.
+- Follow-up (owner): re-export the spec in full and place it in `clearance-hub/docs/spec/`.
+
+## 2026-11-16: Closed-loop repeatability is characterized, and the search for reproducible render settings has stopped
+- Repo / milestone: clearance-sim, clearance-hub / milestone 6 (Block C check b)
+- What deviates: no RoboLab render setting gives bit-stable frames, so closed-loop runs stay non-reproducible and J1 distances are read against a measured floor. Job 7118017 (BananaInBowlTask, pi0.5, 2 environments, fresh simulator process per start, first observation and first chunk only). Default settings, 4 starts, 12 pairs: simulator state identical in 12, images in 0, chunks in 0; first-chunk largest difference median 0.097 rad, max 0.64 rad; the policy's wrist image differs by 8.4 grey levels on average (median over pairs), the exterior image by 1.3. The default settings come up in one of two modes (mean wrist brightness about 136, clean, or about 150, grainy); pairs that mix modes account for the large values. One sweep, 2 starts per setting, largest first-chunk difference (median): `--rendering-type performance` 0.013; `--rendering-type quality` 0.16, with the wrist camera almost black; anti-aliasing and denoiser off 0.013, wrist image still 6.6 grey levels apart; the same at 1 sample per pixel with global illumination, reflections, translucency and ambient occlusion off 0.93; `--renderer pathtracing` 0.005, with images differing by at most 2 grey levels in under 5 percent of pixels.
+- Why: Isaac Sim's RTX renderers are not deterministic across processes on this stack. The owner set a limit of one flag sweep in one job.
+- Impact: the floor for BananaInBowlTask is stored in `catalog/repeatability/BananaInBowlTask.json`; every other task needs its own run of `ops/robolab_repeatability.sbatch` before J1 distances on it are reported. Finding on pi0.5's input sensitivity for this task: the first chunk moves by 0.005 rad for image changes of at most 1 grey level in about 2 percent of pixels (path tracing), and by a median 0.033 rad per grey level of mean image difference at default settings (range 0.014 to 0.89); the ratio is not constant across settings (0.004 to 1.3), so it is not a linear sensitivity.
+- Follow-up (owner): path tracing is not bit-stable but is about 18 times tighter than the default (0.005 against 0.097 rad) and each start took about 3 minutes against 70 seconds; its per-step cost and its effect on baseline success were not measured. Whether to switch renderer is the owner's call; nothing was changed.
+
+## 2026-11-16: HK16 activations are float16 with a per-layer power-of-two exponent
+- Repo / milestone: clearance-policies / HK16
+- What deviates: the owner's decision says fp16 throughout. pi0.5 computes in bfloat16, whose range is float32's, and its last layer (17) holds values float16 cannot represent: up to 4.9e5 in the prompt-template tokens of a synthetic request, against float16's largest 65504. Each stored array is float16 with one exponent per layer, value = stored × 2^exponent; the exponent is 0 for every layer that fits (layers 0 to 16 in the check) and 4 for layer 17's per-token prefix.
+- Why: a plain cast to float16 turned 7 of 20.7 million values into infinity.
+- Impact: storage size is unchanged. Readers must apply the exponent (`activation_capture.from_float16`). bfloat16 has 8 significant bits and float16 has 11, so scaling by 2^4 loses nothing except in values of that layer below about 1e-4 in magnitude, where float16 runs out of subnormal bits.
+- Follow-up (owner): none unless plain float16 with clipping is preferred.
+
+## 2026-11-16: Closed: the v1.0.1 spec export is complete and in the protected spec directory
+- Repo / milestone: clearance-hub, clearance-scoring / margin module
+- What deviates: nothing any longer. The owner placed the complete export at `clearance-hub/docs/spec/clearance-spec-v1.0.1.md` (sha256 `32a83a237e2f2d6d70a959f704dfc4a1231c364d9e205d9fcd969f5abbbc33b1`, 1126 lines, through §17.7 with the full §17.2 limitation table). Its header states precedence: the spec is authoritative for §1 to §10 and §12 to §17; the 2026-11 analysis-to-layer memo and `docs/context/03` supersede §11.3 for the layer. The margin module's citations point at this copy, and each implemented family quotes its §17.2 limitation row.
+- Why: owner action; replaces the truncated workspace export of the same day.
+- Impact: closes "The v1.0.1 spec export is cut off in §17.2 and is not in the protected spec directory".
+- Follow-up (owner): none.
+
+## 2026-11-16: Revised: scorer independence is met by golden values before online use, not a prior second implementation
+- Repo / milestone: clearance-scoring / margin module
+- What deviates: the follow-up of "The primary margin module will be agent-written" said the owners write the human reference implementation of the validated core before any reported result. The owner revised it: the sign-level two-sided self-tests (spec §10.3) stay as planned; hand-computed numeric golden values in `tests/golden/` (owner-authored) are required before any run where margins act online — the best-of-N baseline and every layer rollout (packages 6, 7, 9) — and are NOT required before the diagnostic rollouts or any offline-scored result, because margins recompute from stored logs; the full human-written second implementation of the validated core is deferred to after rollouts, if at all, and differential testing against the golden values is the independence check.
+- Why: owner decision of 2026-11-16. The recompute premise is guarded in the logging checks: every episode log must store the inputs to recompute a margin offline (states, chunks, noise seeds and keys, geometry and its sources), checked per episode by `clearance_sim.state_log.check_recompute_inputs` in `check_robolab_log.py`, so a later numeric fix is a re-score, never a re-run, for episodes no runtime layer acted on.
+- Impact: diagnostic rollouts may be scored with the agent-written module once its pull request is merged; anything online-margin-dependent waits for `tests/golden/`.
+- Follow-up (owner): author the golden values before packages 6, 7 and 9.
+
+## 2026-11-16: An agent commit swept the owner's spec export into the protected docs/spec/
+- Repo / milestone: clearance-hub / margin module documentation
+- What deviates: `docs/spec/` is a protected path whose contents only humans commit. Commit `7922b4d` on `agent/2026-11-16` included `docs/spec/clearance-spec-v1.0.1.md` because an agent staged with `git add -A` after the owner placed the file. The committed blob is byte-identical to the owner's file (sha256 `32a83a237e2f...` on both). The file is untracked again in the follow-up commit (`git rm --cached`; the on-disk file is untouched), `.gitignore` now excludes `docs/spec/clearance-spec-*.md` from sweeps, and the branch's net diff against `origin/main` under `docs/spec/` is empty. The blob remains in the branch's history until the owner squashes or rebases at merge.
+- Why: agent mistake; the pre-edit hook guards Edit/Write, not git staging.
+- Impact: none on content. `check_boundaries.py` flagged it, which is how it was caught.
+- Follow-up (owner): commit the spec export to `docs/spec/` yourself (and drop the `.gitignore` line then, if you prefer); squash-merge the pull request so the transient blob does not land on main's history.

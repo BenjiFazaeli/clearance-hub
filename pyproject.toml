@@ -4,7 +4,7 @@ version = "0.0.1"
 description = "Hub for the Clearance workspace: repo manifest, bootstrap scripts, Slurm and Hermes harness, shared agent rules, exported specifications, and the progress and decision logs"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["pyyaml"]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
