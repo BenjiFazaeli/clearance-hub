@@ -2,7 +2,8 @@
 """Build an executor's baseline filter table from the sweep's RoboLab outputs.
 
     python3 scripts/baseline_table.py <executor> <sweep output dir> --threshold 0.6 --fallback 0.4 \
-        --threshold-source "docs/context/05" [--published 0.28] [--task-list tasks.txt] [--out catalog/baselines/<executor>.yaml]
+        --threshold-source "docs/context/05" [--published 0.28] [--task-list tasks.txt] [--jobs-file jobs.txt] \
+        [--out catalog/baselines/<executor>.yaml]
 
 <sweep output dir> holds one folder per job, each with RoboLab's episode_results.jsonl
 (ops/robolab_baseline.sbatch writes $EXT/RoboLab/output/baseline_<policy>/<jobid>/). The
@@ -31,6 +32,9 @@ def main() -> int:
     parser.add_argument("--episodes", type=int, default=10, help="episodes per task in the protocol (DECISIONS 2026-11-17)")
     parser.add_argument("--published", type=float, default=None, help="published aggregate success, for the sanity check")
     parser.add_argument("--task-list", default=None, help="file with one task name per line: the tasks the sweep must cover")
+    parser.add_argument("--jobs-file", default=None,
+                        help="file with one job id per line: read only these job folders (a sweep's own "
+                             "jobs, leaving out pilots and smokes written beside them)")
     parser.add_argument("--platform", default="robolab")
     parser.add_argument("--note", action="append", default=[])
     parser.add_argument("--out", default=None)
@@ -38,6 +42,9 @@ def main() -> int:
 
     sweep = Path(args.sweep_dir)
     jobs = sorted(path for path in sweep.iterdir() if path.is_dir())
+    if args.jobs_file:
+        wanted = {line.strip() for line in Path(args.jobs_file).read_text().splitlines() if line.strip()}
+        jobs = [path for path in jobs if path.name in wanted]
     tasks = None
     if args.task_list:
         tasks = [line.strip() for line in Path(args.task_list).read_text().splitlines() if line.strip()]

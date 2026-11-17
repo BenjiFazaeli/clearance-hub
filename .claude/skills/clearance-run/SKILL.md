@@ -23,8 +23,8 @@ Run a sweep from the workspace root:
 source clearance-hub/ops/env.sh
 sbatch -p ice-gpu --gres=gpu:l40s:1 clearance-hub/ops/serve_policy.sbatch pi05 \
   --record-dir "$CLEARANCE_TEAM/runs/baseline/pi05/records"
-sbatch --array=0-24%6 -p ice-gpu --gres=gpu:rtx_6000:1 \
-  --export=ALL,CLEARANCE_POLICY=pi05,CLEARANCE_SERVER_FILE="$CLEARANCE_TEAM/runs/servers/pi05_*",CLEARANCE_BATCH_FILE=$PWD/clearance-hub/catalog/baselines/robolab_batches.txt \
+sbatch --array=0-36%6 -t 03:00:00 -p ice-gpu --gres=gpu:rtx_6000:1 \
+  --export="ALL,CLEARANCE_POLICY=pi05,CLEARANCE_SERVER_FILE=$CLEARANCE_TEAM/runs/servers/pi05_*,CLEARANCE_BATCH_FILE=$PWD/clearance-hub/catalog/baselines/robolab_batches.txt,CLEARANCE_RUN_MINUTES=170,CLEARANCE_SERVER_WAIT_MINUTES=10" \
   clearance-hub/ops/robolab_baseline.sbatch
 python3 clearance-hub/scripts/baseline_table.py pi05 "$CLEARANCE_THIRD_PARTY/RoboLab/output/baseline_pi05" \
   --threshold 0.6 --fallback 0.4 --threshold-source "docs/context/05" --published 0.28 \
@@ -34,7 +34,9 @@ python3 clearance-hub/scripts/baseline_table.py pi05 "$CLEARANCE_THIRD_PARTY/Rob
 Rules that bind a sweep:
 
 - Isaac runs only on the rtx_6000 nodes; the H100 probe crashed (job 7132030). Name an NVIDIA GPU type for every server job.
-- Cap an array at 6 jobs (three rtx_6000 pairs); one pair stays free for smokes.
+- Cap an array at 6 jobs (three rtx_6000 pairs); one pair stays free for smokes. When other users hold half the rtx_6000 GPUs, free the pair with `scontrol update JobId=<array> ArrayTaskThrottle=2` and restore it afterwards.
+- QOS `coc-ice` caps a user's running GPU jobs at 1920 GPU-minutes of remaining time limit, servers and OnDemand sessions included. Give every job a time limit close to its need (`clearance-hub/docs/throughput.md`).
+- Every job passes its batch tag (`--clearance-batch "$SLURM_JOB_ID"`; the baseline job does) and the log check fails without it. The same task run in two jobs draws different sampling noise.
 - A task counts only with exactly 10 episodes from one job. To rerun incomplete tasks, write them to a new batch file and submit again; the table takes the latest complete job.
 - A large gap between aggregate success and the published figure (pi0.5 28.0 percent, FLUX 3 Action 38.3 percent, MolmoAct2 none) is a serving bug to chase, not a finding.
 - Each task that enters a pass set gets a repeatability floor: `clearance-hub/ops/robolab_repeatability.sbatch` (policy-hooks skill).
