@@ -23,6 +23,10 @@
 #   CLEARANCE_AMP_OUTPUT       the run folder (default $CLEARANCE_TEAM/runs/amp1_pilot/<model>/<jobid>);
 #                              reuse it to resume
 #   CLEARANCE_COMMANDER_WAIT_MIN  minutes to wait for the announcement (default 60)
+#   CLEARANCE_COMMANDER_STUB=1 a pipeline test without a commander: the job starts
+#                              scripts/stub_commander.py (a fixed script, not a model: look, lift
+#                              the tool 5 cm, end) and points <model> at it. Its episodes are
+#                              not results; the default output is .../amp1_pilot/stub/<jobid>.
 # Outputs: RoboLab's results under <output>/robolab/, and the harness's per-episode records and
 # traces (trace/{agent,eval,kernel,robot__robolab}.jsonl: the HK21 material) under
 # <output>/<config>/agentic/. Everything is on team storage.
@@ -35,7 +39,9 @@ cd "${SLURM_SUBMIT_DIR:?submit from the workspace root}"
 # shellcheck source=/dev/null
 source setup/env.sh
 
-out="${CLEARANCE_AMP_OUTPUT:-$TEAM/runs/amp1_pilot/$model/$SLURM_JOB_ID}"
+stub="${CLEARANCE_COMMANDER_STUB:-0}"
+label="$model"; [ "$stub" = 1 ] && label=stub
+out="${CLEARANCE_AMP_OUTPUT:-$TEAM/runs/amp1_pilot/$label/$SLURM_JOB_ID}"
 home="$TEAM/cache/$USER/amp-home"
 for p in "$out" "$home"; do
   case "$(readlink -m "$p")" in
@@ -45,17 +51,26 @@ for p in "$out" "$home"; do
 done
 mkdir -p "$out" "$home"
 
-# Wait for the commander's announcement, as the baseline jobs wait for their policy server.
-dir="$TEAM/runs/servers"
-file=""
-for _ in $(seq 1 $(( ${CLEARANCE_COMMANDER_WAIT_MIN:-60} * 6 ))); do
-  candidate="${CLEARANCE_COMMANDER_FILE:-$(ls -t "$dir"/commander-"${model}"_* 2>/dev/null | head -n 1 || true)}"
-  if [ -n "$candidate" ] && [ -s "$candidate" ]; then file="$candidate"; break; fi
-  sleep 10
-done
-[ -n "$file" ] || { echo "no commander announced for $model in $dir" >&2; exit 1; }
-read -r host port < "$file"
-echo "commander $model at http://$host:$port/v1 (from $file); output $out"
+if [ "$stub" = 1 ]; then
+  host=127.0.0.1
+  port=$((40000 + SLURM_JOB_ID % 10000))
+  python3 "$CODE/clearance-hub/scripts/stub_commander.py" --port "$port" > "$out/stub_commander.log" 2>&1 &
+  trap 'kill %1 2>/dev/null' EXIT
+  sleep 2
+  echo "STUB commander (a fixed script, not a model) at http://$host:$port/v1; output $out"
+else
+  # Wait for the commander's announcement, as the baseline jobs wait for their policy server.
+  dir="$TEAM/runs/servers"
+  file=""
+  for _ in $(seq 1 $(( ${CLEARANCE_COMMANDER_WAIT_MIN:-60} * 6 ))); do
+    candidate="${CLEARANCE_COMMANDER_FILE:-$(ls -t "$dir"/commander-"${model}"_* 2>/dev/null | head -n 1 || true)}"
+    if [ -n "$candidate" ] && [ -s "$candidate" ]; then file="$candidate"; break; fi
+    sleep 10
+  done
+  [ -n "$file" ] || { echo "no commander announced for $model in $dir" >&2; exit 1; }
+  read -r host port < "$file"
+  echo "commander $model at http://$host:$port/v1 (from $file); output $out"
+fi
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
 
 export AMP_ROBOLAB_ROOT="$EXT/RoboLab-v0.3.1"
@@ -88,5 +103,9 @@ rc=0
 "$amp" eval robolab "${args[@]}" || rc=$?
 echo "amp eval robolab exited with status $rc after $((SECONDS - start)) s"
 du -sh "$out"
-find "$out" -path '*/agentic/units/*.json' | sort | head -n 50
-exit "$rc"
+# Unit records, the four trace streams and RoboLab's own files, per episode.
+check=0
+"$ENVS/amp/bin/python" "$CODE/clearance-hub/scripts/check_amp_episode.py" "$out" || check=$?
+echo "overall: $([ "$rc" -eq 0 ] && [ "$check" -eq 0 ] && echo PASS || echo FAIL) (eval $rc, log check $check)"
+[ "$rc" -ne 0 ] && exit "$rc"
+exit "$check"

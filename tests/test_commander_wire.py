@@ -9,6 +9,9 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "check_commander_wire
 spec = importlib.util.spec_from_file_location("check_commander_wire", SCRIPT)
 wire = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wire)
+stub_spec = importlib.util.spec_from_file_location("stub_commander", SCRIPT.with_name("stub_commander.py"))
+stub = importlib.util.module_from_spec(stub_spec)
+stub_spec.loader.exec_module(stub)
 
 
 def sse(obj):
@@ -57,3 +60,33 @@ def test_colours_are_read_in_order():
     assert wire.colours_in("Blue, yellow,red , white\ngreen; black.") == list(wire.ORDER)
     assert wire.colours_in("the images are nice") == []
     assert wire.arguments({"arguments": "not json"}) == {}
+
+
+def turn(messages, tools=wire.TOOLS):
+    s = wire.Stream()
+    for chunk in stub.chunks({"model": "m", "messages": messages, "tools": tools}):
+        s.feed(sse(chunk))
+    s.feed("data: [DONE]")
+    return s
+
+
+def test_stub_commander_follows_its_script_on_the_harness_wire():
+    messages = [{"role": "user", "content": "task"}]
+    names = []
+    for _ in range(5):
+        s = turn(messages)
+        assert s.done and s.usage["prompt_tokens"] > 0
+        calls = s.calls()
+        names.append(calls[0]["name"] if calls else None)
+        if calls:
+            assert isinstance(wire.arguments(calls[0]), dict) and wire.arguments(calls[0])
+            assert s.finish_reason == "tool_calls"
+        messages.append(s.assistant_message())
+    assert names == ["python", "python", "finish_episode", "submit_report", None]
+    report = stub.REPORT
+    assert set(report) == {"outcome_belief", "interpretation", "plan", "steps", "key_images", "diagnosis", "lessons"}
+
+
+def test_stub_commander_answers_a_request_without_tools_in_text():
+    s = turn([{"role": "user", "content": "Reply with the word ok."}], tools=[])
+    assert "".join(s.content) == "ok" and not s.calls() and s.finish_reason == "stop"

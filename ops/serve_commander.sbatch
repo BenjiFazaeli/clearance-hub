@@ -20,8 +20,10 @@
 #                                 up to 80 in its history)
 #   CLEARANCE_COMMANDER_GPU_FRAC  --gpu-memory-utilization (default 0.95)
 #   CLEARANCE_COMMANDER_WAIT_MIN  minutes to wait for the model to load (default 90)
-#   CLEARANCE_COMMANDER_PROBE=1   answer one request, report GPU memory, and stop: the first
-#                                 start of a model, to see what fits before a long job
+#   CLEARANCE_COMMANDER_CHECK=0   skip the quick wire check (scripts/check_commander_wire.py
+#                                 --quick) that otherwise runs before the server is announced;
+#                                 a failed check stops the job
+#   CLEARANCE_COMMANDER_PROBE=1   load, run the check, report GPU memory, and stop
 # QOS: every GPU here counts against the 1920 GPU-minutes of running time limits, so give
 # the job a limit close to need (docs/throughput.md).
 # Nothing is written to scratch or $HOME: caches and the container home are on team storage.
@@ -99,13 +101,17 @@ for _ in $(seq 1 $(( ${CLEARANCE_COMMANDER_WAIT_MIN:-90} * 6 ))); do
   if ready; then
     echo "model loaded in $((SECONDS - start)) s"
     nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv
-    if [ "${CLEARANCE_COMMANDER_PROBE:-0}" = 1 ]; then
+    # The quick wire check runs before the server is announced: a server that does not return
+    # native tool calls or does not see images in tool messages is of no use to the harness, and
+    # stopping here gives the GPUs back.
+    if [ "${CLEARANCE_COMMANDER_CHECK:-1}" = 1 ]; then
       python3 clearance-hub/scripts/check_commander_wire.py --base-url "http://localhost:$port/v1" --model "$repo" --quick
       rc=$?
       nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv
-      echo "probe finished with status $rc"
-      exit "$rc"
+      echo "wire check finished with status $rc"
+      [ "$rc" -eq 0 ] || exit "$rc"
     fi
+    [ "${CLEARANCE_COMMANDER_PROBE:-0}" = 1 ] && { echo "probe only: stopping"; exit 0; }
     echo "$(hostname -f) $port" > "$file.tmp" && mv "$file.tmp" "$file"
     echo "serving $name at $(cat "$file") (announced in $file)"
     if [ -n "${CLEARANCE_ACCEPT_MINUTES:-}" ]; then
