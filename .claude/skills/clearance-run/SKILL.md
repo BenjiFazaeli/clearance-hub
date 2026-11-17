@@ -55,6 +55,7 @@ Rules that bind a sweep:
 - Every job passes its batch tag (`--clearance-batch "$SLURM_JOB_ID"`; the baseline job does) and the log check fails without it. The same task run in two jobs draws different sampling noise.
 - A task counts only with exactly 10 episodes from one job. To rerun incomplete tasks, write them to a new batch file and submit again; the table takes the latest complete job.
 - A large gap between aggregate success and the published figure (pi0.5 28.0 percent, FLUX 3 Action 38.3 percent, MolmoAct2 none) is a serving bug to chase, not a finding.
+- The simulator sometimes leaves one environment's robot state non-finite (seen on FruitsOnPlateTask and ClearOrganicObjectsTask). The client then holds that arm's last target instead of asking the policy, and the run goes on. The episode stays in the task's ten, the log check fails its `states` line and the job ends FAILED. The feeder's status file lists such jobs; read their logs before trusting a table (DECISIONS 2026-11-17: whether these episodes count as failures is open for the owner).
 - Each task that enters a pass set gets a repeatability floor: `clearance-hub/ops/robolab_repeatability.sbatch` (policy-hooks skill).
 - MolmoSpaces baselines are pi0.5 only, success counts without clearance logs, and marked so. LIBERO is retired.
 
