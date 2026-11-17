@@ -12,7 +12,7 @@ Recorded during workspace setup, 2026-10-26 (account `ae`, QOS `coc-ice`).
 ## Limits
 
 - QOS `coc-ice` has no walltime cap; partition limits apply: GPU partitions 16:00:00, `ice-bw-gpu`/`ice-bw-cpu` 18:00:00, CPU partitions 18:00:00. `ice-bw-gpu` default time 01:00:00.
-- QOS `coc-ice` caps the GPU time a user holds at once: `MaxTRESRunMinsPerUser gres/gpu=1920` (recorded 2026-11-17 from `sacctmgr show qos coc-ice`). The sum over a user's running jobs of GPUs x remaining time limit may not exceed 1920 GPU-minutes (32 GPU-hours); further jobs wait with reason `MaxGRESRunMinsPerUser`. An OnDemand session counts. Give GPU jobs time limits close to what they need.
+- QOS `coc-ice` caps the GPU time a user holds at once: `MaxTRESRunMinsPerUser gres/gpu=1920` (recorded 2026-11-17 from `sacctmgr show qos coc-ice`). The sum over a user's running jobs of GPUs x remaining time limit may not exceed 1920 GPU-minutes (32 GPU-hours); further jobs wait with reason `MaxGRESRunMinsPerUser`. An OnDemand session counts. Give GPU jobs time limits close to what they need. Slurm's own running figure is in `scontrol show assoc_mgr qos=coc-ice flags=qos` (the user's block: `MaxTRESRunMinsPU=...gres/gpu=1920(<used>)`); on 2026-11-17 it read 1136 where GPUs x time left summed over `squeue -t R` gave 1130, so the sweep feeder's count is the scheduler's.
 - Slurm 26.05.4 (`srun --overlap` supported).
 
 ## Quotas (pace-quota)

@@ -92,16 +92,18 @@ def parse_squeue(text: str) -> list[Job]:
 _ARRAY_ELEMENT = re.compile(r"^\d+_(\d+)$")
 
 
-def parse_sacct(text: str, quick_s: int) -> tuple[set[str], dict[int, int], dict[int, int]]:
+def parse_sacct(text: str, quick_s: int) -> tuple[set[str], dict[int, int], dict[int, int], dict[str, str]]:
     """From `sacct -X -n -P -o SACCT_FORMAT` over a sweep's arrays: the job ids that name its
     output folders, and per batch line how many jobs ran and ended (`attempts`) and how many
     ended at all (`tries`). A job that ended within `quick_s` did not run its batch (no server
     answered, or the job broke at its start), so it is a try but not an attempt. One cancelled
-    while pending is neither.
+    while pending is neither. Last, the jobs that ran and did not end as COMPLETED, with their
+    state: a failed log check or a time limit, to be looked at before a table is trusted.
     """
     folders: set[str] = set()
     attempts: dict[int, int] = {}
     tries: dict[int, int] = {}
+    unclean: dict[str, str] = {}
     for line in text.splitlines():
         parts = line.strip().split("|")
         if len(parts) != 4:
@@ -119,7 +121,9 @@ def parse_sacct(text: str, quick_s: int) -> tuple[set[str], dict[int, int], dict
             tries[number] = tries.get(number, 0) + 1
         if elapsed > quick_s:
             attempts[number] = attempts.get(number, 0) + 1
-    return folders, attempts, tries
+            if state != "COMPLETED":
+                unclean[parts[1]] = state
+    return folders, attempts, tries, unclean
 
 
 def missing_by_line(batches: list[list[str]], complete: set[str]) -> dict[int, list[str]]:

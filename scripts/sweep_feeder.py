@@ -48,7 +48,8 @@ class PassSkipped(Exception):
 
 
 def run(command, env=None):
-    result = subprocess.run(command, capture_output=True, text=True, env=env, check=False)
+    # A hung squeue or sacct must not hang the feeder: the timeout skips the pass.
+    result = subprocess.run(command, capture_output=True, text=True, env=env, check=False, timeout=180)
     if result.returncode != 0:
         raise PassSkipped("{} failed: {}".format(" ".join(command[:2]), result.stderr.strip()[:300]))
     return result.stdout
@@ -115,10 +116,10 @@ def gather(config, team, output_root, now, only):
             raise PassSkipped("no batch lines in {}".format(batch_path))
         arrays = [str(array) for array in entry.get("arrays", [])]
         arrays += [fields[0] for fields in read_lines(folder / "feeder_arrays.txt")]
-        folders, attempts, tries = set(), {}, {}
+        folders, attempts, tries, unclean = set(), {}, {}, {}
         if arrays:
             text = run(["sacct", "-X", "-n", "-P", "-j", ",".join(arrays), "-o", feeder.SACCT_FORMAT])
-            folders, attempts, tries = feeder.parse_sacct(text, quick_s)
+            folders, attempts, tries, unclean = feeder.parse_sacct(text, quick_s)
         # Job ids once seen stay: a slow accounting answer must not make finished work look missing.
         jobs_file = folder / "sweep_jobs.txt"
         folders |= {fields[0] for fields in read_lines(jobs_file)}
@@ -146,6 +147,7 @@ def gather(config, team, output_root, now, only):
                 if sum(horizons.get(task, 0) for task in tasks) > entry["long_horizon_s"]),
         ))
         context[name] = {"folder": folder, "entry": entry, "sweep_dir": sweep_dir, "tasks": sum(map(len, batches)),
+                         "unclean": unclean,
                          "complete": len(complete & {task for line in batches for task in line})}
     settings = feeder.Settings(
         cap_gpu_minutes=config["cap_gpu_minutes"], reserve_gpu_minutes=config["reserve_gpu_minutes"],
@@ -246,6 +248,9 @@ def one_pass(args, team, output_root):
                 row["pending"], row["to_submit"], row["servers_open"], row["servers_coming"],
                 "  given up: lines {}".format(row["given_up"]) if row["given_up"] else "",
                 "  FINISHED" if row["finished"] else ""))
+        if context[name]["unclean"]:
+            status.append("           jobs that ran and did not end COMPLETED (failed log check, time limit, cancelled): {}".format(
+                " ".join("{}:{}".format(job, state) for job, state in sorted(context[name]["unclean"].items()))))
         if row["finished"] and not hold:
             line = build_table(name, context[name], config, args.dry_run)
             if line:

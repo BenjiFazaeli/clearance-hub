@@ -60,10 +60,11 @@ def test_sacct_gives_folders_attempts_and_tries():
         "7134089_[19-36%2]|7134089|CANCELLED by 911756|0",
         "7141980_0|7141985|RUNNING|9372",
     ])
-    folders, attempts, tries = feeder.parse_sacct(text, quick_s=2100)
+    folders, attempts, tries, unclean = feeder.parse_sacct(text, quick_s=2100)
     assert folders == {"7134091", "7140053", "7150001", "7141954", "7141985"}
     assert attempts == {1: 1, 16: 1}
     assert tries == {1: 1, 16: 2}
+    assert unclean == {"7140053": "TIMEOUT"}
 
 
 def test_missing_by_line_keeps_only_unfinished_tasks():
