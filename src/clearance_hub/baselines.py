@@ -8,9 +8,58 @@ column is informational only and never changes `pass` (DECISIONS 2026-11-17).
 
 from __future__ import annotations
 
+import ast
 import json
+import re
 from pathlib import Path
 from typing import Any
+
+
+def task_horizons(task_dir: Path) -> dict[str, int]:
+    """Episode horizon in seconds of every task class under a RoboLab task folder.
+
+    Read from the source text (`episode_length_s: int = N` in the class body); no simulator
+    is imported. A class without its own value is left out.
+    """
+    horizons: dict[str, int] = {}
+    for path in sorted(task_dir.glob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            for statement in node.body:
+                target = statement.target if isinstance(statement, ast.AnnAssign) else None
+                if isinstance(statement, ast.Assign) and len(statement.targets) == 1:
+                    target = statement.targets[0]
+                value = getattr(statement, "value", None)
+                if isinstance(target, ast.Name) and target.id == "episode_length_s" and isinstance(value, ast.Constant):
+                    horizons[node.name] = int(value.value)
+    return horizons
+
+
+def pack_batches(horizons: dict[str, int], tasks: list[str], budget_s: int) -> list[list[str]]:
+    """Group tasks into jobs whose summed horizons stay within `budget_s` (first fit, longest first).
+
+    A job's wall time follows the summed horizon of its tasks, since a run lasts until its
+    last episode ends. A task longer than the budget gets a job of its own. The result depends
+    only on the inputs, so a sweep's batch file can be rebuilt.
+    """
+    if budget_s <= 0:
+        raise ValueError("budget_s must be positive")
+    missing = [task for task in tasks if task not in horizons]
+    if missing:
+        raise KeyError("no horizon for: {}".format(", ".join(missing)))
+    batches: list[list[str]] = []
+    loads: list[int] = []
+    for task in sorted(tasks, key=lambda name: (-horizons[name], name)):
+        for index, load in enumerate(loads):
+            if load + horizons[task] <= budget_s:
+                batches[index].append(task)
+                loads[index] += horizons[task]
+                break
+        else:
+            batches.append([task])
+            loads.append(horizons[task])
+    return batches
 
 
 def read_results(job_dirs: list[Path]) -> list[dict[str, Any]]:
@@ -87,3 +136,17 @@ def sanity_against_published(success_rate: float | None, published: float | None
     if success_rate is None or published is None:
         return {"published": published, "measured": success_rate, "gap_points": None}
     return {"published": published, "measured": success_rate, "gap_points": round(100 * (success_rate - published), 1)}
+
+
+_MOLMOSPACES_EPISODE = re.compile(r"house (\d+) episode (\d+) object (\S+) completed with success=(True|False)")
+
+
+def molmospaces_tally(log_text: str) -> list[dict[str, Any]]:
+    """Per-episode outcomes from a MolmoSpaces evaluation's running log, in log order.
+
+    Success counts only: MolmoSpaces episodes carry no clearance logs (DECISIONS 2026-11-17).
+    """
+    return [
+        {"house": int(house), "episode": int(episode), "object": name, "success": outcome == "True"}
+        for house, episode, name, outcome in _MOLMOSPACES_EPISODE.findall(log_text)
+    ]

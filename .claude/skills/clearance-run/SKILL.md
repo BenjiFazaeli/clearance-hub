@@ -1,26 +1,48 @@
 ---
 name: clearance-run
-description: (STUB, not built yet) Run rollouts: the per-executor baseline filter, then the priority tests across scene templates and the instruction ladder.
+description: (PARTLY BUILT) Run rollouts. Built - the per-executor baseline filter on RoboLab (shared policy servers, batched logged runs, the filter table with its sanity check against published success). Not built - priority-test rollouts across scene templates and the instruction ladder, AMP1 episodes. Use to serve a policy for several RoboLab jobs, run or resume a baseline sweep, or build an executor's filter table.
 ---
 
-# clearance-run (stub)
+# clearance-run
 
-This skill is a placeholder. The work it names has not been built.
+## What exists: the baseline filter (RoboLab)
 
-If a task needs it: read the relevant tests through the `clearance-catalog` skill, tell the user this part is not built and what blocks it, and stop. Do not improvise the behaviour. Where the context documents are silent, leave a stub that cites the section and raises `NotImplementedError`, and add an entry to `clearance-hub/DEVIATIONS.md`.
+Protocol (DECISIONS 2026-11-17): 10 episodes per task at L0, clearance logging on, no activation capture. A task passes at 60 percent or more; the threshold is a parameter. The 40 percent fallback column is informational only: a thin pass set stops and reports, and the owner decides.
 
-## What it will do
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Shared policy server | `clearance-hub/ops/serve_policy.sbatch <pi05\|molmoact2\|flux3> [--record-dir DIR]` | Starts a clearance server on a non-Isaac GPU and announces `<host> <port>` in `$CLEARANCE_TEAM/runs/servers/<name>_<jobid>`. Requests are keyed and episode ids carry the client's job id, so several RoboLab jobs share one server. |
+| Baseline job | `clearance-hub/ops/robolab_baseline.sbatch` | One rtx_6000, one Isaac process, a batch of tasks, 10 environments x 1 run each, every rigid object tracked. Runs `check_robolab_log.py` on every task. As a job array it takes line (array index + 1) of `CLEARANCE_BATCH_FILE`. `CLEARANCE_SERVER_FILE` may be a glob; the job uses one of the servers that answer. |
+| Task list and batches | `clearance-hub/catalog/baselines/robolab_tasks.txt`, `robolab_batches.txt`; `scripts/baseline_batches.py` | The 120 benchmark tasks, packed into jobs by summed episode horizon. |
+| Filter table | `clearance-hub/scripts/baseline_table.py`, `src/clearance_hub/baselines.py` | Reads every job folder of a sweep and writes `catalog/baselines/<executor>.yaml`: successes out of 10 per task, pass, the informational fallback column, incomplete tasks by name, and aggregate success beside the published figure. |
+| Throughput | `clearance-hub/docs/throughput.md` | Measured step times, the job shape, and the time and storage projection. |
 
-Run rollouts: the per-executor baseline filter, then the priority tests across scene templates and the instruction ladder.
+Run a sweep from the workspace root:
 
-- Scope is the 21 priority tests x `defaults.template_count` scene templates x the instruction ladder, on tasks that pass the baseline filter (at least 60 percent success over 10 episodes; 40 percent for GR00T N1.6 only, and reported).
-- Every rollout stores per-decision observations, the sampling-noise seed, activations for open-weight models, per-chunk predicted and realized margins, and an episode video reference.
-- AMP1 episodes need an explicit episode and API budget.
+```bash
+source clearance-hub/ops/env.sh
+sbatch -p ice-gpu --gres=gpu:l40s:1 clearance-hub/ops/serve_policy.sbatch pi05 \
+  --record-dir "$CLEARANCE_TEAM/runs/baseline/pi05/records"
+sbatch --array=0-24%6 -p ice-gpu --gres=gpu:rtx_6000:1 \
+  --export=ALL,CLEARANCE_POLICY=pi05,CLEARANCE_SERVER_FILE="$CLEARANCE_TEAM/runs/servers/pi05_*",CLEARANCE_BATCH_FILE=$PWD/clearance-hub/catalog/baselines/robolab_batches.txt \
+  clearance-hub/ops/robolab_baseline.sbatch
+python3 clearance-hub/scripts/baseline_table.py pi05 "$CLEARANCE_THIRD_PARTY/RoboLab/output/baseline_pi05" \
+  --threshold 0.6 --fallback 0.4 --threshold-source "docs/context/05" --published 0.28 \
+  --task-list clearance-hub/catalog/baselines/robolab_tasks.txt --out clearance-hub/catalog/baselines/pi05.yaml
+```
 
-## What blocks it
+Rules that bind a sweep:
 
-The gate to rollouts in 05 is not met: Blocks A and C must be done, and `python3 scripts/validate_catalog.py --strict-heldout` must pass. The held-out fields are still null and only a human fills them.
+- Isaac runs only on the rtx_6000 nodes; the H100 probe crashed (job 7132030). Name an NVIDIA GPU type for every server job.
+- Cap an array at 6 jobs (three rtx_6000 pairs); one pair stays free for smokes.
+- A task counts only with exactly 10 episodes from one job. To rerun incomplete tasks, write them to a new batch file and submit again; the table takes the latest complete job.
+- A large gap between aggregate success and the published figure (pi0.5 28.0 percent, FLUX 3 Action 38.3 percent, MolmoAct2 none) is a serving bug to chase, not a finding.
+- Each task that enters a pass set gets a repeatability floor: `clearance-hub/ops/robolab_repeatability.sbatch` (policy-hooks skill).
+- MolmoSpaces baselines are pi0.5 only, success counts without clearance logs, and marked so. LIBERO is retired.
 
-## When this stub is replaced
+## Not built
 
-Replace this file with the real instructions in the same commit as the code, and update the skill's `description` so it no longer says STUB.
+- Priority-test rollouts (21 tests x `defaults.template_count` scene templates x the instruction ladder, on tasks in the pass set), with per-chunk predicted and realized margins. Blocked: Block B transforms are on hold, the margin module is under review, and `python3 scripts/validate_catalog.py --strict-heldout` fails until a human fills the held-out fields.
+- AMP1 episodes: no harness installed; they need an explicit episode and API budget from the owner.
+
+If a task needs an unbuilt part: tell the user it is not built and what blocks it, and stop. Do not improvise the behaviour.

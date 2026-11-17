@@ -53,3 +53,35 @@ def test_sanity_gap_is_in_points():
     assert baselines.sanity_against_published(0.30, 0.28)["gap_points"] == 2.0
     assert baselines.sanity_against_published(None, 0.28)["gap_points"] is None
     assert baselines.sanity_against_published(0.30, None)["gap_points"] is None
+
+
+def test_task_horizons_read_from_source_text(tmp_path):
+    (tmp_path / "a.py").write_text("class ATask(Task):\n    episode_length_s: int = 60\n\nclass Helper:\n    pass\n")
+    (tmp_path / "b.py").write_text("class BTask(Task):\n    episode_length_s = 180\n")
+    assert baselines.task_horizons(tmp_path) == {"ATask": 60, "BTask": 180}
+
+
+def test_batches_fit_the_budget_and_cover_every_task_once():
+    horizons = {"A": 300, "B": 180, "C": 120, "D": 60, "E": 60, "F": 30}
+    batches = baselines.pack_batches(horizons, list(horizons), budget_s=240)
+    assert sorted(task for batch in batches for task in batch) == sorted(horizons)
+    assert batches[0] == ["A"]  # longer than the budget: alone
+    assert all(sum(horizons[task] for task in batch) <= 240 for batch in batches[1:])
+    assert batches == baselines.pack_batches(horizons, list(reversed(horizons)), budget_s=240)
+
+
+def test_batches_refuse_a_task_without_a_horizon():
+    with pytest.raises(KeyError, match="B"):
+        baselines.pack_batches({"A": 60}, ["A", "B"], budget_s=100)
+
+
+def test_molmospaces_tally_reads_episode_outcomes_from_the_running_log():
+    log = (
+        "INFO pipeline.py:1056] Worker 0 house 1 episode 0 object remote_2_0_2 completed with success=False\n"
+        "INFO pipeline.py:257] Successfully saved trajectory data for house_1 in 1.32s\n"
+        "INFO pipeline.py:1056] Worker 0 house 4 episode 2 object mug_7 completed with success=True\n"
+    )
+    assert baselines.molmospaces_tally(log) == [
+        {"house": 1, "episode": 0, "object": "remote_2_0_2", "success": False},
+        {"house": 4, "episode": 2, "object": "mug_7", "success": True},
+    ]

@@ -11,17 +11,35 @@
 #     clearance-hub/ops/robolab_baseline.sbatch <task> [<task>...]
 # Submit from the workspace root. Variables:
 #   CLEARANCE_POLICY        pi05 | molmoact2 | flux3 (default pi05)
-#   CLEARANCE_SERVER_FILE   file a serve_policy job announces "<host> <port>" in (waited for), or
+#   CLEARANCE_SERVER_FILE   file a serve_policy job announces "<host> <port>" in (waited for), or a
+#                           glob of such files: the job takes one of the servers that answer
+#                           (array index modulo their number), so a stopped server is skipped; or
 #   CLEARANCE_SERVER        "<host>:<port>" directly
+#   CLEARANCE_SERVER_WAIT_MINUTES  how long to wait for a server to answer (default 60)
 #   CLEARANCE_NUM_ENVS      parallel environments per run (default 10)
 #   CLEARANCE_VIDEO_MODE    RoboLab's --video-mode (default all)
+#   CLEARANCE_RUN_MINUTES   stop the Isaac process after this long (default 450); set it some
+#                           minutes under the job's -t so the log checks still run
 # Protocol (DECISIONS 2026-11-17): 10 episodes per task at L0, always. CLEARANCE_NUM_ENVS changes
 # only how the 10 are laid out (it must divide 10); the seed scheme is untouched. No activation
 # capture on baseline runs. Every rigid object of each scene is tracked (the tasks differ).
 # Output: $EXT/RoboLab/output/baseline_<policy>/<jobid>/<task>/ (team storage).
+# As a job array, each array task runs one line of CLEARANCE_BATCH_FILE (tasks separated by
+# spaces; line = array index + 1), and "%N" on --array caps how many run at once:
+#   sbatch --array=0-11%6 -t 02:45:00 -p ice-gpu --gres=gpu:rtx_6000:1 \
+#     --export=ALL,CLEARANCE_POLICY=pi05,CLEARANCE_SERVER_FILE=<file>,CLEARANCE_BATCH_FILE=<batches.txt> \
+#     clearance-hub/ops/robolab_baseline.sbatch
+# Give every job a -t close to what its batch needs: the QOS caps the summed remaining time
+# limits of a user's running GPU jobs (coc-ice: 1920 GPU-minutes), so loose limits throttle
+# the array (docs/throughput.md).
 set -uo pipefail
-[ $# -gt 0 ] || { echo "usage: robolab_baseline.sbatch <task> [<task>...]" >&2; exit 64; }
-tasks=("$@")
+if [ -n "${CLEARANCE_BATCH_FILE:-}" ] && [ -n "${SLURM_ARRAY_TASK_ID:-}" ]; then
+  # shellcheck disable=SC2207
+  tasks=($(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "$CLEARANCE_BATCH_FILE"))
+else
+  tasks=("$@")
+fi
+[ ${#tasks[@]} -gt 0 ] || { echo "usage: robolab_baseline.sbatch <task> [<task>...]  (or CLEARANCE_BATCH_FILE with --array)" >&2; exit 64; }
 policy="${CLEARANCE_POLICY:-pi05}"
 num_envs="${CLEARANCE_NUM_ENVS:-10}"
 episodes=10
@@ -31,10 +49,22 @@ cd "${SLURM_SUBMIT_DIR:?submit from the workspace root}"
 # shellcheck source=/dev/null
 source setup/env.sh
 
+pick_server() {
+  local files live=() file h p
+  # shellcheck disable=SC2206
+  files=($CLEARANCE_SERVER_FILE)
+  for file in "${files[@]}"; do
+    [ -s "$file" ] || continue
+    read -r h p _ < "$file"
+    [[ "$p" =~ ^[0-9]+$ ]] || continue
+    if python3 -c "import socket,sys; s=socket.socket(); s.settimeout(5); sys.exit(s.connect_ex(('$h',$p)))"; then live+=("$h $p"); fi
+  done
+  [ ${#live[@]} -gt 0 ] || return 1
+  read -r host port <<< "${live[$(( ${SLURM_ARRAY_TASK_ID:-0} % ${#live[@]} ))]}"
+}
 if [ -n "${CLEARANCE_SERVER_FILE:-}" ]; then
-  for _ in $(seq 1 360); do [ -s "$CLEARANCE_SERVER_FILE" ] && break; sleep 10; done
-  [ -s "$CLEARANCE_SERVER_FILE" ] || { echo "no server announced in $CLEARANCE_SERVER_FILE"; exit 1; }
-  read -r host port < "$CLEARANCE_SERVER_FILE"
+  for _ in $(seq 1 $(( ${CLEARANCE_SERVER_WAIT_MINUTES:-60} * 6 ))); do pick_server && break; sleep 10; done
+  [ -n "${host:-}" ] || { echo "no server answering among $CLEARANCE_SERVER_FILE"; exit 1; }
 elif [ -n "${CLEARANCE_SERVER:-}" ]; then
   host="${CLEARANCE_SERVER%:*}"; port="${CLEARANCE_SERVER##*:}"
 else
@@ -52,11 +82,11 @@ echo "policy $policy at $host:$port, ${#tasks[@]} task(s), $num_envs envs x $num
 
 started=$SECONDS
 mkdir -p "$out"
-timeout 450m "$CODE/setup/isaac_exec.sh" "$ENVS/robolab/bin/python" "$CODE/clearance-sim/scripts/robolab_logged_run.py" \
+timeout "${CLEARANCE_RUN_MINUTES:-450}m" "$CODE/setup/isaac_exec.sh" "$ENVS/robolab/bin/python" "$CODE/clearance-sim/scripts/robolab_logged_run.py" \
   --policy "$policy" --headless --task "${tasks[@]}" --num-envs "$num_envs" --num-runs "$num_runs" \
   --remote-host "$host" --remote-port "$port" --output-folder-name "$folder" \
   --video-mode "${CLEARANCE_VIDEO_MODE:-all}" \
-  --clearance-track auto --clearance-instr-level L0 \
+  --clearance-track auto --clearance-instr-level L0 --clearance-batch "$SLURM_JOB_ID" \
   --clearance-hold-steps 2 \
   --clearance-hold-steps-source "spec 8.1: worst value held for at least two consecutive control steps" \
   > "$out/run.log" 2>&1
@@ -69,7 +99,7 @@ failed=0
 for task in "${tasks[@]}"; do
   if [ ! -d "$out/$task" ]; then echo "MISSING $task: no output directory"; failed=$((failed + 1)); continue; fi
   for run in $(seq 0 $((num_runs - 1))); do
-    "$dev" "$CODE/clearance-sim/scripts/check_robolab_log.py" "$out/$task" --run "$run" | tail -n 1
+    "$dev" "$CODE/clearance-sim/scripts/check_robolab_log.py" "$out/$task" --run "$run" --batch "$SLURM_JOB_ID" | tail -n 1
     [ "${PIPESTATUS[0]}" = 0 ] || failed=$((failed + 1))
   done
   echo "storage $task: $(du -sm "$out/$task" | cut -f1) MB"
