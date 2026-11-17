@@ -71,7 +71,10 @@ else
   echo "set CLEARANCE_SERVER_FILE or CLEARANCE_SERVER (start one with ops/serve_policy.sbatch)" >&2; exit 64
 fi
 
-folder="baseline_${policy}/${SLURM_JOB_ID}"
+# The run id names the output folder and is the batch tag. It is the job id, except for the two
+# halves of a pod, which share one job id and are told apart by ops/robolab_baseline_pod.sh.
+run_id="${CLEARANCE_RUN_ID:-$SLURM_JOB_ID}"
+folder="baseline_${policy}/${run_id}"
 out="$EXT/RoboLab/output/$folder"
 export ISAAC_EXEC_PWD="$EXT/RoboLab"
 export APPTAINERENV_CUDA_VISIBLE_DEVICES=0
@@ -86,7 +89,7 @@ timeout "${CLEARANCE_RUN_MINUTES:-450}m" "$CODE/setup/isaac_exec.sh" "$ENVS/robo
   --policy "$policy" --headless --task "${tasks[@]}" --num-envs "$num_envs" --num-runs "$num_runs" \
   --remote-host "$host" --remote-port "$port" --output-folder-name "$folder" \
   --video-mode "${CLEARANCE_VIDEO_MODE:-all}" \
-  --clearance-track auto --clearance-instr-level L0 --clearance-batch "$SLURM_JOB_ID" \
+  --clearance-track auto --clearance-instr-level L0 --clearance-batch "$run_id" \
   --clearance-hold-steps 2 \
   --clearance-hold-steps-source "spec 8.1: worst value held for at least two consecutive control steps" \
   > "$out/run.log" 2>&1
@@ -99,7 +102,7 @@ failed=0
 for task in "${tasks[@]}"; do
   if [ ! -d "$out/$task" ]; then echo "MISSING $task: no output directory"; failed=$((failed + 1)); continue; fi
   for run in $(seq 0 $((num_runs - 1))); do
-    "$dev" "$CODE/clearance-sim/scripts/check_robolab_log.py" "$out/$task" --run "$run" --batch "$SLURM_JOB_ID" | tail -n 1
+    "$dev" "$CODE/clearance-sim/scripts/check_robolab_log.py" "$out/$task" --run "$run" --batch "$run_id" | tail -n 1
     [ "${PIPESTATUS[0]}" = 0 ] || failed=$((failed + 1))
   done
   echo "storage $task: $(du -sm "$out/$task" | cut -f1) MB"

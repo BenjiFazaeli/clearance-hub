@@ -18,6 +18,9 @@ lasts until its last episode ends, so a task with any failed episode runs to its
 | Two jobs at once on one shared pi0.5 server, BananaInBowlTask | 7133648, 7133649 | 10 each | 928, 874 | 93, 87 | 98, 95 | 795, 751 |
 | MolmoAct2, server on an A40, one job, BananaInBowlTask | 7133637 | 10 | 927 | 93 | 606 | 1194 |
 | FLUX 3 Action, server on an H200, one job, three cameras, BananaInBowlTask (all 10 episodes done by step 128) | 7133761 | 10 | 786 | 79 | 510 | 183 |
+| MolmoAct2, two jobs at once on one H100 server, BananaInBowlTask | 7134162, 7134163 | 10 each | 640, 643 | 64 | 642, 687 | 1017, 1058 |
+| FLUX 3 Action, two jobs at once on one H100 server, BananaInBowlTask (runs ended at steps 371 and 212) | 7134164, 7134165 | 10 each | 1094, 946 | 109, 95 | 254, 353 | 522, 295 |
+| pi0.5 sweep, six jobs on one shared server (progress bars, first batches) | array 7134089 | 10 each | | | | 1.2 to 1.7 s per step all told |
 
 Job 7132092 as a whole: 4233 s for 2 tasks (20 episodes), of which 3809 s inside the two
 runs and 424 s outside them (container and Kit start, the two simulation starts of 23 s and
@@ -42,10 +45,11 @@ runs and 424 s outside them (container and Kit start, the two simulation starts 
    more per job would only take them from the neighbouring GPU.
 6. **Two jobs sharing one pi0.5 server do not slow each other.** Inference stayed at 95 to
    98 ms per step with two jobs against 109 ms with one.
-7. **MolmoAct2 and FLUX 3 Action inference is a third of the wall time.** 606 and 510 ms per
-   step against 100 for pi0.5 (about 0.9 s and 1.6 s per request). One server of either is
-   busy 36 to 38 percent of the time with a single job, so it carries about two jobs; six
-   concurrent jobs need three servers. Not yet measured with several jobs.
+7. **A MolmoAct2 server carries two jobs; a FLUX 3 Action server carries a few more.** MolmoAct2
+   inference is about 650 ms per step (0.9 s per request), half of each job's wall time, so two
+   jobs keep one H100 server busy nearly all the time. FLUX 3 Action inference was 250 to
+   350 ms per step with two jobs on one H100, about a quarter of each job's time. pi0.5 is
+   100 ms per step and six jobs share one server without slowing.
 8. **Isaac Sim 5.0 does not run on the H100 nodes.** Probe job 7132030 (h100, driver
    615.71.09, the same driver as the l40s and a40 nodes) crashed in Kit start-up with exit
    139 after 1:46. Capacity stays at the two rtx_6000 nodes (8 GPUs). H200 and A100 nodes
@@ -70,8 +74,17 @@ short so the limit can be short.
   per task, so each job asks for 3 h (`CLEARANCE_RUN_MINUTES=170`).
 - Concurrency: a job array capped at 6 (three rtx_6000 pairs), leaving one pair for smokes.
   Six 3 h jobs are 1080 GPU-minutes, which leaves room under the cap for one server.
-- pi0.5 needs one shared server. MolmoAct2 and FLUX 3 Action need about one server per two
-  jobs (finding 7), which the cap makes the binding limit for their sweeps.
+- pi0.5 needs one shared server. MolmoAct2 and FLUX 3 Action run as **pods**
+  (`ops/submit_pod.sh`, `ops/robolab_baseline_pod.sh`): one heterogeneous job holding two
+  rtx_6000 simulators and the server they share, so a server lives exactly as long as its
+  simulators and never idles or stops under a running batch. A pod's GPU time is 3 GPUs x its
+  limit: three pods of 190 minutes are 1710 GPU-minutes, just under the cap, and use the same
+  three rtx_6000 pairs. Their batches are packed to 240 s of horizon
+  (`catalog/baselines/robolab_batches_240.txt`, 46 lines, 23 pods) because their steps are
+  slower. `ops/pod_driver.sbatch`, a CPU job, feeds the pods to the queue three at a time
+  (MaxSubmit is 50 and a pod is three jobs) and builds the filter table at the end.
+- Any other GPU job of the same user counts against the cap. A 16-hour OnDemand session with
+  one GPU is 960 GPU-minutes at its start and leaves room for one pod, not three.
 
 ## Projection for one executor (120 tasks, 1200 episodes)
 
