@@ -220,6 +220,8 @@ def build_table(name, where, config, dry_run):
     ]
     if where["entry"].get("published") is not None:
         command += ["--published", str(where["entry"]["published"])]
+    for note in table.get("notes") or []:
+        command += ["--note", note]
     return "table of {}: {}".format(name, run(command).strip().replace("\n", "; "))
 
 

@@ -46,6 +46,8 @@ table:                       # docs/context/05; DECISIONS 2026-11-17
   fallback: 0.4              # informational only
   threshold_source: docs/context/05
   task_list: clearance-hub/catalog/baselines/robolab_tasks.txt   # relative to the workspace root
+  notes:                     # written into every table the feeder builds
+    - "An episode in which the simulator left the robot state non-finite counts as a failed episode; the client holds that arm and asks no policy (owner, DECISIONS 2026-11-17)."
 
 # Announcements whose withdrawal time is not their announcement time plus accept_minutes.
 announcement_closes:
