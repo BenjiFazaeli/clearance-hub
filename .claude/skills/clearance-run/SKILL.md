@@ -63,7 +63,7 @@ Rules that bind a sweep:
 
 State 2026-11-17 (PROGRESS row 11): the harness is installed, the weights and image are on team storage, and one BananaInBowlTask episode ran end to end with the scripted stand-in commander (job 7144699: full `amp doctor` ok, observation, three camera images, one previewed and executed motion, finish, report; RoboLab's recording, event log, videos and results row; all trace streams parse; log check PASS). No model has been served yet: Inkling 2 Small on 4 x H200 and the wire check against it are untested.
 
-Rules: no Chinese-origin models in any role (DECISIONS 2026-11-17). The commander under test is Thinking Machines Inkling 2 Small; nothing is adopted until the owner sees the pilot. Every GPU job here counts against the QOS cap, and a 4 x H200 server with one simulator can hold at most 384 minutes, so the owner chooses when these run.
+Rules: no Chinese-origin models in any role (DECISIONS 2026-11-17). The self-hosted Inkling 2 Small test was dropped the same day (four H200s on one node not obtainable) and its weights are being removed: do not start `serve_commander.sbatch inkling-2-small` again. The scripts below still serve as the pattern for any commander; nothing is adopted until the owner sees a pilot. Every GPU job here counts against the QOS cap, and a 4 x H200 server with one simulator can hold at most 384 minutes, so the owner chooses when these run.
 
 | Piece | Where | What it does |
 | --- | --- | --- |
