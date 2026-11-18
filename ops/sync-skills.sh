@@ -2,7 +2,7 @@
 # Copy the hub's skills into the workspace root, where Claude Code sessions start.
 #   clearance-hub/ops/sync-skills.sh
 # clearance-hub/.claude/skills/ is the tracked source; <workspace>/.claude/skills/<name>/ is a
-# generated copy (the workspace root is not a git repository). Copies, not symlinks:
+# generated copy (gitignored by clearance-workspace, the workspace root's own repo). Copies, not symlinks:
 # this workspace creates none (DECISIONS.md, 2026-10-26). Run after changing any skill.
 # Each hub skill replaces its own directory; other directories there are left alone.
 set -euo pipefail

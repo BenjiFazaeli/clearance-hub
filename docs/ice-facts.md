@@ -32,7 +32,7 @@ Recorded during workspace setup, 2026-10-26 (account `ae`, QOS `coc-ice`).
 
 ## Tools
 
-- Project tools on scratch (`/storage/ice1/5/6/mfazaeli3/.local/bin`, first on PATH after `source clearance-hub/ops/env.sh`): `uv 0.13.0`, `gh 2.103.3`.
+- Project tools on scratch (`/storage/ice1/5/6/mfazaeli3/.local/bin`, first on PATH after `source clearance-hub/ops/env.sh`): `uv 0.13.0`, `gh 2.105.0` (2.103.3 until 2026-11-18).
 - uv-managed Pythons on scratch (`/storage/ice1/5/6/mfazaeli3/.local/share/uv/python`): 3.13.16 (dev, serve), 3.11.17 (libero, openpi). System Python 3.9.25.
 - Not used by the project, pre-existing in home: `~/.local/bin/uv`, uv Python 3.13.16 in `~/.local/share/uv/python`, `~/.cache/uv` (12 GB).
 - No `claude` CLI on PATH.
@@ -71,3 +71,7 @@ ice-gpu gpu:rtx_6000:4(S:0-1) 16:00:00 2
 ice-gpu gpu:v100:2(S:0-1) 16:00:00 11
 ice-bw-gpu gpu:rtx_pro_6000_blackwell:16(S:0-1) 18:00:00 4
 ```
+
+## Environment hygiene
+
+- The per-user envs (`envs/clearance-$USER/`) hold editable installs pointing at that user's checkouts. A verification job running `bootstrap.sh` or `uv sync` from a temporary worktree must set `CLEARANCE_ENVS_OVERRIDE` to a throwaway directory; syncing the shared `dev` env from a worktree leaves it pointing at deleted paths once the worktree is removed (happened 2026-11-17, repaired 2026-11-18).
