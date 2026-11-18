@@ -1,0 +1,78 @@
+--- a/src/amp/agents/llm/openai_chat.py
++++ b/src/amp/agents/llm/openai_chat.py
+@@ -41,6 +41,14 @@
+ GLM_53_FLASH = "zai-org/GLM-5.3-Flash"
+ DEEPSEEK_V41_FLASH = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+ DEEPSEEK_BUDGET = 262144
++# clearance patch: Thinking Machines Inkling. Its chat template reads reasoning_effort as a
++# template variable (none, minimal, low, medium, high, xhigh, max) and renders assistant
++# tool_calls natively, so turns replay as returned and the effort goes in
++# chat_template_kwargs, not in the top-level reasoning_effort field.
++INKLING_2_SMALL = "thinkingmachines/Inkling-2-Small"
++INKLING_SMALL = "thinkingmachines/Inkling-Small-NVFP4"
++INKLING = {"efforts": EFFORT_MAP, "native_history": True, "max_tokens": 64000,
++           "effort_in_template": True}
+ FAMILY: dict[str, dict] = {
+     KIMI_K3: {"efforts": EFFORT_MAP, "native_history": True, "max_tokens": THINKING_BUDGET},
+     GLM_53_FLASH: {"efforts": EFFORT_MAP, "native_history": True,
+@@ -49,6 +57,8 @@
+     DEEPSEEK_V41_FLASH: {"efforts": EFFORT_MAP, "native_history": True,
+                          "max_tokens": DEEPSEEK_BUDGET,
+                          "chat_template_kwargs": {"thinking": True}},
++    INKLING_2_SMALL: INKLING,
++    INKLING_SMALL: INKLING,
+ }
+ NATIVE = "_native"
+ DEFAULT_CONTEXT = 262144
+@@ -456,6 +466,7 @@
+         self.efforts = dict(efforts) if efforts else None
+         self.native_history = native_history
+         self.fixed_kwargs = dict(chat_template_kwargs or {})
++        self.effort_in_template = bool(fam.get("effort_in_template"))
+         self.context_tokens: int | None = context_tokens or DEFAULT_CONTEXT
+         self.context_window = context_window(model)
+         self.max_tokens = max_tokens if max_tokens is not None else DEFAULT_MAX_TOKENS
+@@ -507,7 +518,10 @@
+ 
+     def template_kwargs(self) -> dict:
+         if self.efforts is not None:
+-            return dict(self.fixed_kwargs)
++            kw = dict(self.fixed_kwargs)
++            if self.effort_in_template:
++                kw["reasoning_effort"] = self.efforts[self.thinking]
++            return kw
+         if self.thinking == "off":
+             return {"enable_thinking": False}
+         if self.thinking == "low":
+@@ -528,7 +542,7 @@
+                 "stream": True, "stream_options": {"include_usage": True}}
+         if "tools" in conv:
+             body["tools"] = conv["tools"]
+-        if self.efforts is not None:
++        if self.efforts is not None and not self.effort_in_template:
+             body["reasoning_effort"] = self.efforts[self.thinking]
+         kw = self.template_kwargs()
+         if kw:
+--- a/src/amp/agents/models.py
++++ b/src/amp/agents/models.py
+@@ -121,6 +121,20 @@
+         notes=f"Self-hosted (sglang or vLLM). {ALWAYS_THINKS}, with chat_template_kwargs "
+               "thinking true (the server defaults to chat mode). Turns replay with their "
+               "reasoning_content and tool_calls unchanged. A 262144-token completion."),
++    ModelSpec(
++        key="inkling-2-small", label="Inkling 2 Small",
++        provider="openai-chat", model_id=openai_chat.INKLING_2_SMALL,
++        context_tokens=QWEN_CONTEXT, reasoning_kind="effort",
++        reasoning_levels=openai_chat.EFFORTS, default_reasoning="high", price_per_mtok=None,
++        notes="clearance patch. Self-hosted (vLLM). low, high and max go to the chat template "
++              "as reasoning_effort (chat_template_kwargs). Turns replay with their "
++              "reasoning_content and tool_calls unchanged. A 64000-token completion."),
++    ModelSpec(
++        key="inkling-small", label="Inkling Small",
++        provider="openai-chat", model_id=openai_chat.INKLING_SMALL,
++        context_tokens=QWEN_CONTEXT, reasoning_kind="effort",
++        reasoning_levels=openai_chat.EFFORTS, default_reasoning="high", price_per_mtok=None,
++        notes="clearance patch. As inkling-2-small."),
+ )}
+ 
+ _ADHOC_BASE = {"anthropic": "opus-5.5", "gemini": "gemini-4-argon",

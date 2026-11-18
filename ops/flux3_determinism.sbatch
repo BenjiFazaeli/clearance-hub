@@ -15,8 +15,8 @@ cd "${SLURM_SUBMIT_DIR:?submit from the workspace root}"
 source clearance-hub/ops/env.sh
 
 if [ ! -d "$HF_HUB_CACHE/models--black-forest-labs--flux-3-action-droid" ]; then
-  echo "checkpoint not in $HF_HUB_CACHE: accept the gate, add HF_TOKEN to secrets.env, and run"
-  echo "clearance-hub/ops/flux3_install.sbatch first."
+  echo "checkpoint not in $HF_HUB_CACHE: accept the gate on huggingface.co and run"
+  echo "bash clearance-hub/ops/flux3_fetch.sh at a terminal first (it prompts for the token)."
   exit 69
 fi
 
