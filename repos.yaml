@@ -1,5 +1,7 @@
 # Clearance repositories. ops/bootstrap.sh clones any that are missing into $CLEARANCE_ROOT.
 # Releases of other repos pin clearance-core by tag; clearance-core v0.0.1 is the first tag.
+# Not listed, because it is not cloned into the workspace but is the workspace itself:
+# https://github.com/BenjiFazaeli/clearance-workspace (CLAUDE.md, setup/, task-variants/, onboarding README).
 owner: BenjiFazaeli
 repos:
   - name: clearance-hub

@@ -1,6 +1,6 @@
 # GitHub: board, milestones, sprints, discussion
 
-The eight `clearance-*` repos are private and owned by BenjiFazaeli. SummerDrinks was invited to every repo on 2026-11-17 as a collaborator (write access: no settings, no access management) and is a Writer on the project, not an admin.
+The eight `clearance-*` repos and `clearance-workspace` (the workspace root: `CLAUDE.md`, `setup/`, partner onboarding in its `README.md`) are private and owned by BenjiFazaeli. SummerDrinks was invited to every repo on 2026-11-17 (`clearance-workspace` on 2026-11-18) as a collaborator (write access: no settings, no access management) and is a Writer on the project, not an admin.
 
 ## Where things go
 
@@ -21,7 +21,7 @@ The eight `clearance-*` repos are private and owned by BenjiFazaeli. SummerDrink
   - Waiting on owner: needs a human decision, merge, token or setting.
   - In review: PR open, or a result waiting for a check.
   - Done: checks pass. Closing an issue or merging a PR moves it to Done.
-- **Milestone**: the execution step from `docs/context/01-project-state.md`. The same eight milestones exist in every repo, so the board groups them across repos:
+- **Milestone**: the execution step from `docs/context/01-project-state.md`. The same eight milestones exist in every repo (all nine), so the board groups them across repos:
   1. Tests and held-out assignments
   2. Transforms and hooks
   3. Baseline filter and priority rollouts

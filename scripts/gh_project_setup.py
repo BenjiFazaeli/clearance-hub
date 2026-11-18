@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create or update the cross-repo GitHub project "DML Fall 2026 Project": one board over all eight repos.
+"""Create or update the cross-repo GitHub project "DML Fall 2026 Project": one board over all nine repos (the eight clearance-* repos and clearance-workspace).
 
 Idempotent. A re-run creates only what is missing (project, repo links, fields,
 views, milestones) and adds open issues and pull requests that are not on the
@@ -34,12 +34,13 @@ REPOS = [
     "clearance-runner",
     "clearance-vlm",
     "clearance-eval",
+    "clearance-workspace",  # the workspace root itself: CLAUDE.md, setup/, onboarding
 ]
 SHORT_DESCRIPTION = (
-    "Issues, pull requests, milestones and sprints across the eight clearance-* repos."
+    "Issues, pull requests, milestones and sprints across the nine Clearance repos."
 )
 README = """\
-One board for all eight `clearance-*` repos.
+One board for all nine repos: the eight `clearance-*` repos and `clearance-workspace` (the workspace root).
 
 - **Status**: Backlog, Ready, In progress, Waiting on owner, In review, Done.
 - **Milestone**: the execution step (1 to 8 in `docs/context/01-project-state.md`),
