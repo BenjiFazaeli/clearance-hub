@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create or update the Clearance GitHub project: one board over all eight repos.
+"""Create or update the cross-repo GitHub project "DML Fall 2026 Project": one board over all eight repos.
 
 Idempotent. A re-run creates only what is missing (project, repo links, fields,
 views, milestones) and adds open issues and pull requests that are not on the
@@ -24,7 +24,7 @@ import subprocess
 import sys
 
 OWNER = "BenjiFazaeli"
-TITLE = "Clearance"
+TITLE = "DML Fall 2026 Project"
 REPOS = [
     "clearance-hub",
     "clearance-core",

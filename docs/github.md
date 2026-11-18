@@ -7,7 +7,7 @@ The eight `clearance-*` repos are private and owned by BenjiFazaeli. SummerDrink
 | What | Where |
 | --- | --- |
 | A unit of work, bug or owner decision | An issue in the repo the change touches (cross-repo or planning items go in `clearance-hub`) |
-| Every issue and pull request | The **Clearance** project, linked from each repo's Projects tab |
+| Every issue and pull request | The [**DML Fall 2026 Project**](https://github.com/users/BenjiFazaeli/projects/2) board, linked from each repo's Projects tab |
 | A question, proposal or thread spanning repos | [clearance-hub Discussions](https://github.com/BenjiFazaeli/clearance-hub/discussions) |
 | A decision once it is settled | One line in `DECISIONS.md` (date, decision, reason), linking the thread or issue |
 | What is done, with evidence | `PROGRESS.md` (unchanged; the board does not replace it) |
@@ -50,8 +50,8 @@ Run commands from the workspace root after `source clearance-hub/ops/env.sh`.
 
 ```bash
 gh issue create -R BenjiFazaeli/clearance-sim --title "..." --body "..." \
-  --milestone "2 Transforms and hooks" --project Clearance
-gh pr create --base main --project Clearance ...
+  --milestone "2 Transforms and hooks" --project "DML Fall 2026 Project"
+gh pr create --base main --project "DML Fall 2026 Project" ...
 ```
 
 `python3 clearance-hub/scripts/gh_project_setup.py` adds to the board every open issue and PR that is not on it yet: issues land in Backlog, PRs in In review. It also recreates anything missing (repo links, fields, views, milestones) and never changes what exists. `--dry-run` reports what it would do. It needs gh's `project` scope, which the owner adds once at a terminal with `gh auth refresh -h github.com -s project`.
