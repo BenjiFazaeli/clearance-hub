@@ -80,6 +80,13 @@ policies:
     long_horizon_s: 240
     constraint: gpu-l40s|gpu-h100|gpu-h200|gpu-a40|A100-80GB   # the server held 34 GB after 4.5 h (job 7141971); the 40 GB A100s are left out
     published: 0.383
+    # Submission order of the batch lines, most promising first (DECISIONS 2026-11-17): no per-task
+    # results are published anywhere, so lines are ranked by the leaderboard's per-difficulty rates
+    # for FLUX 3 Action (simple 49.1, moderate 39.2, complex 28.2 percent, read 2026-11-17), mean
+    # over each line's tasks, ties broken by shorter summed horizon. Changes only what goes next.
+    line_order: [46, 14, 15, 41, 42, 32, 34, 44, 43, 30, 33, 9, 17, 18, 20, 21, 23, 24, 25, 28,
+                 37, 38, 39, 45, 40, 36, 5, 6, 11, 12, 35, 8, 10, 16, 19, 22, 26, 29, 31, 13,
+                 27, 3, 4, 7, 1, 2]
   pi05:
     executor: pi05
     batch_file: runs/baseline/pi05/batches_2026-11-17.txt

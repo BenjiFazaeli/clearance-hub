@@ -149,6 +149,13 @@ def test_a_long_line_gets_the_long_limit_and_waits_for_a_server_with_time_left()
     assert [(action.line, action.minutes) for action in result.actions] == [(2, 190)]
 
 
+def test_line_order_changes_what_goes_next_but_not_the_numbering():
+    ordered = sweep(FLUX, lines=6, done=(5,), order=(5, 4, 2, 6))
+    result = feeder.plan(NOW, [], [ordered], SETTINGS)
+    # Line 5 is done; 4 then 2 then 6 go first, then the unnamed lines in numeric order.
+    assert [action.line for action in result.actions] == [4, 2, 6]
+
+
 def test_hold_plans_nothing():
     assert feeder.plan(NOW, [], [sweep(FLUX)], SETTINGS, hold=True).actions == []
 

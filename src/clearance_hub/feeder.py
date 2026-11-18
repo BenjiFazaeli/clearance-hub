@@ -179,6 +179,9 @@ class Sweep:
     # policy's threshold). A server stops taking jobs early enough for an ordinary job only, so
     # a long job is submitted only while a server stays open for the difference as well.
     long_lines: frozenset[int] = frozenset()
+    # Submission order of the batch lines (line numbers, most promising first); lines not named
+    # come after, in numeric order. It changes only which line goes next, never the numbering.
+    order: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -255,6 +258,9 @@ def plan(now: float, jobs: list[Job], sweeps: list[Sweep], settings: Settings, h
             and (sweep.attempts.get(number, 0) >= settings.max_attempts or sweep.tries.get(number, 0) >= settings.max_tries)
         )
         todo = sorted(number for number in sweep.missing if number not in queued and number not in given_up)
+        if sweep.order:
+            rank = {number: index for index, number in enumerate(sweep.order)}
+            todo.sort(key=lambda number: (rank.get(number, len(rank)), number))
         waiting = [number for number in sweep.missing if number not in running_lines and number not in given_up]
         finished = not mine and not todo
         all_finished = all_finished and finished

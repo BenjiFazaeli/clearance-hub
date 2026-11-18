@@ -142,6 +142,7 @@ def gather(config, team, output_root, now, only):
             announced=announced_servers(team / "runs" / "servers", name, server["accept_minutes"],
                                         config.get("announcement_closes") or {}),
             recent_servers=recent,
+            order=tuple(entry.get("line_order") or ()),
             long_lines=frozenset(
                 number for number, tasks in missing.items()
                 if sum(horizons.get(task, 0) for task in tasks) > entry["long_horizon_s"]),
