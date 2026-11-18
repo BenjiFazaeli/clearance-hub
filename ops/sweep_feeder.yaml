@@ -58,16 +58,18 @@ announcement_closes:
 # Sweeps in priority order. arrays: sweep arrays submitted by hand before the feeder took over;
 # their output folders count, and their pending elements count as queued lines.
 policies:
-  molmoact2:
-    executor: molmoact2
-    batch_file: runs/baseline/molmoact2/batches_2026-11-17.txt
-    arrays: [7141980]
-    per_server: 2            # inference is half of a job's wall time; two jobs fill one server
-    servers: 2
-    start_slots: 1
-    long_horizon_s: 240      # a 300 s task took 2:28 and about 2:55 at 2.0 to 2.2 s per step (7141985, 7142548)
-    constraint: gpu-l40s|gpu-h100|gpu-h200|gpu-a100|gpu-a40
-    published: null
+  # MolmoAct2 paused by the owner 2026-11-17 19:25 ("pause any further molmoact2 runs"):
+  # running batches finish, nothing new is queued. To resume, uncomment this block.
+  # molmoact2:
+  #   executor: molmoact2
+  #   batch_file: runs/baseline/molmoact2/batches_2026-11-17.txt
+  #   arrays: [7141980]
+  #   per_server: 2            # inference is half of a job's wall time; two jobs fill one server
+  #   servers: 2
+  #   start_slots: 1
+  #   long_horizon_s: 240      # a 300 s task took 2:28 and about 2:55 at 2.0 to 2.2 s per step (7141985, 7142548)
+  #   constraint: gpu-l40s|gpu-h100|gpu-h200|gpu-a100|gpu-a40
+  #   published: null
   flux3:
     executor: flux3_action
     batch_file: runs/baseline/flux3/batches_2026-11-17.txt
