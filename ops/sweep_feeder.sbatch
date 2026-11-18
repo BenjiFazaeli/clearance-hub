@@ -13,6 +13,9 @@
 # Submit from the workspace root. One feeder runs at a time; a second one leaves. The partition
 # allows 18 hours, so a feeder with work left queues its successor (at most
 # CLEARANCE_FEEDER_MAX_GENERATIONS in a row, default 6).
+# The settings file is read again on every pass, but the CODE (scripts/sweep_feeder.py,
+# src/clearance_hub/feeder.py) is loaded once at job start: after a code change, scancel the
+# running feeder and sbatch a new one, or the change silently does not apply.
 # Watch:  cat $CLEARANCE_TEAM/runs/baseline/feeder_status.txt
 # Pause:  touch $CLEARANCE_TEAM/runs/baseline/feeder.hold   (nothing new is queued; remove to go on)
 # Stop:   touch $CLEARANCE_TEAM/runs/baseline/feeder.stop   (or scancel this job; queued jobs stay)
