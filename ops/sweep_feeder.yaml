@@ -9,7 +9,9 @@ keep_free_submit: 5          # submit places left for jobs queued by hand
 
 # Room kept free under the cap for jobs that are not queued yet. Jobs that are queued and could
 # start (a commander server, a smoke) are counted by themselves and need no entry here.
-reserve_gpu_minutes: 160
+# 160 was held for the AMP1 simulator job from 17:30 to 19:25 on 2026-11-17; the owner then
+# removed the hold.
+reserve_gpu_minutes: 0
 
 max_simulators: 6            # three rtx_6000 pairs; one pair stays free (clearance-run skill)
 interval_s: 300              # one pass every five minutes
