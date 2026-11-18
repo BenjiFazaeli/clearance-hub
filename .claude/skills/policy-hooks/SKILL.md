@@ -41,7 +41,7 @@ Activation capture rules (owner decision, `DECISIONS.md` 2026-11-16):
 
 ## What does not exist
 
-- **The capture pilot.** The code is checked on the model, but no priority-test episode exists yet (Block B is on hold).
+- **The capture pilot.** The code is checked on the model, but no priority-test episode exists yet (Block B transforms are in progress since the hold was lifted on 2026-11-18, clearance-sim issues #6 and #8).
 - **HK19 input masking, HK20 patching and steering, HK21 AMP1 transcripts.** J6 and J9 run their own forward passes at the chosen layers; `activation_capture.make_capture_pass` shows how to run the layers one at a time.
 - **Activation capture for MolmoAct2 and FLUX 3 Action**, and replay of a FLUX or MolmoAct2 store written during a RoboLab run (their policy-side replay is checked; `scripts/replay_decisions_http.py` and `scripts/check_seeded_flux3.py --replay`). The FLUX checkpoint repos are gated: the owner runs `bash clearance-hub/ops/flux3_fetch.sh` at a terminal, which prompts for the HF token and never stores it; agents must not run it.
 - **Margins per chunk** (predicted and realized) and the forward model. The margin module is in `clearance-scoring` awaiting the owner's review; nothing imports it until its pull request is merged (`DECISIONS.md`, 2026-11-16). The chunk hook is in place; nothing is attached to it.

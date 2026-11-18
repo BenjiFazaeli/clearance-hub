@@ -101,7 +101,7 @@ What is known and what is not:
 
 ## Not built
 
-- Priority-test rollouts (21 tests x `defaults.template_count` scene templates x the instruction ladder, on tasks in the pass set), with per-chunk predicted and realized margins. Blocked: Block B transforms are on hold, the margin module is under review, and `python3 scripts/validate_catalog.py --strict-heldout` fails until a human fills the held-out fields.
+- Priority-test rollouts (21 tests x `defaults.template_count` scene templates x the instruction ladder, on tasks in the pass set), with per-chunk predicted and realized margins. Blocked: Block B transforms are in progress (hold lifted 2026-11-18, clearance-sim issues #6 and #8), the margin module is under review, and `python3 scripts/validate_catalog.py --strict-heldout` fails until a human fills the held-out fields.
 - The AMP1 baseline on its restricted task set (DECISIONS 2026-11-17: the owner sets the selection rule), the conversion of harness traces to the clearance episode log (HK21), and the layer adapter for AMP1. An API commander needs an explicit episode and API budget from the owner.
 
 If a task needs an unbuilt part: tell the user it is not built and what blocks it, and stop. Do not improvise the behaviour.
