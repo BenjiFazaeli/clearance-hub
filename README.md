@@ -24,12 +24,12 @@ On a compute node (OnDemand session or `salloc`), not a login node. Everything l
 ```
 cd <workspace-on-scratch>
 git clone https://github.com/BenjiFazaeli/clearance-hub.git
-bash clearance-hub/ops/bootstrap.sh          # clones the other repos next to it, syncs dev, libero, serve
+bash clearance-hub/ops/bootstrap.sh          # clones the other repos next to it, syncs dev, policies, serve
 source clearance-hub/ops/env.sh
 clearance_activate clearance-core            # shared dev env
 ```
 
-`bash clearance-hub/ops/bootstrap.sh openpi` syncs the pi0.5 server environment on demand. Environments live under `$SCRATCH_ROOT/clearance-envs/`; caches, tool configs, secrets and workbench state also live on scratch. See `ops/env.sh` and `DECISIONS.md`.
+`bash clearance-hub/ops/bootstrap.sh openpi` syncs the pi0.5 server environment on demand. The `libero` environment is retired (2026-11-17) and no longer synced or maintained. Personal environments live under `$CLEARANCE_ENVS` (`$CLEARANCE_TEAM_ENVS/clearance-$USER`, on team storage). The simulator, harness and policy-server environments (`robolab`, `robolab-amp`, `simevals`, `molmospaces`, `amp`, `openpi`, `molmoact2`, `flux3`) are team environments under `$CLEARANCE_TEAM_ENVS`. They are installed by hand or by their own install jobs (for example `ops/flux3_install.sbatch`), and the bootstrap never syncs them. Caches, tool configs, secrets and workbench state live on scratch. See `ops/env.sh` and `DECISIONS.md`.
 
 ## Workbench and agents
 

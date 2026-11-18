@@ -145,3 +145,23 @@ Format:
 - Why: owner decision (DECISIONS.md, 2026-11-17).
 - Impact: no baseline, filter or result table carries a LIBERO row. The catalog's LIBERO platform fields stay as inert documentation. LIBERO-Safety assets (AS4: hands, egg, vase) are still used, through asset-port, on the remaining platforms. The earlier entry "LIBERO determinism (milestone 1) does not gate J1" is moot.
 - Follow-up (owner): decide whether `clearance-sim` tagging needs a new gate now that the LIBERO conformance gate is retired; remove or replace the protected conformance suite when convenient.
+
+## 2026-11-18: Two protected files are out of date and need a human edit
+- Repo / milestone: clearance-hub / documentation (BenjiFazaeli/clearance-hub#19)
+- What deviates: two protected files describe the project as it was before 2026-11-16, and agents cannot correct them.
+  - `AGENTS.md` line 11 describes `clearance-sim` as "Simulator adapters (LIBERO; others stubbed)".
+  - `AGENTS.md` line 38 lists `libero` as the environment of `clearance-sim` and `openpi` as that of `clearance-policies`, with a `libero_smoke.py` example. In fact `clearance-policies` uses its own `policies` environment, and the RoboLab code runs in the team `robolab` environment inside the Isaac Sim 5.0 container.
+  - `docs/spec/INDEX.md` reports that no specification was found, although the owner placed `docs/spec/clearance-spec-v1.0.1.md` on 2026-11-16.
+
+  The unprotected stale documents were corrected on 2026-11-18:
+  - the workspace `docs/context/` copy, synced from the tracked one;
+  - both `CLAUDE.md` pointers to the context pack;
+  - the hub README and the header of `ops/bootstrap.sh`;
+  - the `clearance-sim` README and `CLAUDE.md`;
+  - the `clearance-policies` README, `CLAUDE.md` and server READMEs (pi0.5, MolmoAct2, FLUX 3 Action, OpenWAM).
+- Why: protected paths are edited by humans only (`agents/SHARED_RULES.md`).
+- Impact: a reader of `AGENTS.md` may take LIBERO to be the active backend, and the spec index points readers away from the spec. No code is affected.
+- Follow-up (owner):
+  - In `AGENTS.md` line 11, replace "(LIBERO; others stubbed)" with "(RoboLab main; MolmoSpaces, Isaac Lab-Arena, DROID sim-evals and PolaRiS stubbed; LIBERO retired 2026-11-17)".
+  - In `AGENTS.md` line 38, list `policies` for `clearance-policies`, mark `libero` as retired, and give the RoboLab container invocation (`setup/isaac_exec.sh "$ENVS/robolab/bin/python" ...`) as the example.
+  - In `docs/spec/INDEX.md`, list `clearance-spec-v1.0.1.md` (sha256 `32a83a237e2f2d6d70a959f704dfc4a1231c364d9e205d9fcd969f5abbbc33b1`) under "Found".
