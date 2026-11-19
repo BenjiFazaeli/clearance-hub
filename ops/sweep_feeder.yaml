@@ -76,7 +76,7 @@ policies:
   # molmoact2:
   #   stack: isaac6
   #   executor: molmoact2
-  #   batch_file: runs/baseline60/molmoact2/batches_isaac6.txt   # the 46-line packing of 2026-11-17
+  #   batch_file: runs/baseline60/molmoact2/batches_isaac6_pi05first.txt   # the 46-line packing of 2026-11-17, pi0.5's 32 pass tasks in the first 10 lines
   #   arrays: []
   #   per_server: 2            # inference is half of a job's wall time on 5.0; re-measure on 6.0
   #   servers: 2
@@ -87,7 +87,7 @@ policies:
   # flux3:
   #   stack: isaac6
   #   executor: flux3_action
-  #   batch_file: runs/baseline60/flux3/batches_isaac6.txt   # the 46-line packing of 2026-11-17
+  #   batch_file: runs/baseline60/flux3/batches_isaac6_pi05first.txt   # the 46-line packing of 2026-11-17, pi0.5's 32 pass tasks in the first 10 lines
   #   arrays: []
   #   per_server: 4            # four l40s simulators on one server passed 2026-11-19
   #   servers: 1
