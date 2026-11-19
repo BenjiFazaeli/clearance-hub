@@ -124,3 +124,42 @@ chunks) and FLUX 3 Action (32-step chunks) make fewer decisions per episode, so 
 stores are smaller. Their GPU time is
 about 1.5 times pi0.5's at the measured inference rates (1.6 against 1.03 s per step on
 BananaInBowlTask), before any server sharing.
+
+## Isaac Sim 6.0.1 (measured 2026-11-19)
+
+Policy-free simulator benchmark (`$CLEARANCE_TEAM/cache/mfazaeli3/probes/sim_bench.py`:
+BananaInBowlTask, 10 environments, clearance logging on every rigid object, hold action,
+150 timed steps after warm-up). Isaac 6 runs are `envs/robolab60` (Isaac Lab 3.0.0b2.post1,
+RoboLab `isaac60` extra, same pinned checkout) with NGX bound and DLSS Quality, the render
+settings of the isaac60 baseline jobs. Jobs 7172955 (rtx_6000), 7172956 (L40S), 7173570
+(Blackwell MIG), 7173571 (L40S, two processes).
+
+| Stack, GPU | 2 cameras (ms/step) | 3 cameras (ms/step) | Peak GPU (GiB, 2/3 cam) |
+| --- | --- | --- | --- |
+| Isaac 5, rtx_6000 | 590 | 709 | 18.5 / 21.6 |
+| Isaac 6, rtx_6000 | 882 | 1069 | 16.0 / 19.8 |
+| Isaac 6, L40S | 264 | 301 | 17.2 / 20.8 |
+| Isaac 6, MIG 2g.48gb (ice-bw-gpu) | 287 | | |
+| Isaac 6, L40S, two processes at once | 482 each | | 34.7 together |
+
+1. **The Isaac 6 stack is about 1.5 times slower than Isaac 5 on the same GPU** (882 against
+   590 ms on one rtx_6000): Kit 6 renders with its real-time path tracer, which costs more
+   than 5.0's RaytracedLighting. The Isaac 6 speedup is the hardware it unlocks, not the
+   software. There is no reason to move the Isaac 5 executors (pi0.5, AMP1) off the
+   rtx_6000 nodes.
+2. **Isaac 6 renders on the Blackwell MIG slices**, where Isaac 5 hung in an endless
+   viewport-creation loop. Kit 107 matched GPUs by physical UUID while Vulkan reports the
+   MIG instance UUID; Kit 110 fixed the mismatch (isaac-sim/IsaacSim issue 794), and the
+   plain `2g.48gb` profile sufficed, no `+gfx`. The container must get
+   `CUDA_VISIBLE_DEVICES=<MIG UUID>` (probe `probes/mig60_probe.sbatch`; the unset variant
+   was not reached). A slice is as fast as a whole L40S here (287 against 264 ms), and
+   ice-bw-gpu has 4 nodes of 16 slices.
+3. **Isaac 6 on L40S is not CPU-bound.** One process used 1.2 CPUs of 6 (Isaac 5 used 6.0
+   of 6), and capping Kit's tasking threads at 6 changed nothing (262 against 264 ms). The
+   two-process slowdown (482 against 264 ms each) is GPU contention.
+4. **Two simulators fit one 46 GB L40S** (34.7 GiB peak together) at 1.83 times the
+   per-process step time. Policy-free that is only 9 percent more steps per GPU-minute, but
+   a MolmoAct2 job spends most of each step waiting on its server (about 0.9 s inference
+   against 0.3 s env step), so two interleaved simulators project to roughly 1.7 times the
+   episodes per GPU-minute. The deciding test is a packed MolmoAct2 pair against its
+   single-process baseline60 results.
