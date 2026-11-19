@@ -108,7 +108,8 @@ def gather(config, team, output_root, now, only):
     for name, entry in config["policies"].items():
         if only and name not in only:
             continue
-        folder = team / "runs" / "baseline" / name
+        stack = stack_of(entry)
+        folder = team / "runs" / stack.state_dir / name
         batch_path = Path(entry["batch_file"])
         batch_path = batch_path if batch_path.is_absolute() else team / batch_path
         batches = read_lines(batch_path)
@@ -124,7 +125,7 @@ def gather(config, team, output_root, now, only):
         jobs_file = folder / "sweep_jobs.txt"
         folders |= {fields[0] for fields in read_lines(jobs_file)}
         write_if_changed(jobs_file, "".join("{}\n".format(job) for job in sorted(folders)))
-        sweep_dir = output_root / "baseline_{}".format(name)
+        sweep_dir = output_root / "{}{}".format(stack.output_prefix, name)
         rows = baselines.read_results([sweep_dir / job for job in sorted(folders)])
         counts = {}
         for row in rows:
@@ -137,9 +138,9 @@ def gather(config, team, output_root, now, only):
         recent = sum(1 for fields in read_lines(folder / "feeder_servers.tsv")
                      if len(fields) >= 2 and now - float(fields[0]) < server["recent_minutes"] * 60)
         sweeps.append(feeder.Sweep(
-            policy=feeder.Policy(name, entry["per_server"], entry["servers"], entry.get("start_slots", 1)),
+            policy=feeder.Policy(name, entry["per_server"], entry["servers"], entry.get("start_slots", 1), stack.name),
             lines=len(batches), missing=missing, attempts=attempts, tries=tries,
-            announced=announced_servers(team / "runs" / "servers", name, server["accept_minutes"],
+            announced=announced_servers(team / "runs" / stack.servers_dir, name, server["accept_minutes"],
                                         config.get("announcement_closes") or {}),
             recent_servers=recent,
             order=tuple(entry.get("line_order") or ()),
@@ -147,7 +148,8 @@ def gather(config, team, output_root, now, only):
                 number for number, tasks in missing.items()
                 if sum(horizons.get(task, 0) for task in tasks) > entry["long_horizon_s"]),
         ))
-        context[name] = {"folder": folder, "entry": entry, "sweep_dir": sweep_dir, "tasks": sum(map(len, batches)),
+        context[name] = {"folder": folder, "entry": entry, "stack": stack, "sweep_dir": sweep_dir,
+                         "tasks": sum(map(len, batches)),
                          "unclean": unclean,
                          "complete": len(complete & {task for line in batches for task in line})}
     settings = feeder.Settings(
@@ -159,14 +161,29 @@ def gather(config, team, output_root, now, only):
         startup_minutes=server["startup_minutes"], max_attempts=simulator["max_attempts"],
         max_tries=simulator["max_tries"], max_actions=config["max_actions_per_pass"],
         max_recent_servers=server["max_recent"],
+        stack_max_simulators=dict(config.get("stack_max_simulators") or {}),
     )
     return jobs, sweeps, settings, context
+
+
+def stack_of(entry):
+    """The simulator stack of a policy block (`stack:` in sweep_feeder.yaml, default isaac5)."""
+    name = entry.get("stack", "isaac5")
+    if name not in feeder.STACKS:
+        raise ValueError("unknown stack {!r}; expected one of {}".format(name, sorted(feeder.STACKS)))
+    return feeder.STACKS[name]
+
+
+def simulator_resources(stack, simulator):
+    """sbatch options that pick a simulator GPU: the yaml's rtx_6000 gres for isaac5, the stack's own otherwise."""
+    return ["--gres", simulator["gres"]] if stack.name == "isaac5" else list(stack.sim_resources)
 
 
 def act(action, config, team, context, now, dry_run):
     """Carry out one action; returns the line to log."""
     simulator, server = config["simulator"], config["server"]
     where = context[action.policy]
+    stack = where["stack"]
     if action.kind == "cancel":
         command = ["scancel", action.job_id]
         label = "cancel server {} of {} ({})".format(action.job_id, action.policy, action.why)
@@ -174,24 +191,26 @@ def act(action, config, team, context, now, dry_run):
         command = [
             "sbatch", "--parsable", "-p", server["partition"], "--gres", server["gres"],
             "--constraint", where["entry"]["constraint"], "-t", str(action.minutes),
-            "-J", "serve-{}".format(action.policy),
+            "-J", stack.serve_job_prefix + action.policy,
             "--export=ALL,CLEARANCE_ACCEPT_MINUTES={}".format(server["accept_minutes"]),
-            "clearance-hub/ops/serve_policy.sbatch", action.policy,
+            stack.server_script, action.policy,
             "--record-dir", str(where["folder"] / "records"),
         ]
         label = "server for {} ({}, {} min)".format(action.policy, action.why, action.minutes)
     else:
         exports = ",".join([
             "ALL", "CLEARANCE_POLICY={}".format(action.policy),
-            "CLEARANCE_SERVER_FILE={}".format(team / "runs" / "servers" / "{}_*".format(action.policy)),
+            "CLEARANCE_SERVER_FILE={}".format(team / "runs" / stack.servers_dir / "{}_*".format(action.policy)),
             "CLEARANCE_BATCH_FILE={}".format(where["folder"] / "remaining_batches.txt"),
             "CLEARANCE_RUN_MINUTES={}".format(action.minutes - simulator["finish_minutes"]),
             "CLEARANCE_SERVER_WAIT_MINUTES={}".format(simulator["server_wait_minutes"]),
+            *stack.sim_exports,
         ])
         command = [
             "sbatch", "--parsable", "--array={}".format(action.line - 1), "-t", str(action.minutes),
-            "-p", simulator["partition"], "--gres", simulator["gres"], "-J", "baseline-{}".format(action.policy),
-            "--export={}".format(exports), "clearance-hub/ops/robolab_baseline.sbatch",
+            "-p", simulator["partition"], *simulator_resources(stack, simulator),
+            "-J", stack.sim_job_prefix + action.policy,
+            "--export={}".format(exports), stack.sim_script,
         ]
         label = "{} line {} ({}, {} min)".format(action.policy, action.line, action.why, action.minutes)
     if dry_run:
@@ -218,6 +237,7 @@ def build_table(name, where, config, dry_run):
         str(where["sweep_dir"]), "--threshold", str(table["threshold"]), "--fallback", str(table["fallback"]),
         "--threshold-source", table["threshold_source"], "--task-list", table["task_list"],
         "--jobs-file", str(where["folder"] / "sweep_jobs.txt"), "--out", str(out),
+        "--platform", where["stack"].table_platform,
     ]
     if where["entry"].get("published") is not None:
         command += ["--published", str(where["entry"]["published"])]

@@ -180,3 +180,31 @@ def test_submit_places_and_simulator_ceiling():
     running = [job("2_{}".format(i), "baseline-molmoact2", index=i, left=10) for i in range(4)]
     result = feeder.plan(NOW, running, [sweep(MOLMO, done=(1, 2, 3, 4), announced=()), sweep(FLUX)], SETTINGS)
     assert [line for kind, policy, line in kinds(result) if kind == "simulator"] == [1, 2]  # 4 running + 2 = the ceiling
+
+
+FLUX60 = feeder.Policy("flux3", per_server=4, servers=1, stack="isaac6")
+MOLMO60 = feeder.Policy("molmoact2", per_server=2, servers=1, stack="isaac6")
+
+
+def test_stacks_name_jobs_and_folders_apart():
+    assert FLUX.sim_job == "baseline-flux3" and FLUX.serve_job == "serve-flux3"
+    assert FLUX60.sim_job == "baseline60-flux3" and FLUX60.serve_job == "serve60-flux3"
+    assert feeder.STACKS["isaac6"].output_prefix == "baseline60_"
+    assert feeder.STACKS["isaac6"].servers_dir == "servers60"
+    assert "CLEARANCE_RETRY_WAIT_MINUTES=0" in feeder.STACKS["isaac6"].sim_exports
+    with pytest.raises(KeyError):
+        _ = feeder.Policy("x", 1, 1, stack="isaac7").sim_job
+
+
+def test_an_isaac6_sweep_never_takes_isaac5_jobs_of_the_same_policy():
+    jobs = [job(str(i), "baseline-flux3", index=i) for i in range(3)] + [job("9", "serve-flux3")]
+    result = feeder.plan(NOW, jobs, [sweep(FLUX60)], SETTINGS)
+    assert kinds(result) == [("simulator", "flux3", 1), ("simulator", "flux3", 2), ("simulator", "flux3", 3)]
+    assert result.summary["flux3"]["running"] == 0
+
+
+def test_simulator_places_are_counted_per_stack():
+    settings = feeder.Settings(**{**SETTINGS.__dict__, "max_simulators": 2, "stack_max_simulators": {"isaac6": 1}})
+    jobs = [job("1", "baseline-flux3", index=0), job("2", "baseline-flux3", index=1)]  # the rtx_6000 places are full
+    result = feeder.plan(NOW, jobs, [sweep(FLUX), sweep(MOLMO60)], settings)
+    assert kinds(result) == [("simulator", "molmoact2", 1)]
