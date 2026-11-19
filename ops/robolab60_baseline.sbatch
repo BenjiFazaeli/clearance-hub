@@ -50,7 +50,10 @@ num_runs=$((episodes / num_envs))
 cd "${SLURM_SUBMIT_DIR:?submit from the workspace root}"
 # shellcheck source=/dev/null
 source setup/env.sh
-SIM60="${CLEARANCE_SIM60:-$TEAM/cache/mfazaeli3/worktrees/clearance-sim-isaac60}"
+# The shared clearance-sim checkout on team storage: the robolab60 env imports clearance_sim from
+# it (ops/robolab60_install_in_container.sh), so running its scripts keeps the logged commit equal
+# to the imported code. Readable by every team account, unlike a user's scratch.
+SIM60="${CLEARANCE_SIM60:-$TEAM/code/clearance-sim}"
 
 # Two simulators on this one GPU (Isaac 6.0 supports several Isaac Sim instances per machine):
 # re-run this script once per half, pinned to half the CPUs, as CLEARANCE_SIMS_PER_GPU=1 with

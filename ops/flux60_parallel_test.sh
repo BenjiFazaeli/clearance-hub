@@ -8,7 +8,7 @@
 # has to idle while the other waits for a GPU, it is the single server, not N simulators.
 set -euo pipefail
 render="${1:-ngx_dlssq}"; n="${2:-4}"
-HUB60=/storage/ice-shared/cs8803dml/project_mars_benji/cache/mfazaeli3/worktrees/clearance-hub-isaac60
+HUB60="${CLEARANCE_HUB60:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"   # the hub checkout holding this script
 batches=/storage/ice-shared/cs8803dml/project_mars_benji/runs/baseline60/flux3/parallel_test_batches.txt
 lines=$(grep -c . "$batches")
 server=$(sbatch --parsable -p ice-gpu --gres=gpu:1 --constraint="gpu-h100|gpu-h200|A100-80GB|gpu-l40s|gpu-a40" -t 04:00:00 \
