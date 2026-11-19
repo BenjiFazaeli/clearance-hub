@@ -137,11 +137,56 @@ def missing_by_line(batches: list[list[str]], complete: set[str]) -> dict[int, l
 
 
 @dataclass(frozen=True)
+class Stack:
+    """A simulator stack the sweep runs on: where its jobs, files and GPUs are."""
+    name: str
+    sim_job_prefix: str  # simulator job name = prefix + policy
+    serve_job_prefix: str  # server job name = prefix + policy
+    state_dir: str  # runs/<state_dir>/<policy>/: batch bookkeeping, records, table
+    output_prefix: str  # RoboLab/output/<output_prefix><policy>/<job>/
+    servers_dir: str  # runs/<servers_dir>/<policy>_<job>: server announcements
+    sim_script: str
+    server_script: str
+    sim_resources: tuple[str, ...]  # sbatch options that pick the simulator GPU
+    sim_exports: tuple[str, ...] = ()  # extra KEY=VALUE for the simulator job
+    table_platform: str = "robolab"
+
+
+# Isaac Sim 5.0 renders only on the rtx_6000 nodes (driver 580); Isaac Sim 6.0.1 runs on the
+# l40s and a40 nodes (driver 615; jobs 7165897, 7170895). The two never share job names, output,
+# state or server folders, so their sweeps cannot take each other's jobs or servers. Unattended
+# isaac6 jobs do not hold their GPU after a failure (retry wait 0): nobody is there to retry.
+STACKS = {
+    "isaac5": Stack(
+        "isaac5", "baseline-", "serve-", "baseline", "baseline_", "servers",
+        "clearance-hub/ops/robolab_baseline.sbatch", "clearance-hub/ops/serve_policy.sbatch",
+        ("--gres", "gpu:rtx_6000:1"),
+    ),
+    "isaac6": Stack(
+        "isaac6", "baseline60-", "serve60-", "baseline60", "baseline60_", "servers60",
+        "clearance-hub/ops/robolab60_baseline.sbatch", "clearance-hub/ops/serve_policy60.sbatch",
+        ("--gres", "gpu:1", "--constraint", "gpu-l40s|gpu-a40"),
+        ("CLEARANCE_RENDER=ngx_dlssq", "CLEARANCE_RETRY_WAIT_MINUTES=0"),
+        "robolab_isaac6",
+    ),
+}
+
+
+@dataclass(frozen=True)
 class Policy:
     name: str
     per_server: int  # simulator jobs one server carries
     servers: int  # servers the sweep may hold at once
     start_slots: int = 1  # free simulator places wanted before a sweep with no server starts one
+    stack: str = "isaac5"  # key of STACKS
+
+    @property
+    def sim_job(self) -> str:
+        return STACKS[self.stack].sim_job_prefix + self.name
+
+    @property
+    def serve_job(self) -> str:
+        return STACKS[self.stack].serve_job_prefix + self.name
 
 
 @dataclass(frozen=True)
@@ -162,6 +207,11 @@ class Settings:
     max_actions: int  # simulator jobs submitted per sweep in one pass
     max_recent_servers: int  # server jobs per sweep within the recent window; a server that keeps
     # failing at its start is not resubmitted for ever
+    # Simulator places per stack; a stack not named here gets `max_simulators` (the rtx_6000 limit).
+    stack_max_simulators: dict[str, int] = field(default_factory=dict)
+
+    def simulator_places(self, stack: str) -> int:
+        return self.stack_max_simulators.get(stack, self.max_simulators)
 
 
 @dataclass(frozen=True)
@@ -202,16 +252,16 @@ class Plan:
     finished: bool
 
 
-def _is_simulator(job: Job, policy: str) -> bool:
-    return job.name == "baseline-{}".format(policy) and job.index is not None
+def _is_simulator(job: Job, policy: Policy) -> bool:
+    return job.name == policy.sim_job and job.index is not None
 
 
 def plan(now: float, jobs: list[Job], sweeps: list[Sweep], settings: Settings, hold: bool = False) -> Plan:
     """What to submit and cancel now. `sweeps` are in priority order; `hold` plans nothing."""
-    names = {sweep.policy.name for sweep in sweeps}
+    policies = [sweep.policy for sweep in sweeps]
     committed = 0.0
     for job in jobs:
-        simulator = any(_is_simulator(job, name) for name in names)
+        simulator = any(_is_simulator(job, policy) for policy in policies)
         if job.state == "RUNNING":
             committed += job.gpus * job.left_min
         elif job.state == "PENDING" and not simulator and job.reason not in WAITS_ON_SOMETHING_ELSE:
@@ -221,10 +271,9 @@ def plan(now: float, jobs: list[Job], sweeps: list[Sweep], settings: Settings, h
     # its throttle shows every pending element as startable, so the count stops at the places
     # its servers have.
     views = []
-    simulators_now = 0
+    simulators_now: dict[str, int] = {}  # per stack: each stack has its own GPUs
     for sweep in sweeps:
-        name = sweep.policy.name
-        mine = [job for job in jobs if _is_simulator(job, name)]
+        mine = [job for job in jobs if _is_simulator(job, sweep.policy)]
         running = [job for job in mine if job.state == "RUNNING"]
         startable = [job for job in mine if job.state == "PENDING" and job.reason not in WAITS_ON_SOMETHING_ELSE]
         open_servers = [server for server in sweep.announced if server[2] - now > settings.attach_minutes * 60]
@@ -235,7 +284,8 @@ def plan(now: float, jobs: list[Job], sweeps: list[Sweep], settings: Settings, h
         attached = [job for job in running if oldest is not None and (job.start is None or job.start >= oldest - 60)]
         soon = min(len(startable), max(0, places - len(attached)))
         committed += sum(job.gpus * job.limit_min for job in startable[:soon])
-        simulators_now += len(running) + soon
+        stack = sweep.policy.stack
+        simulators_now[stack] = simulators_now.get(stack, 0) + len(running) + soon
         views.append((sweep, mine, running, startable, open_servers, places, attached))
     before = committed
 
@@ -266,7 +316,8 @@ def plan(now: float, jobs: list[Job], sweeps: list[Sweep], settings: Settings, h
         all_finished = all_finished and finished
 
         announced_ids = {server[0] for server in sweep.announced}
-        serve_jobs = [job for job in jobs if job.name == "serve-{}".format(policy.name)]
+        serve_jobs = [job for job in jobs if job.name == policy.serve_job]
+        stack = policy.stack
         coming = [
             job for job in serve_jobs
             if job.state == "PENDING"
@@ -283,7 +334,7 @@ def plan(now: float, jobs: list[Job], sweeps: list[Sweep], settings: Settings, h
         if waiting and not hold and slots > 0 and sweep.recent_servers < settings.max_recent_servers:
             have = len(fresh) + len(coming)
             started = bool(sweep.announced) or bool(running)
-            free_places = settings.max_simulators - simulators_now
+            free_places = settings.simulator_places(stack) - simulators_now.get(stack, 0)
             why = None
             if have == 0 and started:
                 # The sweep is under way and its last server is closing: queue the next one
@@ -307,7 +358,7 @@ def plan(now: float, jobs: list[Job], sweeps: list[Sweep], settings: Settings, h
         long_extra = settings.long_minutes - settings.simulator_minutes + 2 * settings.attach_minutes
         for number in list(todo):
             if (hold or free <= 0 or slots <= 0 or submitted >= settings.max_actions
-                    or simulators_now >= settings.max_simulators):
+                    or simulators_now.get(stack, 0) >= settings.simulator_places(stack)):
                 break
             long = number in sweep.long_lines
             minutes = settings.long_minutes if long else settings.simulator_minutes
@@ -322,7 +373,7 @@ def plan(now: float, jobs: list[Job], sweeps: list[Sweep], settings: Settings, h
             slots -= 1
             free -= 1
             submitted += 1
-            simulators_now += 1
+            simulators_now[stack] = simulators_now.get(stack, 0) + 1
 
         summary[policy.name] = {
             "lines": sweep.lines,

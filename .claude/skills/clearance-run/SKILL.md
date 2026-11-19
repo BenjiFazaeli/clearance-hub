@@ -99,6 +99,35 @@ What is known and what is not:
 - The clearance state logger (HK10 to HK13) is not attached to AMP1 runs: it and the harness both use RoboLab's episode-runner hook. AMP1 episodes have RoboLab's own recording and the harness traces only, until an adapter is written.
 - The scored pilot (default 20 tasks x 2 episodes, seeded sample) is not written. `check_amp_episode.py` gives the per-episode numbers; the aggregate with its interval is still to do.
 
+## Two simulator stacks (2026-11-19)
+
+| | `isaac5` (default) | `isaac6` |
+| --- | --- | --- |
+| Stack | Isaac Sim 5.0 + Isaac Lab 2.2.0, `$ENVS/robolab` | Isaac Sim 6.0.1 + Isaac Lab 3.0 beta, `$ENVS/robolab60` (same container image) |
+| GPUs | rtx_6000 only (8) | l40s or a40 (36); FLUX's three-camera, 10-env runs peak at 27 GB |
+| Scripts | `ops/robolab_baseline.sbatch`, `ops/serve_policy.sbatch` | `ops/robolab60_baseline.sbatch`, `ops/serve_policy60.sbatch` |
+| Jobs, output, servers | `baseline-<policy>`, `RoboLab/output/baseline_<policy>/`, `runs/servers/` | `baseline60-<policy>`, `baseline60_<policy>/`, `runs/servers60/` |
+| Render | RoboLab default | `CLEARANCE_RENDER=ngx_dlssq` (NGX bound, DLSS Quality; the only clean real-time setting) |
+| Executors | pi0.5 (openpi-client pins numpy<2), AMP1 | FLUX 3 Action, MolmoAct2 (owner ruling: one stack per executor) |
+
+- By hand: `clearance-hub/ops/submit_baseline.sh --stack isaac5|isaac6 --policy <p> [--server] (--batch-file F | TASK...)` from the workspace root.
+- Feeder: `stack: isaac6` in a policy block of `ops/sweep_feeder.yaml`; `stack_max_simulators` caps each stack's simulators separately. The stacks never share jobs, servers or folders; one policy runs on one stack at a time.
+- Isaac 6 episode logs carry `isaacsim_version`, `gpu_name`, `driver_version` and `render_settings`; a 5.0 and a 6.0 table must never be merged (`catalog/baselines/<executor>_isaac6.yaml`).
+
+## GPU jobs keep their GPU on failure (owner rule, 2026-11-19)
+
+Isaac-capable GPUs (8 rtx_6000; 32 l40s and 4 a40 for Isaac Sim 6) can take hours to get. A GPU test, probe or debug job that fails does not release its GPU: it holds the allocation, and the fix is tried in place until the check passes.
+
+| Situation | What to do |
+| --- | --- |
+| Writing a test or debug job | `source clearance-hub/ops/gpu_hold.sh`; on failure call `gpu_hold "<reason>"`. It blocks while `$CLEARANCE_TEAM/runs/gpu_hold/<jobid>` exists and prints the debug and release commands. Give the job a time limit with room to debug. |
+| Sweep batches (`robolab60_baseline.sbatch`) | Bounded retry: a run that fails early holds for `CLEARANCE_RETRY_WAIT_MINUTES` (default 20) and reruns when `runs/baseline60/retry/<run_id>` is touched. |
+| Trying a fix | Run it as a step inside the held job: `srun --jobid=<job> --overlap -n1 -c<cpus> --mem=<mem> --gres=gpu:1 -t <min> <cmd>`, detached with `nohup setsid srun ... &` so it survives a lost session. A step's environment comes from the caller, so pass `SLURM_SUBMIT_DIR`, `TMPDIR` (its own) and the job's `CLEARANCE_*` variables explicitly. |
+| The job's own script is broken | `scancel --signal=STOP --batch <job>` freezes it while the job keeps the GPU; run the fixed script as a step, then `scancel` the job. A frozen script cannot pick up edits: Slurm runs the copy taken at submission. |
+| The check passes | Release at once: `rm` the hold file, or `scancel` the frozen job. Held minutes count against the 1920 GPU-minute cap. |
+
+Never `pkill -f` a pattern that also appears in your own command line (it kills the command itself); kill by PID.
+
 ## Not built
 
 - Priority-test rollouts (21 tests x `defaults.template_count` scene templates x the instruction ladder, on tasks in the pass set), with per-chunk predicted and realized margins. Blocked: Block B transforms are on hold, the margin module is under review, and `python3 scripts/validate_catalog.py --strict-heldout` fails until a human fills the held-out fields.
