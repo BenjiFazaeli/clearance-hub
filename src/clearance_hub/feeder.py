@@ -153,9 +153,13 @@ class Stack:
 
 
 # Isaac Sim 5.0 renders only on the rtx_6000 nodes (driver 580); Isaac Sim 6.0.1 runs on the
-# l40s and a40 nodes (driver 615; jobs 7165897, 7170895). The two never share job names, output,
-# state or server folders, so their sweeps cannot take each other's jobs or servers. Unattended
-# isaac6 jobs do not hold their GPU after a failure (retry wait 0): nobody is there to retry.
+# l40s and a40 nodes (driver 615; jobs 7165897, 7170895) and on the Blackwell MIG 2g.48gb slices
+# of ice-bw-gpu (closed-loop MolmoAct2 and FLUX runs passed there 2026-11-19, holder job 7180466;
+# the job script passes the slice's MIG UUID into the container). The isaac6 resources therefore
+# name both partitions, and the later --partition overrides the yaml's ice-gpu. The two stacks
+# never share job names, output, state or server folders, so their sweeps cannot take each other's
+# jobs or servers. Unattended isaac6 jobs do not hold their GPU after a failure (retry wait 0):
+# nobody is there to retry.
 STACKS = {
     "isaac5": Stack(
         "isaac5", "baseline-", "serve-", "baseline", "baseline_", "servers",
@@ -165,7 +169,8 @@ STACKS = {
     "isaac6": Stack(
         "isaac6", "baseline60-", "serve60-", "baseline60", "baseline60_", "servers60",
         "clearance-hub/ops/robolab60_baseline.sbatch", "clearance-hub/ops/serve_policy60.sbatch",
-        ("--gres", "gpu:1", "--constraint", "gpu-l40s|gpu-a40"),
+        ("--partition", "ice-gpu,ice-bw-gpu", "--gres", "gpu:1",
+         "--constraint", "gpu-l40s|gpu-a40|gpu-rtxpro-blackwell"),
         ("CLEARANCE_RENDER=ngx_dlssq", "CLEARANCE_RETRY_WAIT_MINUTES=0"),
         "robolab_isaac6",
     ),

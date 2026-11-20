@@ -16,7 +16,8 @@ reserve_gpu_minutes: 0
 max_simulators: 6            # three rtx_6000 pairs; one pair stays free (clearance-run skill)
 # Simulator places per stack (feeder.STACKS). A policy block picks its stack with `stack: isaac5`
 # (default; Isaac Sim 5.0, rtx_6000 only, jobs baseline-<policy>, output baseline_<policy>) or
-# `stack: isaac6` (Isaac Sim 6.0.1, l40s or a40, jobs baseline60-<policy>, output baseline60_<policy>,
+# `stack: isaac6` (Isaac Sim 6.0.1 on l40s, a40 or a Blackwell MIG 2g.48gb slice of ice-bw-gpu,
+# jobs baseline60-<policy>, output baseline60_<policy>,
 # servers in runs/servers60, render ngx_dlssq). The stacks never share jobs, servers or folders, but
 # one policy runs on one stack at a time (the block key is the policy name). A stack not listed
 # here gets max_simulators. Both stacks share the per-user GPU-minute cap.
