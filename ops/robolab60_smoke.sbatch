@@ -16,7 +16,8 @@ cd "${SLURM_SUBMIT_DIR:?submit from the workspace root}"
 source setup/env.sh
 py="$ENVS/robolab60/bin/python"
 out="$TEAM/runs/smoke/robolab60_${SLURM_JOB_ID}"; mkdir -p "$out"
-probe="${CLEARANCE_HUB60:-$CODE/clearance-hub}/ops/probes/isaac60_render_probe.py"
+SIM60="${CLEARANCE_SIM60:-$TEAM/code/clearance-sim}"   # the checkout the robolab60 env imports from
+probe="$SIM60/src/clearance_sim/adapters/robolab/probes/isaac60_render_probe.py"
 export ISAAC_EXEC_PWD="$EXT/RoboLab"
 export APPTAINERENV_CUDA_VISIBLE_DEVICES=0
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader

@@ -42,7 +42,7 @@ submit_server() {  # policy constraint time -> job id
 # ---------------------------------------------------------------- 1. render sweep
 mark render_start
 NGX="/usr/lib64/libnvidia-ngx.so.$drv:/opt/nvextra/libnvidia-ngx.so.$drv,/usr/lib64/libnvidia-ngx.so.$drv:/opt/nvextra/libnvidia-ngx.so.1"
-sweep="$HUB60/ops/probes/isaac60_render_sweep.py"
+sweep="$SIM60/src/clearance_sim/adapters/robolab/probes/isaac60_render_sweep.py"
 variant() {  # name ngx(yes/no) args...
   local name=$1 ngx=$2; shift 2
   local envs=(); [ "$ngx" = yes ] && envs+=("APPTAINER_BIND=$NGX" "APPTAINERENV_LD_LIBRARY_PATH=/opt/nvextra")
