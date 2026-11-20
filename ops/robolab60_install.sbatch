@@ -7,8 +7,8 @@
 # Install RoboLab on Isaac Sim 6.0.1 + Isaac Lab 3.0 beta (extra isaac60) into
 # $CLEARANCE_TEAM_ENVS/robolab60. CPU only; everything lands on team storage.
 #   sbatch <hub>/ops/robolab60_install.sbatch     (from the workspace root)
-# Only re-point the clearance-core/sim editable installs at the shared checkouts (minutes):
-#   sbatch -t 00:20:00 --export=ALL,CLEARANCE_EDITABLE_ONLY=1 <hub>/ops/robolab60_install.sbatch
+# Only reinstall the clearance-core/sim packages from the workspace checkouts (minutes):
+#   sbatch -t 00:20:00 --export=ALL,CLEARANCE_PKGS_ONLY=1 <hub>/ops/robolab60_install.sbatch
 # The in-container half is read from this hub checkout's ops/ (CLEARANCE_HUB_OPS overrides); the
 # container sees the workspace and team storage, so either location works.
 set -euo pipefail
@@ -17,5 +17,5 @@ cd "${SLURM_SUBMIT_DIR:?submit from the workspace root}"
 source setup/env.sh
 here="${CLEARANCE_HUB_OPS:-$CODE/clearance-hub/ops}"
 [ -f "$here/robolab60_install_in_container.sh" ] || { echo "no robolab60_install_in_container.sh in $here (set CLEARANCE_HUB_OPS)" >&2; exit 64; }
-exec "$CODE/setup/isaac_exec.sh" env CLEARANCE_EDITABLE_ONLY="${CLEARANCE_EDITABLE_ONLY:-0}" \
+exec "$CODE/setup/isaac_exec.sh" env CLEARANCE_PKGS_ONLY="${CLEARANCE_PKGS_ONLY:-0}" \
   bash "$here/robolab60_install_in_container.sh"

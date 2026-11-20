@@ -6,19 +6,18 @@
 #   ops/robolab60_install.sbatch
 # Differences from robolab_install_in_container.sh: Python 3.12, extra isaac60, no
 # openpi-client (FLUX 3 Action and MolmoAct2 do not use it; it pins numpy<2), and
-# clearance-core/sim installed editable from the shared checkouts on team storage,
-# $TEAM/code/clearance-{core,sim} (override: CLEARANCE_CORE60, CLEARANCE_SIM60), so the 5.0
-# environment's editable checkout is never touched.
+# clearance-core/sim installed NON-editable from the submitting user's workspace checkouts,
+# $CODE/clearance-{core,sim} (override: CLEARANCE_CORE60, CLEARANCE_SIM60).
 #
-# Why team storage: this env is shared, and an editable install puts its source path on every
-# user's sys.path. A path in one user's scratch is unreadable to the other (scratch is 700),
-# and a temporary worktree breaks the env once it is removed. The shared checkouts are
-# permanent: update them with `git -C $TEAM/code/<repo> pull --ff-only` between sweeps, never
-# during one (a running sweep imports whatever is there). clearance-sim tracks branch isaac60
-# until clearance-sim PR #12 merges, then main.
+# Why non-editable: this env is shared, and an editable install puts one source path on every
+# user's sys.path; a path in one user's scratch is unreadable to the other (scratch is 700).
+# A regular install copies the code into the env, so the source checkout only matters at
+# install time and each user can install from their own scratch. The installed commits are
+# recorded in $ENVS/robolab60/clearance-install.txt. Update between sweeps, never during one
+# (a running sweep imports what is installed): re-run with CLEARANCE_PKGS_ONLY=1.
 #
-# CLEARANCE_EDITABLE_ONLY=1 skips the venv, the RoboLab sync and websockets and only re-points
-# the two editable installs (seconds, and safe beside running jobs, which have already imported).
+# CLEARANCE_PKGS_ONLY=1 skips the venv, the RoboLab sync and websockets and only reinstalls
+# the two clearance packages (seconds, and safe beside running jobs, which have already imported).
 set -euo pipefail
 # shellcheck source=/dev/null
 source "${CLEARANCE_WORKSPACE:-/home/hice1/$(id -un)/scratch/DML_F26/main_proj}/setup/env.sh"   # sets USER, which --cleanenv drops
@@ -31,21 +30,24 @@ export UV_PYTHON_DOWNLOADS=never
 export UV_BUILD_CONSTRAINT="$CODE/setup/build-constraints.txt"   # setuptools<81 for flatdict
 export UV_PROJECT_ENVIRONMENT="$ENVS/robolab60"
 python="$ENVS/python/uv/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12"
-sim_src="${CLEARANCE_SIM60:-$TEAM/code/clearance-sim}"
-core_src="${CLEARANCE_CORE60:-$TEAM/code/clearance-core}"
-for src in "$core_src" "$sim_src"; do
-  case "$src" in "$TEAM"/*) ;; *) echo "WARNING: $src is not on team storage; other accounts cannot import from it" >&2 ;; esac
-done
+sim_src="${CLEARANCE_SIM60:-$CODE/clearance-sim}"
+core_src="${CLEARANCE_CORE60:-$CODE/clearance-core}"
 
 cd "$EXT/RoboLab"
 echo "RoboLab $(git rev-parse HEAD), $(uv --version), glibc $(ldd --version | head -n 1 | awk '{print $NF}'), cache $UV_CACHE_DIR"
 echo "clearance-sim from $sim_src ($(git -C "$sim_src" rev-parse --short HEAD)), clearance-core from $core_src ($(git -C "$core_src" rev-parse --short HEAD))"
-if [ "${CLEARANCE_EDITABLE_ONLY:-0}" != 1 ]; then
+if [ "${CLEARANCE_PKGS_ONLY:-0}" != 1 ]; then
   [ -x "$UV_PROJECT_ENVIRONMENT/bin/python" ] || uv venv --python "$python" "$UV_PROJECT_ENVIRONMENT"
   GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --python "$python" --extra isaac60 --extra test
 fi
-uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" --no-deps -e "$core_src" -e "$sim_src"
-if [ "${CLEARANCE_EDITABLE_ONLY:-0}" != 1 ]; then
+uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" --no-deps \
+  --reinstall-package clearance-core --reinstall-package clearance-sim "$core_src" "$sim_src"
+{
+  echo "installed $(date -u +%FT%TZ) by $USER"
+  echo "clearance-core $(git -C "$core_src" rev-parse HEAD) from $core_src"
+  echo "clearance-sim $(git -C "$sim_src" rev-parse HEAD) from $sim_src"
+} > "$UV_PROJECT_ENVIRONMENT/clearance-install.txt"
+if [ "${CLEARANCE_PKGS_ONLY:-0}" != 1 ]; then
   # RoboLab's websocket transport (the FLUX 3 Action client, policies/cosmos3) imports websockets,
   # which the isaac60 extra does not pull in (job 7168547_0); 17.1 is the version uv.lock pins.
   uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" "websockets==17.1"
