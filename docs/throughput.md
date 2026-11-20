@@ -163,3 +163,56 @@ settings of the isaac60 baseline jobs. Jobs 7172955 (rtx_6000), 7172956 (L40S), 
    against 0.3 s env step), so two interleaved simulators project to roughly 1.7 times the
    episodes per GPU-minute. The deciding test is a packed MolmoAct2 pair against its
    single-process baseline60 results.
+
+### Packing pilot: two MolmoAct2 simulators on one A40 (2026-11-19)
+
+Held job 7175788 (A40, 12 CPUs), MolmoAct2 server on an H100 (job 7179551), Isaac 6 with NGX
+and DLSS Quality, 10 environments per simulator, clearance logging on. `CLEARANCE_SIMS_PER_GPU=2`
+ran BananaInBowlTask and MustardInLeftBinTask at once (warm shader cache), then MustardInLeftBinTask
+alone on the same GPU against the same server. Means of the per-episode timing blocks:
+
+| Run | env step (ms) | inference (ms) | video (ms) | step total (ms) | success |
+| --- | --- | --- | --- | --- | --- |
+| Mustard, solo | 585 | 240 | 32 | 857 | 8/10 |
+| Mustard, packed (Banana running the whole time) | 1008 | 375 | 51 | 1433 | 10/10 |
+| Banana, packed | 709 | 228 | 28 | 965 | 7/10 |
+
+1. **Packing gains 1.20 times the episodes per simulator GPU-minute** (2 x 857 / 1433), not the
+   1.7 projected. The env step slows 1.72 times (the A40 is rendering-bound, so there is little idle
+   GPU time to fill) and inference 1.56 times (both simulators' ten-request bursts queue at the one
+   server). Each packed job takes 1.67 times longer, so its time limit, and its cap cost, grow
+   with it: the cap gain is the same 1.2.
+2. **Outcomes and checks are unaffected**: every half passed `check_robolab_log.py`, and success
+   (Banana 6 and 7 of 10 packed, 7 single-process; Mustard 7 and 10 packed, 8 solo) stays within
+   the renderer's run-to-run spread.
+3. **Memory**: 34.0 GiB peak for the warm pair on a 46 GB card, but the first run on a GPU type
+   compiles shaders and peaked at 45.5 GiB (attempt 1). Run a GPU type's first job solo.
+4. Not measured: an L40S, where the env step is 1.8 times faster and the server wait a larger
+   share of each step, so packing may gain more there. FLUX (three cameras, about 27 GB per
+   simulator in production) does not fit twice on 46 GB.
+
+Packing stays an option (`ops/robolab60_baseline.sbatch` on the isaac60 branch), not the default;
+it is worth its 1.67 times longer jobs mainly when Isaac-capable GPUs are the queue bottleneck,
+since it halves the GPUs a pair of simulators needs.
+
+### Closed-loop runs on the Blackwell MIG slices (2026-11-19)
+
+Both Isaac 6 executors ran their production closed-loop job on one `MIG 2g.48gb` slice
+(holder job 7180466, 6 CPUs), against servers on one held H100 (7180467), with
+`ops/robolab60_baseline.sbatch` passing the slice's MIG UUID into the container (isaac60 commit
+`9e838c6`). Per-step means over the 10 episodes of each task:
+
+| Run | Tasks | env step (ms) | inference (ms) | success | checks |
+| --- | --- | --- | --- | --- | --- |
+| MolmoAct2 on MIG (7180466mig_molmo) | Banana, MustardLeft | 351, 336 | 374, 320 | 8/10, 8/10 | PASS |
+| MolmoAct2 on L40S (7170897, rtx_6000 server) | Banana, MustardLeft | 317, 315 | 912, 764 | 7/10, 8/10 | PASS |
+| FLUX on MIG (7180466mig_flux) | BowlStackLR, MustardRight | 437, 377 | 413, 422 | 10/10, 10/10 | PASS |
+| FLUX on L40S (7172088_e2e) | BowlStackLR, MustardRight | 374, 354 | 457, 335 | 10/10, 10/10 | PASS |
+
+A slice simulates at 92 to 83 percent of a whole L40S (env step 8 to 17 percent slower), success
+rates match the references, and every `check_robolab_log.py` group passes. The inference columns
+differ with the server GPU, not the slice. Peaks: MolmoAct2 21.7 GiB, FLUX 27.1 GiB of the
+slice's 48 GB. The ice-bw-gpu nodes carry 64 such slices (4 nodes x 16), so MIG is a production
+option for the Isaac 6 sweeps when the L40S/A40 queue is the bottleneck:
+
+    sbatch -p ice-bw-gpu --gres=gpu:1 --constraint=gpu-rtxpro-blackwell ... robolab60_baseline.sbatch
