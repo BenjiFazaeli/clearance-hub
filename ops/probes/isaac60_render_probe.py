@@ -37,7 +37,9 @@ def main() -> int:
         import torch
         from robolab.core.environments.runtime import create_env
         from robolab.core.utils.isaaclab_compat import as_torch
-        from robolab.registrations.droid.auto_env_registrations_jointpos import auto_register_droid_envs
+        from robolab.registrations.droid.auto_env_registrations_jointpos import (
+            auto_register_droid_envs,
+        )
 
         for pkg in ("isaacsim", "isaaclab", "torch", "numpy", "warp-lang"):
             try:

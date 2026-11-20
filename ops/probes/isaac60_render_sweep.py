@@ -52,11 +52,12 @@ def main() -> int:
     try:
         import carb
         import torch
+        from clearance_sim.adapters.robolab import state_logger
         from robolab.core.environments.runtime import create_env
         from robolab.core.utils.isaaclab_compat import as_torch
-        from robolab.registrations.droid.auto_env_registrations_jointpos import auto_register_droid_envs
-
-        from clearance_sim.adapters.robolab import state_logger
+        from robolab.registrations.droid.auto_env_registrations_jointpos import (
+            auto_register_droid_envs,
+        )
 
         pre = {k: _value(v) for k, v in (item.split("=", 1) for item in args.carb)}
         auto_register_droid_envs(task=[args.task])
