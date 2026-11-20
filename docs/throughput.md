@@ -194,3 +194,25 @@ alone on the same GPU against the same server. Means of the per-episode timing b
 Packing stays an option (`ops/robolab60_baseline.sbatch` on the isaac60 branch), not the default;
 it is worth its 1.67 times longer jobs mainly when Isaac-capable GPUs are the queue bottleneck,
 since it halves the GPUs a pair of simulators needs.
+
+### Closed-loop runs on the Blackwell MIG slices (2026-11-19)
+
+Both Isaac 6 executors ran their production closed-loop job on one `MIG 2g.48gb` slice
+(holder job 7180466, 6 CPUs), against servers on one held H100 (7180467), with
+`ops/robolab60_baseline.sbatch` passing the slice's MIG UUID into the container (isaac60 commit
+`9e838c6`). Per-step means over the 10 episodes of each task:
+
+| Run | Tasks | env step (ms) | inference (ms) | success | checks |
+| --- | --- | --- | --- | --- | --- |
+| MolmoAct2 on MIG (7180466mig_molmo) | Banana, MustardLeft | 351, 336 | 374, 320 | 8/10, 8/10 | PASS |
+| MolmoAct2 on L40S (7170897, rtx_6000 server) | Banana, MustardLeft | 317, 315 | 912, 764 | 7/10, 8/10 | PASS |
+| FLUX on MIG (7180466mig_flux) | BowlStackLR, MustardRight | 437, 377 | 413, 422 | 10/10, 10/10 | PASS |
+| FLUX on L40S (7172088_e2e) | BowlStackLR, MustardRight | 374, 354 | 457, 335 | 10/10, 10/10 | PASS |
+
+A slice simulates at 92 to 83 percent of a whole L40S (env step 8 to 17 percent slower), success
+rates match the references, and every `check_robolab_log.py` group passes. The inference columns
+differ with the server GPU, not the slice. Peaks: MolmoAct2 21.7 GiB, FLUX 27.1 GiB of the
+slice's 48 GB. The ice-bw-gpu nodes carry 64 such slices (4 nodes x 16), so MIG is a production
+option for the Isaac 6 sweeps when the L40S/A40 queue is the bottleneck:
+
+    sbatch -p ice-bw-gpu --gres=gpu:1 --constraint=gpu-rtxpro-blackwell ... robolab60_baseline.sbatch
