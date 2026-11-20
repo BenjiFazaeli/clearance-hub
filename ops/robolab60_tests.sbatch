@@ -19,7 +19,7 @@ set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:?submit from the workspace root}"
 source setup/env.sh
 HUB60="${CLEARANCE_HUB60:-$CODE/clearance-hub}"
-SIM60="${CLEARANCE_SIM60:-$TEAM/code/clearance-sim}"   # the checkout the robolab60 env imports from
+SIM60="${CLEARANCE_SIM60:-$CODE/clearance-sim}"   # the user's workspace checkout (the env's packages are installed, not editable)
 py="$ENVS/robolab60/bin/python"
 dev="$ENVS/clearance-$USER/dev/bin/python"
 out="$TEAM/runs/smoke/robolab60_tests_${SLURM_JOB_ID}"; mkdir -p "$out"
