@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 #SBATCH -J baseline60
-#SBATCH -p ice-gpu --gres=gpu:1 --constraint=gpu-l40s|gpu-a40
+#SBATCH -p ice-gpu,ice-bw-gpu --gres=gpu:1 --constraint=gpu-l40s|gpu-a40|gpu-rtxpro-blackwell
 #SBATCH -N 1 --cpus-per-task=6 --mem=64G
 #SBATCH -t 03:00:00
 #SBATCH -o /storage/ice-shared/cs8803dml/project_mars_benji/logs/slurm/%x-%j.out
 # Isaac Sim 6.0.1 counterpart of ops/robolab_baseline.sbatch: baseline episodes of one executor on
 # a batch of RoboLab tasks in one Isaac process, clearance logging on, against a server from
-# ops/serve_policy60.sbatch. Runs on the 48 GB L40S nodes ($ENVS/robolab60, Isaac Lab 3.0 beta).
+# ops/serve_policy60.sbatch. Runs on the 48 GB L40S and A40 nodes and on the Blackwell MIG 2g.48gb
+# slices of ice-bw-gpu ($ENVS/robolab60, Isaac Lab 3.0 beta; closed-loop MolmoAct2 and FLUX runs
+# passed on a slice 2026-11-19, holder job 7180466). On a slice, nvidia-smi's memory figures are
+# the physical GPU's, which a neighbouring slice shares.
 #   sbatch [--array=0-N%M] -t <limit> --export=ALL,CLEARANCE_POLICY=flux3,\
 #     CLEARANCE_SERVER_FILE='<runs/servers60/flux3_*>',CLEARANCE_BATCH_FILE=<batches.txt> \
 #     <hub-isaac60>/ops/robolab60_baseline.sbatch [<task>...]
@@ -116,7 +119,15 @@ run_id="${CLEARANCE_RUN_ID:-$SLURM_JOB_ID}"
 folder="baseline60_${policy}/${run_id}"
 out="$EXT/RoboLab/output/$folder"
 export ISAAC_EXEC_PWD="$EXT/RoboLab"
-export APPTAINERENV_CUDA_VISIBLE_DEVICES=0
+# The container starts with --cleanenv, so the device is named explicitly. On a whole GPU that is
+# index 0. On a Blackwell MIG slice (ice-bw-gpu) it must be the slice's MIG UUID: Kit 110 matches
+# the CUDA device to its Vulkan device by that UUID (mig60_probe job 7173570), and index 0 is not
+# guaranteed to be this job's slice. Slurm puts the UUID in CUDA_VISIBLE_DEVICES; nvidia-smi -L,
+# which lists only this job's slice, is the fallback.
+mig_uuid=""
+case "${CUDA_VISIBLE_DEVICES:-}" in MIG-*) mig_uuid="${CUDA_VISIBLE_DEVICES%%,*}" ;; esac
+[ -n "$mig_uuid" ] || mig_uuid=$(nvidia-smi -L 2>/dev/null | grep -oE "MIG-[0-9a-f-]+" | head -n 1 || true)
+export APPTAINERENV_CUDA_VISIBLE_DEVICES="${mig_uuid:-0}"
 dev="$ENVS/clearance-$USER/dev/bin/python"
 drv=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -1 | tr -d ' ')
 run_envs=(); render_args=()
