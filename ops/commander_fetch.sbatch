@@ -82,6 +82,9 @@ EOF
   du -sh "$xet" 2>/dev/null || true
   rm -rf "$xet"
   du -sh "$HF_HUB_CACHE/models--${repo//\//--}"
+  # huggingface_hub writes some cache files (trees/*.json) mode 600, which blocks the other
+  # team account from loading the checkpoint offline (FLUX smoke, 2026-11-20).
+  find "$HF_HUB_CACHE" -type f ! -perm -g=r -exec chmod g+r {} +
   ;;
 esac
 echo "== storage after"; usage

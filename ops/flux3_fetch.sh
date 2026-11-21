@@ -63,5 +63,8 @@ try:
 finally:
     del token
 EOF
+# huggingface_hub writes some cache files (trees/*.json) mode 600, which blocks the other
+# team account from loading the checkpoint offline (FLUX smoke, 2026-11-20).
+find "$HF_HUB_CACHE" -type f ! -perm -g=r -exec chmod g+r {} +
 du -sh "$HF_HUB_CACHE"/models--black-forest-labs--* 2>/dev/null
 echo "overall: DONE"
