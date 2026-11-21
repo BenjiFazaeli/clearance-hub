@@ -15,10 +15,11 @@
 #   --batch-file F   one batch line per array element (--array SPEC, default every line, %4 at once).
 #   --retry-wait M   isaac6 only: minutes a failed run holds its GPU for a signalled retry (default 0
 #                    for hand sweeps; 20 when debugging, see the GPU-hold rule in the clearance-run skill).
+#   --dry-run        print the sbatch commands (one per line, on stderr) instead of submitting.
 # Job names stay the scripts' defaults (robolab-baseline / baseline60), so the sweep feeder never
 # takes hand-submitted jobs for its own.
 set -euo pipefail
-stack=isaac5 policy="" server=0 server_file="" server_addr="" minutes="" render="" retry="" array="" batch=""
+stack=isaac5 policy="" server=0 server_file="" server_addr="" minutes="" render="" retry="" array="" batch="" dry=0
 tasks=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -32,6 +33,7 @@ while [ $# -gt 0 ]; do
     --retry-wait) retry=$2; shift 2 ;;
     --array) array=$2; shift 2 ;;
     --batch-file) batch=$2; shift 2 ;;
+    --dry-run) dry=1; shift ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     --*) echo "unknown option $1" >&2; exit 64 ;;
     *) tasks+=("$1"); shift ;;
@@ -41,11 +43,13 @@ done
 [ -n "$batch" ] || [ ${#tasks[@]} -gt 0 ] || { echo "give tasks or --batch-file" >&2; exit 64; }
 [ -f setup/env.sh ] || { echo "run from the workspace root" >&2; exit 64; }
 T="${CLEARANCE_TEAM:?source clearance-hub/ops/env.sh first}"
+if [ "$dry" = 1 ]; then sbatch() { echo "sbatch $*" >&2; echo "DRY-$RANDOM"; }; fi
 case "$stack" in
   isaac5) script=clearance-hub/ops/robolab_baseline.sbatch; serve=clearance-hub/ops/serve_policy.sbatch
           sim_res=(-p ice-gpu --gres=gpu:rtx_6000:1); servers=servers; minutes=${minutes:-190} ;;
   isaac6) script=clearance-hub/ops/robolab60_baseline.sbatch; serve=clearance-hub/ops/serve_policy60.sbatch
-          sim_res=(-p ice-gpu --gres=gpu:1 "--constraint=gpu-l40s|gpu-a40"); servers=servers60; minutes=${minutes:-190} ;;
+          # Same GPUs as feeder.STACKS["isaac6"] (tests/test_submit_baseline.py checks they agree).
+          sim_res=(-p ice-gpu,ice-bw-gpu --gres=gpu:1 "--constraint=gpu-l40s|gpu-a40|gpu-rtxpro-blackwell"); servers=servers60; minutes=${minutes:-190} ;;
   *) echo "--stack must be isaac5 or isaac6" >&2; exit 64 ;;
 esac
 case "$policy" in
@@ -58,7 +62,7 @@ exports="ALL,CLEARANCE_POLICY=$policy,CLEARANCE_RUN_MINUTES=$((minutes - 15)),CL
 dep=()
 if [ "$server" = 1 ]; then
   sid=$(sbatch --parsable -p ice-gpu --gres=gpu:1 --constraint="$srv_con" -t "$((minutes + 60))" "$serve" "$policy")
-  echo "server $sid ($serve $policy)"
+  sid=$(echo "$sid" | tail -n 1); echo "server $sid ($serve $policy)"
   server_file="$T/runs/$servers/${policy}_${sid}"
   dep=(--dependency=after:"$sid")
 fi
@@ -70,8 +74,8 @@ if [ -n "$batch" ]; then
   lines=$(grep -c . "$batch")
   jid=$(sbatch --parsable "${dep[@]}" "${sim_res[@]}" -t "$minutes" --array="${array:-0-$((lines - 1))%4}" \
         --export="$exports,CLEARANCE_BATCH_FILE=$batch" "$script")
-  echo "array $jid: $lines line(s) of $batch on $stack"
+  jid=$(echo "$jid" | tail -n 1); echo "array $jid: $lines line(s) of $batch on $stack"
 else
   jid=$(sbatch --parsable "${dep[@]}" "${sim_res[@]}" -t "$minutes" --export="$exports" "$script" "${tasks[@]}")
-  echo "job $jid: ${tasks[*]} on $stack"
+  jid=$(echo "$jid" | tail -n 1); echo "job $jid: ${tasks[*]} on $stack"
 fi
