@@ -1,0 +1,16 @@
+# AMP1 baseline: the 23 tasks (DECISIONS 2026-11-23) in groups. One group is one resumable run
+# folder, $CLEARANCE_TEAM/runs/baseline60/amp1/<profile>/baseline/<group>/, and one episode job at
+# a time: two simulator instances, each taking one task with all its runs. A group's task list
+# never changes once it has run (the harness resumes by folder). Order: pi0.5 successes, highest
+# first. Format: <group> <comma-separated tasks>. ops/submit_amp60.sh reads this file.
+g01 BananaOnPlateTask,BananasInBinOneMoreTask
+g02 BananasInBinThreeTotalTask,BananasInCrateTask
+g03 FruitsOnPlate3Task,RubiksCubeOrBananaTask
+g04 RubiksCubeTask,FruitsOrangesOnPlateTask
+g05 MustardAboveRaisinTask,BananaInBowlTask
+g06 CannedFoodInBinTask,FruitsOnionToPlateTask
+g07 OneBottleInSquarePailTask,SmallerObjectButterInBinTask
+g08 WoodSpatulaToBowlTask,BowlStackingRightOnLeftTask
+g09 ButterAboveRaisinTask,FruitsOnionTask
+g10 RubiksCubesInBinTask,TakeMeasuringSpoonOutTask
+g11 BananaThenRubiksCubeTask,MustardInRightBinTask,ReorientRedMugTask

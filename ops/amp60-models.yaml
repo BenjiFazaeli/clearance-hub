@@ -1,0 +1,37 @@
+# Where the amp-split harness sends each seat's requests (AMP_MODELS_FILE) in Clearance's AMP1
+# runs on Isaac Sim 6.0.1. Named by the harness profile (ops/amp_profiles/*.env). No keys here.
+# Adapted from amp-split ops/amp-models.yaml. ops/amp-models.yaml beside this file belongs to the
+# 2026-11-17 pilot on the upstream harness and is not read by these runs.
+#
+# The models are self-hosted by ops/serve_amp60.sbatch (the coder on an H200, the vision model on
+# an RTX PRO 6000 Blackwell slice), which announces "<host> <port>" in
+# $CLEARANCE_TEAM/runs/servers60/amp1-ripple-65b_<jobid> and amp1-gemma-4-31b_<jobid>.
+# ops/amp60_baseline.sbatch reads them and exports CLEARANCE_AMP_CODER_URL and
+# CLEARANCE_AMP_VISION_URL (http://<host>:<port>/v1). The agent process drops variables whose
+# names contain KEY, TOKEN, AUTH, PASS, SECRET, PRIVATE, COOKIE or CREDENTIAL, so these names
+# avoid them.
+#
+# The model keys are registry entries of the harness (amp-split patch 0005): ripple-65b (coder:
+# native history, no chat_template_kwargs, 16384-token completions) and gemma-4-31b (vision
+# model: thinking off, 4096-token completions). context_tokens must equal each server's
+# --max-model-len, which comes from the profile (AMP_PROFILE_CODER_CONTEXT,
+# AMP_PROFILE_VISION_CONTEXT); the episode job refuses a server that differs.
+servers:
+  coder:
+    wire: openai-chat
+    base_url: ${CLEARANCE_AMP_CODER_URL}
+    api_key_env: null               # no key sent
+  vision:
+    wire: openai-chat
+    base_url: ${CLEARANCE_AMP_VISION_URL}
+    api_key_env: null
+
+models:
+  ripple-65b:
+    server: coder
+    served_model: ricursiveAI/Ripple-65B-Preview
+    context_tokens: 262144
+  gemma-4-31b:
+    server: vision
+    served_model: google/gemma-4-31B-it
+    context_tokens: 12288

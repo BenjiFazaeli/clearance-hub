@@ -68,7 +68,8 @@ announcement_closes:
 # their output folders count, and their pending elements count as queued lines.
 policies:
   # MolmoAct2 and FLUX 3 Action run on Isaac Sim 6.0.1 on the l40s/a40 nodes (owner ruling
-  # 2026-11-19, one stack per executor; pi0.5 and AMP1 stay on 5.0). Multi-task lines are back:
+  # 2026-11-19, one stack per executor; pi0.5 stays on 5.0, and AMP1 moved to 6.0.1 on
+  # 2026-11-23, run by ops/submit_amp60.sh, not by this feeder). Multi-task lines are back:
   # the 5.0 freeze was PhysX running out of the rtx_6000's 24 GB at the second task's build, and
   # a three-camera 10-env task peaks at 27 GB of the l40s's 46 (jobs 7170895, 7168673, 7170897).
   # Both blocks stay commented until the owner resumes them: MolmoAct2 waits on which account

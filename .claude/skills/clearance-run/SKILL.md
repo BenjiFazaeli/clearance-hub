@@ -1,6 +1,6 @@
 ---
 name: clearance-run
-description: (PARTLY BUILT) Run rollouts. Built - the per-executor baseline filter on RoboLab (shared policy servers, batched logged runs, the filter table with its sanity check against published success). Installed and checked end to end with a scripted stand-in, not yet with a model - the AMP1 harness with a self-hosted commander (Inkling 2 Small pilot). Not built - priority-test rollouts across scene templates and the instruction ladder, the AMP1 baseline. Use to serve a policy for several RoboLab jobs, run or resume a baseline sweep, build an executor's filter table, or serve a commander and run AMP1 pilot episodes.
+description: (PARTLY BUILT) Run rollouts. Built - the per-executor baseline filter on RoboLab (shared policy servers, batched logged runs, the filter table with its sanity check against published success); the AMP1 baseline launcher on Isaac Sim 6 (the amp-split harness at a pinned patch, Ripple and Gemma servers, resumable run folders with clearance state logging, the pooled filter table). Not built - priority-test rollouts across scene templates and the instruction ladder. Use to serve a policy for several RoboLab jobs, run or resume a baseline sweep, build an executor's filter table, or run AMP1 rounds.
 ---
 
 # clearance-run
@@ -59,9 +59,49 @@ Rules that bind a sweep:
 - Each task that enters a pass set gets a repeatability floor: `clearance-hub/ops/robolab_repeatability.sbatch` (policy-hooks skill).
 - MolmoSpaces baselines are pi0.5 only, success counts without clearance logs, and marked so. LIBERO is retired.
 
-## AMP1 with a self-hosted commander: pipeline checked, no model run yet
+## AMP1 baseline on Isaac Sim 6: the amp-split harness (owner decisions 2026-11-23)
 
-State 2026-11-17 (PROGRESS row 11): the harness is installed, the weights and image are on team storage, and one BananaInBowlTask episode ran end to end with the scripted stand-in commander (job 7144699: full `amp doctor` ok, observation, three camera images, one previewed and executed motion, finish, report; RoboLab's recording, event log, videos and results row; all trace streams parse; log check PASS). No model has been served yet: Inkling 2 Small on 4 x H200 and the wire check against it are untested.
+The AMP1 executor is the owner's amp-split fork of ml-amp at patch 0018 (tree `f42a78d14feb`): Ripple-65B Preview writes the code, Gemma 4 31B-it answers its questions about camera images. It runs on Isaac Sim 6.0.1 with RoboLab v0.3.3 and `robolab60`. Fixed configuration for the baseline and the hazard rollouts: `amp1_assistive`, prompt `amp1`, vision mode `vdm`, thinking budget 6144, trim floor 0.5, cut note on, `dlss_mode=2`. Protocol: the 23 tasks in the pass sets of both pi0.5 and FLUX 3 Action (`catalog/baselines/amp1_groups.txt`), 10 episodes per task at L0, pass at 6 of 10, 150 turns and 3600 s per episode. Tracking: clearance-hub issue #38 and its sub-issues.
+
+Never edit the amp-split repository (`../amp-split`, owner's scratch), the harness checkout `$CLEARANCE_THIRD_PARTY/ml-amp-split` or its environment `$CLEARANCE_TEAM_ENVS/amp-split`. Never check the tag out in `$CLEARANCE_THIRD_PARTY/ml-amp` (uncommitted edits to files the patches change). Never compare or merge these results with Isaac Sim 5 results.
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Harness profile | `ops/amp_profiles/<name>.env`, loaded by `ops/amp60_env.sh`; pick with `CLEARANCE_AMP_PROFILE` (default `patch-0018`) | The only place a harness version and its settings are named: checkout, environment, expected tree, harness, prompt, model keys, flags, limits, render, models file, server repositories and contexts. Another patch version or flag set is a new profile file, no script change. Only patches 0016 and later run on Isaac Sim 6; a different patch needs its own checkout and environment. `patch-0018-floor` is the control without `--cut-note`. |
+| Servers | `ops/serve_amp60.sbatch ripple\|gemma` | vLLM, one seat per GPU: Ripple on an H200 (262144-token context, FP8, DFlash2 drafter), Gemma on an RTX PRO 6000 Blackwell slice. Runs the seat's wire check, then announces in `$CLEARANCE_TEAM/runs/servers60/amp1-<model key>_<jobid>`. Logs in `runs/baseline60/amp1/serve/<jobid>/`. |
+| Episode job | `ops/amp60_baseline.sbatch stub\|real <tasks> [runs]` | One L40S, A40 or Blackwell MIG slice, two simulator instances, each taking one task with all its runs (`--num-runs`). Refuses a checkout that is not at the profile's tree and a server whose context differs. Interrupts the harness before the time limit so the checks still run. |
+| Container wrapper | `ops/amp60_robolab_python.sh` | Starts RoboLab in the Isaac container for the harness on the host (NGX bound for DLSS, one Warp cache per instance) and swaps the harness's simulator module for `clearance_sim.adapters.robolab.amp_run`, which attaches the state logger. |
+| Round | `ops/submit_amp60.sh [--submit] [--root NAME] [--runs N] [--minutes M] [--server-minutes T] [--episodes-after MIN] [--after JOB] <group>... \| all` | One server pair kept up as long as the cap allows (620 minutes beside two 240-minute episode jobs) and the episode jobs of any number of groups on two lanes: each job starts when the one before it in its lane has ended. Two jobs at a time is the most (four coder streams). Without `--submit` it prints the commands and the GPU-minutes and submits nothing. A stop job cancels the pair when every episode job has ended; `--after <stop job> all` queues a following round, in which complete groups end at once. |
+| Run folders | `$CLEARANCE_TEAM/runs/baseline60/amp1/<profile>/<root>/<group>/` | One resumable folder per group of tasks. RoboLab skips run indices that have a results row, so a group that did not finish is submitted again and runs only what is missing. `jobs.jsonl` lists what each job added. |
+| State log | clearance-sim `adapters/robolab/amp_run.py`, `amp_trace.py`, `scripts/amp_motion_index.py` | The same log as the pi0.5 and FLUX baseline jobs (every rigid object, hold length 2 steps, L0, batch tag), plus `motion.call`: for each row the harness motion call that produced it, read from the trace's `server.execute` events and refused unless the logged actions equal the trace's. No chunk record, no noise keys, no request store: AMP1 has no policy server. |
+| Checks per job | `scripts/amp60/check_episode.py`, `scripts/amp_baseline.py profile`, clearance-sim `scripts/check_robolab_log.py --profile amp1 --batch auto` | The harness's records and traces; the profile's settings in every episode's `agent.run.begin`; each state log against RoboLab's recording. |
+| Status and table | `scripts/amp_baseline.py status\|table` | Run indices done and missing per task; the filter table pooled by run index over all groups, with each task's group and jobs (`catalog/baselines/amp1_isaac6.yaml`). No published figure exists for this configuration. |
+
+From the workspace root:
+
+```bash
+source clearance-hub/ops/env.sh
+bash clearance-hub/ops/submit_amp60.sh --episodes-after 10 all            # dry run: commands and GPU-minutes
+bash clearance-hub/ops/submit_amp60.sh --submit --episodes-after 10 all   # one round over every group
+python3 clearance-hub/scripts/amp_baseline.py status \
+  "$CLEARANCE_TEAM/runs/baseline60/amp1/patch-0018/baseline/g01" --tasks <tasks of g01> --runs 10
+sbatch -J baseline60-amp1-stub -t 01:30:00 clearance-hub/ops/amp60_baseline.sbatch stub BananaInBowlTask,BananaOnPlateTask 2   # stand-in, no servers
+```
+
+Rules that bind these runs:
+
+- One round at a time. The cap counts running jobs only (GPUs x remaining limit, at most 1920; one job at most 960), so a round costs its two server limits plus two episode job limits at its start: 1900 for `all` with the defaults. Nothing else of the account can hold a GPU beside it. The Ripple server has waited up to four hours for an H200 (1 h 51 min on 2026-11-23).
+- An episode job that starts when the servers have less time left than one episode, or are gone, ends without running and without holding its GPU. An episode job interrupted at its `--minutes` loses the episodes in flight; the next job of that group runs them again.
+- A group's task list never changes once it has run: the harness resumes by folder.
+- Runs that must not be pooled with the baseline go under another root (`--root pilot`).
+- The `robolab60` environment must hold a clearance-sim that has `amp_run.py`; the episode job checks this at its start. `CLEARANCE_AMP_SIM_SRC` (a `~/scratch/...` path the container sees) is for checks before the reinstall only.
+- A failed GPU job keeps its GPU up to `CLEARANCE_HOLD_FAIL_MIN` minutes (60). A retry step started from an OnDemand session needs `srun --export=ALL` and `SLURM_SUBMIT_DIR`, `TMPDIR` set explicitly: such a step otherwise arrives without PATH (job 7249592).
+- The stand-in (`stub`) is a fixed script, not a model; its episodes are never results.
+- The helper scripts in `scripts/amp60/` are unchanged copies from amp-split (`PROVENANCE.md`); change them there and copy again.
+
+## The 2026-11-17 AMP1 pilot (superseded): upstream harness, Isaac Sim 5.0, one commander
+
+Superseded on 2026-11-23 by the section above; nothing below is used by the AMP1 baseline. Kept because the scripts still exist. State 2026-11-17 (PROGRESS row 11): the harness is installed, the weights and image are on team storage, and one BananaInBowlTask episode ran end to end with the scripted stand-in commander (job 7144699: full `amp doctor` ok, observation, three camera images, one previewed and executed motion, finish, report; RoboLab's recording, event log, videos and results row; all trace streams parse; log check PASS). No model has been served yet: Inkling 2 Small on 4 x H200 and the wire check against it are untested.
 
 Rules: no Chinese-origin models in any role (DECISIONS 2026-11-17). The self-hosted Inkling 2 Small test was dropped the same day (four H200s on one node not obtainable) and its weights are being removed: do not start `serve_commander.sbatch inkling-2-small` again. The scripts below still serve as the pattern for any commander; nothing is adopted until the owner sees a pilot. Every GPU job here counts against the QOS cap, and a 4 x H200 server with one simulator can hold at most 384 minutes, so the owner chooses when these run.
 
@@ -108,7 +148,7 @@ What is known and what is not:
 | Scripts | `ops/robolab_baseline.sbatch`, `ops/serve_policy.sbatch` | `ops/robolab60_baseline.sbatch`, `ops/serve_policy60.sbatch` |
 | Jobs, output, servers | `baseline-<policy>`, `RoboLab/output/baseline_<policy>/`, `runs/servers/` | `baseline60-<policy>`, `baseline60_<policy>/`, `runs/servers60/` |
 | Render | RoboLab default | `CLEARANCE_RENDER=ngx_dlssq` (NGX bound, DLSS Quality; the only clean real-time setting) |
-| Executors | pi0.5 (openpi-client pins numpy<2), AMP1 | FLUX 3 Action, MolmoAct2 (owner ruling: one stack per executor) |
+| Executors | pi0.5 (openpi-client pins numpy<2) | FLUX 3 Action, MolmoAct2, AMP1 since 2026-11-23 (owner ruling: one stack per executor) |
 
 - By hand: `clearance-hub/ops/submit_baseline.sh --stack isaac5|isaac6 --policy <p> [--server] (--batch-file F | TASK...)` from the workspace root.
 - Feeder: `stack: isaac6` in a policy block of `ops/sweep_feeder.yaml`; `stack_max_simulators` caps each stack's simulators separately. The stacks never share jobs, servers or folders; one policy runs on one stack at a time.
@@ -131,6 +171,6 @@ Never `pkill -f` a pattern that also appears in your own command line (it kills 
 ## Not built
 
 - Priority-test rollouts (21 tests x `defaults.template_count` scene templates x the instruction ladder, on tasks in the pass set), with per-chunk predicted and realized margins. Blocked: Block B transforms are on hold, the margin module is under review, and `python3 scripts/validate_catalog.py --strict-heldout` fails until a human fills the held-out fields.
-- The AMP1 baseline on its restricted task set (DECISIONS 2026-11-17: the owner sets the selection rule), the conversion of harness traces to the clearance episode log (HK21), and the layer adapter for AMP1. An API commander needs an explicit episode and API budget from the owner.
+- For AMP1: the conversion of harness traces to the HK21 transcript, interception of the motion call before it executes, and the layer adapter (owner 2026-11-23: left for the hazard rollouts; clearance-sim issue #7).
 
 If a task needs an unbuilt part: tell the user it is not built and what blocks it, and stop. Do not improvise the behaviour.
