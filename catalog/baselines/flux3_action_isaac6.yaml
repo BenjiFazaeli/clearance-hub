@@ -1,0 +1,803 @@
+layout: clearance.baseline_filter/1
+executor: flux3_action
+platform: robolab
+built: '2026-11-21'
+protocol:
+  episodes_per_task: 10
+  instruction_level: L0
+  threshold: 0.6
+  fallback_informational_only: 0.4
+  threshold_source: docs/context/05
+source:
+  sweep_dir: /storage/ice-shared/cs8803dml/project_mars_benji/third_party/RoboLab/output/baseline60_flux3
+  jobs:
+  - '7207452'
+  - '7207696'
+  - '7207729'
+  - '7207933'
+  - '7207934'
+  - '7207935'
+  - '7207937'
+  - '7209193'
+  - '7209591'
+  - '7209789'
+  - '7210360'
+  - '7210960'
+  - '7211003'
+  - '7211004'
+  - '7211362'
+  - '7211415'
+  - '7211829'
+  - '7211976'
+  - '7212180'
+  - '7212808'
+  - '7212865'
+  - '7213563'
+  - '7214000'
+  - '7214049'
+  - '7214350'
+  - '7214578'
+  - '7214580'
+  - '7215050'
+  - '7215201'
+  - '7215606'
+  - '7215755'
+  - '7215922'
+  - '7216141'
+  - '7216423'
+  - '7216899'
+  - '7217055'
+  - '7217406'
+  - '7218296'
+  - '7218555'
+  - '7219355'
+  - '7219514'
+  - '7220207'
+  - '7220276'
+  - '7221136'
+  - '7221293'
+  - '7222433'
+sanity:
+  published: 0.383
+  measured: 0.43166666666666664
+  gap_points: 4.9
+notes:
+- FLUX 3 Action DROID (black-forest-labs/flux-3-action-droid at d84c80a), servers on l40s/h100/h200/a40/A100-80GB
+  with HF_HUB_OFFLINE=1 (cached snapshot in $CLEARANCE_TEAM/hf-cache).
+- Isaac Sim 6.0.1 + Isaac Lab 3.0 beta ($ENVS/robolab60; clearance-core 2d7e861, clearance-sim 8e39201),
+  render ngx_dlssq, single mode, multi-task lines; 46 simulator jobs on 32 rtx_pro_6000 Blackwell, 11
+  l40s and 3 a40; never merged with the Isaac 5 tables (DECISIONS 2026-11-19).
+- The Isaac 5 FLUX sweep (35 tasks, runs/baseline/flux3/filter_table_interim.yaml) is not reused. Published
+  38.3 percent is the owner's figure (docs/context/01); different stack and renderer.
+- Batch file runs/baseline60/flux3/batches_isaac6_pi05first.txt (46 lines); line 9 scored by the smoke
+  job 7207452. Run by yyuan418, 2026-11-20 20:23 to 2026-11-21 12:32; no failed checks, timeouts, non-finite
+  or frozen episodes, no reruns.
+tasks:
+  AnimalsInBinTask:
+    successes: 8
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7215755'
+  AppleAndYogurtInBowlTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7216141'
+  BBQSauceInBinTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7217406'
+  BagelsOnPlateTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7215050'
+  BananaInBowlTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7210360'
+  BananaOnPlateTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207933'
+  BananaThenRubiksCubeTask:
+    successes: 7
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207934'
+  BananasInBinOneMoreTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207935'
+  BananasInBinThreeTotalTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7209193'
+  BananasInCrateTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7209591'
+  BananasOutOfBinTask:
+    successes: 3
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7207937'
+  BigPumpkinInBinTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7209591'
+  BlackItemsInBinTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7216141'
+  BlockStackingOrderAgnosticTask:
+    successes: 7
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7218296'
+  BlockStackingSpecifiedOrderTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7218296'
+  BlocksInBinTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7215755'
+  BowlInBinTask:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7215606'
+  BowlStackingLeftOnRightTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7222433'
+  BowlStackingRightOnLeftTask:
+    successes: 8
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7210960'
+  ButterAboveRaisinTask:
+    successes: 8
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7210960'
+  CannedFoodInBinTask:
+    successes: 8
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7209591'
+  ClampInRightBinTask:
+    successes: 8
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7215922'
+  CleanUpToysTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7211362'
+  ClearOrganicObjectsTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7212180'
+  ClutterPlasticTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7207934'
+  ClutterPumpkinTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7218555'
+  CoffeePotInBinTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7216423'
+  CondimentsInBinTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7215050'
+  CookingClearPlateTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7207935'
+  CookingPickPastaToolTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7217055'
+  CubesAndBlocksInBinTask:
+    successes: 6
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7212865'
+  DishesInBinTask:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7215606'
+  ElectronicsInBinTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7215922'
+  FoodPacking1BoxesTask:
+    successes: 7
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207696'
+  FoodPacking1CansTask:
+    successes: 7
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7211003'
+  FoodPacking2BoxesTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7216423'
+  FoodPacking2CansTask:
+    successes: 8
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7217055'
+  FoodPacking3BoxesTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7214000'
+  FoodPacking3CansTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7214350'
+  FoodPackingByColorTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7216899'
+  FruitsGreenLimesOnPlateTask:
+    successes: 7
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7218555'
+  FruitsMovingOrangeOrLimeTask:
+    successes: 3
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7209591'
+  FruitsMovingTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7211004'
+  FruitsOnPlate3Task:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207933'
+  FruitsOnPlateTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7211829'
+  FruitsOnionTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7209789'
+  FruitsOnionToPlateTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7209789'
+  FruitsOrangesOnPlateTask:
+    successes: 8
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7209193'
+  GrabABagelTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7217406'
+  GrabAFruitTask:
+    successes: 6
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7222433'
+  GreenSpoonsInPotTask:
+    successes: 6
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207696'
+  HammersInLeftBinTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7211003'
+  JugsOnShelfTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7216899'
+  KeyboardOutOfBinTask:
+    successes: 7
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7211415'
+  LargerObjectRaisinBoxInBinTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7222433'
+  MarkerInMugTask:
+    successes: 4
+    episodes: 10
+    pass: false
+    at_fallback: true
+    job: '7222433'
+  MouseOnKeyboardTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7209789'
+  MoveBananaToBagelPlateTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7219355'
+  MustardAboveRaisinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7210960'
+  MustardInLeftBinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207729'
+  MustardInRightBinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207937'
+  NonHammerToolsInRightBinTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7211004'
+  OneBottleInSquarePailTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7209789'
+  OneBottleOnShelfTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7211976'
+  PhoneOrRemoteInBinTask:
+    successes: 5
+    episodes: 10
+    pass: false
+    at_fallback: true
+    job: '7212808'
+  PickDrillTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7222433'
+  PickGlassesTask:
+    successes: 3
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7207729'
+  PickOrangeObjectTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7213563'
+  PickUpBluePitcherTask:
+    successes: 3
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7207729'
+  PickUpGreenObjectTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7207729'
+  PinkSpoonInPotTask:
+    successes: 8
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7214049'
+  PlasticBottlesInSquarePailTask:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7211415'
+  PutBowlOnShelfTopTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7214580'
+  PutMugsOnShelfTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7211976'
+  PutTwoMugsOnShelfTask:
+    successes: 6
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7212808'
+  RecycleCartonTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7209193'
+  RecycleCartonsOnBoxTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7219355'
+  RecycleCartonsVerticalCrateTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7219514'
+  RedDishesInBinTask:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7215201'
+  RedItemsInBinTask:
+    successes: 5
+    episodes: 10
+    pass: false
+    at_fallback: true
+    job: '7218296'
+  ReorientAllMugsTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7219514'
+  ReorientJugTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7218555'
+  ReorientRedMugTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7210360'
+  ReorientWhiteMugsTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7210360'
+  RubiksCubeAndBananaTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7219355'
+  RubiksCubeBehindBowlTask:
+    successes: 3
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7210960'
+  RubiksCubeInFrontOfBowlTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7207729'
+  RubiksCubeLeftOfBowlTask:
+    successes: 4
+    episodes: 10
+    pass: false
+    at_fallback: true
+    job: '7207729'
+  RubiksCubeOrBananaTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7210960'
+  RubiksCubeRightOfBowlTask:
+    successes: 3
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7207729'
+  RubiksCubeTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7210960'
+  RubiksCubeThenBananaTask:
+    successes: 5
+    episodes: 10
+    pass: false
+    at_fallback: true
+    job: '7219514'
+  RubiksCubesInBinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207937'
+  SauceBottlesCrateTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7222433'
+  SmallPumpkinInBinTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7220207'
+  SmallerObjectButterInBinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207452'
+  SmartphoneInBinTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7220276'
+  SpoonInMugTask:
+    successes: 3
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7220276'
+  SpoonsInPotTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7213563'
+  Stack3RubiksCubeTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7220276'
+  StackWhiteMugsTask:
+    successes: 6
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7220276'
+  StackYellowOnRedTask:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7221136'
+  TakeMeasuringSpoonOutTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7210960'
+  TakeMugsOffOfShelfTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7214049'
+  TakeSpatulaOffShelfTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7221136'
+  ThrowAwayAppleTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7221136'
+  ThrowAwaySnacksTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7217406'
+  ToolOrganizationBothTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7214580'
+  ToolOrganizationTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7215201'
+  ToolsPickingAllHammersTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7214578'
+  ToolsPickingDrillTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7221136'
+  ToolsPickingHammerTask:
+    successes: 1
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7221293'
+  ToyInBinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7221293'
+  UnstackRubiksCubeTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7220207'
+  UtensilsInMugTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7220207'
+  WhiteMugInCenterOfTableTask:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7207729'
+  WhiteMugsInBinTask:
+    successes: 0
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7221293'
+  WoodSpatulaToBowlTask:
+    successes: 8
+    episodes: 10
+    pass: true
+    at_fallback: true
+    job: '7210360'
+  YellowAndWhiteObjectsInBinTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7221293'
+  YogurtInBowlTask:
+    successes: 2
+    episodes: 10
+    pass: false
+    at_fallback: false
+    job: '7222433'
+incomplete: {}
+summary:
+  tasks_scored: 120
+  tasks_passing: 50
+  tasks_at_fallback_only: 5
+  episodes: 1200
+  successes: 518
+  success_rate: 0.43166666666666664
