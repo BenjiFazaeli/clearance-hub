@@ -53,7 +53,9 @@
 #   CLEARANCE_SIM60            clearance-sim checkout whose scripts check the logs (default
 #                              $CODE/clearance-sim; keep it on the commit installed in robolab60)
 #   CLEARANCE_AMP_SIM_SRC      a clearance-sim src folder put first on the container's PYTHONPATH,
-#                              for a check before robolab60 is reinstalled; unset in production
+#                              for a check before robolab60 is reinstalled; unset in production.
+#                              It must be a path the container sees: under $CODE (the
+#                              ~/scratch/DML_F26/main_proj form, not /storage/...) or team storage
 #   CLEARANCE_HOLD_FAIL_MIN    minutes a failed job keeps its GPU (60; ops/gpu_hold.sh)
 set -euo pipefail
 mode="${1:?usage: amp60_baseline.sbatch stub|real <tasks> [runs]}"

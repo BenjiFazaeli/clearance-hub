@@ -6,6 +6,8 @@
 # (ops/amp_profiles/<name>.env, picked with CLEARANCE_AMP_PROFILE, default patch-0018).
 
 HUB="$CODE/clearance-hub"
+# A step started inside a held job from an OnDemand session can arrive without PATH (job 7249592).
+command -v squeue >/dev/null 2>&1 || export PATH="${PATH:-/usr/local/bin:/usr/bin:/bin}:/opt/slurm/current/bin"
 AMP60_RUNS="$TEAM/runs/baseline60/amp1"        # run folders, server logs
 AMP60_SERVERS="$TEAM/runs/servers60"           # announcements: amp1-<model key>_<jobid>
 AMP60_CACHE="$TEAM/cache/$USER/amp60"          # the harness's and vLLM's home and caches
