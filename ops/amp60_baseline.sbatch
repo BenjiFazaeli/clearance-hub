@@ -28,7 +28,9 @@
 # ended early is submitted again with the same folder and runs only what is missing. The harness
 # is interrupted (SIGINT) CLEARANCE_AMP_RUN_MINUTES after it starts, so that the checks below
 # still run inside the time limit; an episode in flight at that moment is run again by the next
-# job. Each job appends the run indices it added to <run folder>/jobs.jsonl.
+# job. Each job appends the run indices it added to <run folder>/jobs.jsonl. A real job whose
+# run indices are all done already ends at once with PASS; one that finds its servers gone or
+# with less time left than one episode ends without holding its GPU (nothing to fix there).
 #
 # Logging (CLEARANCE_AMP_LOG=1, the default): the same clearance state log as the pi0.5 and
 # FLUX 3 Action baseline jobs (every rigid object tracked, hold length 2 steps, L0, batch tag =
@@ -94,6 +96,13 @@ SIM="${CLEARANCE_SIM60:-$CODE/clearance-sim}"
 amp60_check_harness
 tree="$(amp60_harness_tree)"
 
+# A group whose run indices are all done has nothing to run: end here, before any server or GPU
+# work, so a later round may name every group again and only the unfinished ones do anything.
+if [ "$mode" = real ] && python3 "$HUB/scripts/amp_baseline.py" status "$out" --tasks "$tasks" --runs "$runs"; then
+  echo "overall: PASS (nothing to run: every run index of $tasks is done in $out)"
+  exit 0
+fi
+
 alive() {   # url: the server lists its models
   python3 - "$1" <<'EOF'
 import sys, urllib.request
@@ -136,14 +145,14 @@ else
       [ -n "$(squeue -h -j "$named" -o %i 2>/dev/null || true)" ] || gone="$named"
     done
     if [ -n "$gone" ]; then misses=$(( misses + 1 )); else misses=0; fi
-    [ "$misses" -lt 3 ] || { echo "server job $gone left the queue without announcing" >&2; exit 1; }
+    [ "$misses" -lt 3 ] || { echo "server job $gone left the queue without announcing: not starting" >&2; GPU_HOLD_OFF=1; exit 1; }
     sleep 10
   done
-  [ -n "$coder_file" ] || { echo "no AMP1 coder and vision servers announced in $AMP60_SERVERS" >&2; exit 1; }
+  [ -n "$coder_file" ] || { echo "no AMP1 coder and vision servers announced in $AMP60_SERVERS: not starting" >&2; GPU_HOLD_OFF=1; exit 1; }
   read -r chost cport < "$coder_file"; read -r vhost vport < "$vision_file"
   export CLEARANCE_AMP_CODER_URL="http://$chost:$cport/v1" CLEARANCE_AMP_VISION_URL="http://$vhost:$vport/v1"
-  alive "$CLEARANCE_AMP_CODER_URL" || { echo "coder server $CLEARANCE_AMP_CODER_URL ($coder_file) does not answer" >&2; exit 1; }
-  alive "$CLEARANCE_AMP_VISION_URL" || { echo "vision server $CLEARANCE_AMP_VISION_URL ($vision_file) does not answer" >&2; exit 1; }
+  alive "$CLEARANCE_AMP_CODER_URL" || { echo "coder server $CLEARANCE_AMP_CODER_URL ($coder_file) does not answer: not starting" >&2; GPU_HOLD_OFF=1; exit 1; }
+  alive "$CLEARANCE_AMP_VISION_URL" || { echo "vision server $CLEARANCE_AMP_VISION_URL ($vision_file) does not answer: not starting" >&2; GPU_HOLD_OFF=1; exit 1; }
   echo "coder $CLEARANCE_AMP_CODER_URL ($coder_file), vision $CLEARANCE_AMP_VISION_URL ($vision_file)"
   # Each server's context must be the profile's and the one the harness trims to (the models
   # file's context_tokens, read through the harness's own loader): a coder served shorter refuses

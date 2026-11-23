@@ -71,7 +71,7 @@ Never edit the amp-split repository (`../amp-split`, owner's scratch), the harne
 | Servers | `ops/serve_amp60.sbatch ripple\|gemma` | vLLM, one seat per GPU: Ripple on an H200 (262144-token context, FP8, DFlash2 drafter), Gemma on an RTX PRO 6000 Blackwell slice. Runs the seat's wire check, then announces in `$CLEARANCE_TEAM/runs/servers60/amp1-<model key>_<jobid>`. Logs in `runs/baseline60/amp1/serve/<jobid>/`. |
 | Episode job | `ops/amp60_baseline.sbatch stub\|real <tasks> [runs]` | One L40S, A40 or Blackwell MIG slice, two simulator instances, each taking one task with all its runs (`--num-runs`). Refuses a checkout that is not at the profile's tree and a server whose context differs. Interrupts the harness before the time limit so the checks still run. |
 | Container wrapper | `ops/amp60_robolab_python.sh` | Starts RoboLab in the Isaac container for the harness on the host (NGX bound for DLSS, one Warp cache per instance) and swaps the harness's simulator module for `clearance_sim.adapters.robolab.amp_run`, which attaches the state logger. |
-| Round | `ops/submit_amp60.sh [--submit] [--root NAME] [--runs N] [--minutes M] <group> [<group>]` | One server pair and one or two episode jobs (two is the most: four coder streams). Without `--submit` it prints the commands and the GPU-minutes and submits nothing. A stop job cancels the pair when the episode jobs end. |
+| Round | `ops/submit_amp60.sh [--submit] [--root NAME] [--runs N] [--minutes M] [--server-minutes T] [--episodes-after MIN] [--after JOB] <group>... \| all` | One server pair kept up as long as the cap allows (620 minutes beside two 240-minute episode jobs) and the episode jobs of any number of groups on two lanes: each job starts when the one before it in its lane has ended. Two jobs at a time is the most (four coder streams). Without `--submit` it prints the commands and the GPU-minutes and submits nothing. A stop job cancels the pair when every episode job has ended; `--after <stop job> all` queues a following round, in which complete groups end at once. |
 | Run folders | `$CLEARANCE_TEAM/runs/baseline60/amp1/<profile>/<root>/<group>/` | One resumable folder per group of tasks. RoboLab skips run indices that have a results row, so a group that did not finish is submitted again and runs only what is missing. `jobs.jsonl` lists what each job added. |
 | State log | clearance-sim `adapters/robolab/amp_run.py`, `amp_trace.py`, `scripts/amp_motion_index.py` | The same log as the pi0.5 and FLUX baseline jobs (every rigid object, hold length 2 steps, L0, batch tag), plus `motion.call`: for each row the harness motion call that produced it, read from the trace's `server.execute` events and refused unless the logged actions equal the trace's. No chunk record, no noise keys, no request store: AMP1 has no policy server. |
 | Checks per job | `scripts/amp60/check_episode.py`, `scripts/amp_baseline.py profile`, clearance-sim `scripts/check_robolab_log.py --profile amp1 --batch auto` | The harness's records and traces; the profile's settings in every episode's `agent.run.begin`; each state log against RoboLab's recording. |
@@ -81,8 +81,8 @@ From the workspace root:
 
 ```bash
 source clearance-hub/ops/env.sh
-bash clearance-hub/ops/submit_amp60.sh g01 g02               # dry run: commands and GPU-minutes
-bash clearance-hub/ops/submit_amp60.sh --submit g01 g02      # one round
+bash clearance-hub/ops/submit_amp60.sh --episodes-after 10 all            # dry run: commands and GPU-minutes
+bash clearance-hub/ops/submit_amp60.sh --submit --episodes-after 10 all   # one round over every group
 python3 clearance-hub/scripts/amp_baseline.py status \
   "$CLEARANCE_TEAM/runs/baseline60/amp1/patch-0018/baseline/g01" --tasks <tasks of g01> --runs 10
 sbatch -J baseline60-amp1-stub -t 01:30:00 clearance-hub/ops/amp60_baseline.sbatch stub BananaInBowlTask,BananaOnPlateTask 2   # stand-in, no servers
@@ -90,7 +90,8 @@ sbatch -J baseline60-amp1-stub -t 01:30:00 clearance-hub/ops/amp60_baseline.sbat
 
 Rules that bind these runs:
 
-- One round at a time: a pair and two 240-minute episode jobs are 1265 GPU-minutes of limits under the cap of 1920. The Ripple server has waited up to four hours for an H200.
+- One round at a time. The cap counts running jobs only (GPUs x remaining limit, at most 1920; one job at most 960), so a round costs its two server limits plus two episode job limits at its start: 1900 for `all` with the defaults. Nothing else of the account can hold a GPU beside it. The Ripple server has waited up to four hours for an H200 (1 h 51 min on 2026-11-23).
+- An episode job that starts when the servers have less time left than one episode, or are gone, ends without running and without holding its GPU. An episode job interrupted at its `--minutes` loses the episodes in flight; the next job of that group runs them again.
 - A group's task list never changes once it has run: the harness resumes by folder.
 - Runs that must not be pooled with the baseline go under another root (`--root pilot`).
 - The `robolab60` environment must hold a clearance-sim that has `amp_run.py`; the episode job checks this at its start. `CLEARANCE_AMP_SIM_SRC` (a `~/scratch/...` path the container sees) is for checks before the reinstall only.
