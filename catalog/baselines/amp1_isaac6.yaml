@@ -1,0 +1,246 @@
+layout: clearance.baseline_filter/1
+executor: amp1
+platform: robolab
+built: '2026-11-24'
+protocol:
+  episodes_per_task: 10
+  instruction_level: L0
+  threshold: 0.6
+  fallback_informational_only: 0.4
+  threshold_source: docs/context/05
+source:
+  sweep_dir: /storage/ice-shared/cs8803dml/project_mars_benji/runs/baseline60/amp1/patch-0018/baseline
+  groups_file: clearance-hub/catalog/baselines/amp1_groups.txt
+  harness_profile: patch-0018
+  harness_tree: f42a78d14feb1b0deaee47da828e074eb4af8952
+  jobs:
+  - '7251037'
+  - '7251038'
+  - '7251039'
+  - '7251040'
+  - '7251041'
+  - '7251042'
+  - '7251043'
+  - '7251073'
+  - '7251075'
+  - '7251076'
+  - '7251077'
+  - '7251078'
+  - '7265123'
+  - '7269161'
+sanity:
+  published: null
+  measured: 0.8521739130434782
+  gap_points: null
+notes:
+- A task's episodes are the run indices 0 to 9 of its group's run folder and may come from more than one
+  job (DECISIONS 2026-11-23); each task lists its group and jobs.
+- 'Success is the success field of RoboLab''s result row, as in the other executors'' tables. RoboLab''s
+  score field (subtask progress) differs from it on 26 of the 230 rows: all 20 of ButterAboveRaisinTask
+  and MustardAboveRaisinTask are successes with score 0.0, and 6 failures have score 0.5 or 1.0.'
+- 'Two episodes fail the harness log check, both because the agent''s report names key images that do
+  not exist under those names: MustardAboveRaisinTask run 1 (job 7251041) and FruitsOnionTask run 9 (job
+  7251076). Both ran to their end, were scored by RoboLab and are counted. Every other episode passes
+  it; the profile check and the state log check pass for all 230.'
+- Job 7251041 (g05) ended OUT_OF_MEMORY at 50.3 GB against its 48 GB request, after its 20 runs, its ledger
+  entry and its state logs were written; the cause was not found. The jobs after it requested 72 GB and
+  peaked at 35.4 GB.
+- Run in three rounds from 2026-11-23 05:52 to 2026-11-24 03:37 (server pairs 7251035 and 7251036, 7251066
+  and 7251067, 7265112 and 7265113). The fallback is informational; no task is admitted by it.
+tasks:
+  BananaInBowlTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g05
+    jobs:
+    - '7251041'
+  BananaOnPlateTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g01
+    jobs:
+    - '7251037'
+  BananaThenRubiksCubeTask:
+    successes: 6
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g11
+    jobs:
+    - '7251078'
+  BananasInBinOneMoreTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g01
+    jobs:
+    - '7251037'
+  BananasInBinThreeTotalTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g02
+    jobs:
+    - '7251038'
+  BananasInCrateTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g02
+    jobs:
+    - '7251038'
+  BowlStackingRightOnLeftTask:
+    successes: 4
+    episodes: 10
+    pass: false
+    at_fallback: true
+    group: g08
+    jobs:
+    - '7251075'
+  ButterAboveRaisinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g09
+    jobs:
+    - '7251076'
+  CannedFoodInBinTask:
+    successes: 3
+    episodes: 10
+    pass: false
+    at_fallback: false
+    group: g06
+    jobs:
+    - '7251042'
+    - '7251073'
+  FruitsOnPlate3Task:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g03
+    jobs:
+    - '7251039'
+  FruitsOnionTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g09
+    jobs:
+    - '7251076'
+  FruitsOnionToPlateTask:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g06
+    jobs:
+    - '7251042'
+  FruitsOrangesOnPlateTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g04
+    jobs:
+    - '7251040'
+  MustardAboveRaisinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g05
+    jobs:
+    - '7251041'
+  MustardInRightBinTask:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g11
+    jobs:
+    - '7269161'
+  OneBottleInSquarePailTask:
+    successes: 4
+    episodes: 10
+    pass: false
+    at_fallback: true
+    group: g07
+    jobs:
+    - '7251043'
+  ReorientRedMugTask:
+    successes: 5
+    episodes: 10
+    pass: false
+    at_fallback: true
+    group: g11
+    jobs:
+    - '7251078'
+    - '7269161'
+  RubiksCubeOrBananaTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g03
+    jobs:
+    - '7251039'
+  RubiksCubeTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g04
+    jobs:
+    - '7251040'
+  RubiksCubesInBinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g10
+    jobs:
+    - '7251077'
+    - '7265123'
+  SmallerObjectButterInBinTask:
+    successes: 10
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g07
+    jobs:
+    - '7251043'
+  TakeMeasuringSpoonOutTask:
+    successes: 7
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g10
+    jobs:
+    - '7251077'
+    - '7265123'
+  WoodSpatulaToBowlTask:
+    successes: 9
+    episodes: 10
+    pass: true
+    at_fallback: true
+    group: g08
+    jobs:
+    - '7251075'
+incomplete: {}
+summary:
+  tasks_scored: 23
+  tasks_passing: 19
+  tasks_at_fallback_only: 3
+  episodes: 230
+  successes: 196
+  success_rate: 0.8521739130434782

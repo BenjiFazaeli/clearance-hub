@@ -3,7 +3,7 @@
 #SBATCH -p ice-gpu,ice-bw-gpu
 #SBATCH --gres=gpu:1
 #SBATCH --constraint=gpu-l40s|gpu-a40|gpu-rtxpro-blackwell
-#SBATCH -N 1 --cpus-per-task=8 --mem=48G
+#SBATCH -N 1 --cpus-per-task=8 --mem=72G
 #SBATCH -t 01:30:00
 #SBATCH -o /storage/ice-shared/cs8803dml/project_mars_benji/logs/slurm/%x-%j.out
 # AMP1 episodes on Isaac Sim 6.0.1 with clearance state logging: the amp-split harness (coder and
