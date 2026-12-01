@@ -4,7 +4,7 @@
 
 Hub for the Clearance workspace: repo manifest, bootstrap scripts, Slurm and Hermes harness, shared agent rules, exported specifications, and the progress and decision logs.
 
-Project specs live in `docs/context/` (a tracked copy of the workspace's `docs/context/`). Read `01-project-state.md` at session start; 02 = test definitions, 03 = scoring and calibration, 04 = hooks/interfaces/assets, 05 = sprint order and acceptance checks.
+Project specs live in `docs/context/`. This tracked copy is the one that wins; the workspace's `docs/context/` is a plain copy of it. Read `01-project-state.md` at session start; 02 = test definitions, 03 = scoring and calibration, 04 = hooks/interfaces/assets, 05 = sprint order and acceptance checks.
 
 The test catalog is `catalog/tests.yaml`; read and change it through the `clearance-catalog` skill. Skills are tracked in `.claude/skills/`; run `ops/sync-skills.sh` after changing one.
 
