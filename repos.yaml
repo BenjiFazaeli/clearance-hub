@@ -2,6 +2,9 @@
 # Releases of other repos pin clearance-core by tag; clearance-core v0.0.1 is the first tag.
 # Not listed, because it is not cloned into the workspace but is the workspace itself:
 # https://github.com/BenjiFazaeli/clearance-workspace (CLAUDE.md, setup/, task-variants/, onboarding README).
+# Not listed, because bootstrap would clone it to scratch (near quota): its checkout lives on team storage at
+# $CLEARANCE_TEAM/media/clearance-videos (curated failure-episode videos, see its README).
+# https://github.com/BenjiFazaeli/clearance-videos
 owner: BenjiFazaeli
 repos:
   - name: clearance-hub

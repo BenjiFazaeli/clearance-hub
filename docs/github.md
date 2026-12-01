@@ -1,6 +1,6 @@
 # GitHub: board, milestones, sprints, discussion
 
-The eight `clearance-*` repos and `clearance-workspace` (the workspace root: `CLAUDE.md`, `setup/`, partner onboarding in its `README.md`) are private and owned by BenjiFazaeli. SummerDrinks was invited to every repo on 2026-11-17 (`clearance-workspace` on 2026-11-18) as a collaborator (write access: no settings, no access management) and is a Writer on the project, not an admin.
+The eight `clearance-*` repos, `clearance-workspace` (the workspace root: `CLAUDE.md`, `setup/`, partner onboarding in its `README.md`) and `clearance-videos` (curated videos of failed baseline episodes; its checkout is on team storage at `$CLEARANCE_TEAM/media/clearance-videos`, never on scratch) are private and owned by BenjiFazaeli. SummerDrinks was invited to every repo on 2026-11-17 (`clearance-workspace` on 2026-11-18, `clearance-videos` on 2026-11-23) as a collaborator (write access: no settings, no access management) and is a Writer on the project, not an admin.
 
 ## Where things go
 
@@ -21,7 +21,7 @@ The eight `clearance-*` repos and `clearance-workspace` (the workspace root: `CL
   - Waiting on owner: needs a human decision, merge, token or setting.
   - In review: PR open, or a result waiting for a check.
   - Done: checks pass. Closing an issue or merging a PR moves it to Done.
-- **Milestone**: the execution step from `docs/context/01-project-state.md`. The same eight milestones exist in every repo (all nine), so the board groups them across repos:
+- **Milestone**: the execution step from `docs/context/01-project-state.md`. The same eight milestones exist in every repo (all ten), so the board groups them across repos:
   1. Tests and held-out assignments
   2. Transforms and hooks
   3. Baseline filter and priority rollouts
@@ -60,7 +60,7 @@ gh pr create --base main --project "DML Fall 2026 Project" ...
 
 `main` is protected in every repo:
 - a PR is required, with no approving review needed
-- the CI job `test` must pass
+- the CI job `test` must pass (not in `clearance-workspace` and `clearance-videos`, which have no CI)
 - force pushes and branch deletion are blocked
 
 The owner, as admin, can override; collaborators cannot. Agents work on `agent/<YYYY-MM-DD>` branches and never push to `main` (`AGENTS.md`).
