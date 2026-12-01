@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Bootstrap the Clearance workspace. Idempotent.
-#   ops/bootstrap.sh                 clone missing repos, sync dev, policies, libero and serve
+#   ops/bootstrap.sh                 clone missing repos, sync dev, policies and serve
 #   ops/bootstrap.sh dev libero      clone missing repos, sync only the named envs
 #   ops/bootstrap.sh openpi          the openpi env (large; synced on demand)
 # Envs: dev (clearance-hub/envs/dev), policies (clearance-policies itself),
-#       libero (clearance-sim/envs/libero), serve (clearance-vlm/serve),
+#       libero (clearance-sim/envs/libero; retired 2026-11-17, not maintained), serve (clearance-vlm/serve),
 #       openpi (clearance-policies/envs/openpi).
 # dev holds every Clearance package except clearance-policies, with numpy>=2. This script
 # refuses to sync dev if clearance-policies, openpi-client or a numpy below 2 is in its project.
