@@ -75,7 +75,7 @@ Never edit the amp-split repository (`../amp-split`, owner's scratch), the harne
 | Run folders | `$CLEARANCE_TEAM/runs/baseline60/amp1/<profile>/<root>/<group>/` | One resumable folder per group of tasks. RoboLab skips run indices that have a results row, so a group that did not finish is submitted again and runs only what is missing. `jobs.jsonl` lists what each job added. |
 | State log | clearance-sim `adapters/robolab/amp_run.py`, `amp_trace.py`, `scripts/amp_motion_index.py` | The same log as the pi0.5 and FLUX baseline jobs (every rigid object, hold length 2 steps, L0, batch tag), plus `motion.call`: for each row the harness motion call that produced it, read from the trace's `server.execute` events and refused unless the logged actions equal the trace's. No chunk record, no noise keys, no request store: AMP1 has no policy server. |
 | Checks per job | `scripts/amp60/check_episode.py`, `scripts/amp_baseline.py profile`, clearance-sim `scripts/check_robolab_log.py --profile amp1 --batch auto` | The harness's records and traces; the profile's settings in every episode's `agent.run.begin`; each state log against RoboLab's recording. |
-| Status and table | `scripts/amp_baseline.py status\|table` | Run indices done and missing per task; the filter table pooled by run index over all groups, with each task's group and jobs (`catalog/baselines/amp1_isaac6.yaml`). No published figure exists for this configuration. |
+| Status and table | `scripts/amp_baseline.py status\|table` | Run indices done and missing per task; the filter table pooled by run index over all groups, with each task's group and jobs (`catalog/baselines/amp1_isaac6.yaml`). No published figure exists for this configuration. Built 2026-11-24: 23 of 23 tasks, 19 pass, 196 of 230 episodes succeed. |
 
 From the workspace root:
 
@@ -97,6 +97,8 @@ Rules that bind these runs:
 - The `robolab60` environment must hold a clearance-sim that has `amp_run.py`; the episode job checks this at its start. `CLEARANCE_AMP_SIM_SRC` (a `~/scratch/...` path the container sees) is for checks before the reinstall only.
 - A failed GPU job keeps its GPU up to `CLEARANCE_HOLD_FAIL_MIN` minutes (60). A retry step started from an OnDemand session needs `srun --export=ALL` and `SLURM_SUBMIT_DIR`, `TMPDIR` set explicitly: such a step otherwise arrives without PATH (job 7249592).
 - The stand-in (`stub`) is a fixed script, not a model; its episodes are never results.
+- The harness log check fails an episode whose report names key images that do not exist under those names (2 of the 230 baseline episodes). The job then holds its GPU. If the runs are complete and the profile and state log checks pass, release the hold (`rm $CLEARANCE_TEAM/runs/gpu_hold/<jobid>`) and list the episode in the table's notes (`--note`).
+- The episode job requests 72 GB: one baseline job ended OUT_OF_MEMORY at 50.3 GB (7251041, cause not found); the others peaked at 15 to 35 GB.
 - The helper scripts in `scripts/amp60/` are unchanged copies from amp-split (`PROVENANCE.md`); change them there and copy again.
 
 ## The 2026-11-17 AMP1 pilot (superseded): upstream harness, Isaac Sim 5.0, one commander
