@@ -36,13 +36,22 @@ The eight `clearance-*` repos, `clearance-workspace` (the workspace root: `CLAUD
   - P1: needed this sprint or the next.
   - P2: later.
 - **Executor**: pi0.5, MolmoAct2, FLUX 3 Action, AMP1, or all.
+- **Start date** and **Target date**: the planned window of the item. The target date matches the Schedule line of the issue, and every item on the board has both dates (set 2026-11-18). When a schedule changes, change the issue's Schedule line and these two dates together.
+
+Milestones carry due dates in every repo: 1 on 2026-11-20, 2 on 11-22, 3 on 11-27, 4, 5 and 7 on 11-28, 6 on 11-29, and 8 on 12-01. All results, the analysis and the recorded presentation are due on 2026-12-01.
 
 ## Views
 
 - **Board**: everything, in Status columns.
 - **Current sprint**: the same board, filtered to `sprint:@current`.
-- **All items**: a table showing every field. In the view menu you can group it by Repository or Milestone.
-- **Roadmap**: items laid out by sprint.
+- **All items**: a table showing every field, including the two dates. In the view menu you can group it by Repository or Milestone.
+- **Roadmap**: a timeline drawing each item from its Start date to its Target date.
+
+The API cannot change a roadmap's settings, so three are set once in the web UI, in the Roadmap view's toolbar:
+
+1. **Date fields**: choose Start date and Target date. Until this is set, the roadmap places items by Sprint (whole-week bars) or not at all.
+2. **Markers**: turn on Milestones, which draws the eight milestone due dates, and keep the Sprint iterations.
+3. Optional: **Group by** Milestone, and **Zoom** to Month. Then save the view.
 
 ## Adding items
 

@@ -48,6 +48,10 @@ One board for all ten repos: the eight `clearance-*` repos, `clearance-workspace
   with the same titles in every repo.
 - **Sprint**: one week, starting on Monday.
 - **Priority** and **Executor**.
+- **Start date** and **Target date**: the planned window of each item, taken from the
+  Schedule line of its issue. The Roadmap view draws items with these two fields.
+
+All results, the analysis and the recorded presentation are due on 2026-12-01.
 
 Discussion for every repo is in clearance-hub Discussions. How to use the board:
 `clearance-hub/docs/github.md`. Set up by `clearance-hub/scripts/gh_project_setup.py`.
@@ -80,6 +84,9 @@ SPRINT_FIELD = "Sprint"
 SPRINT_START = dt.date(2026, 11, 16)  # a Monday
 SPRINT_DAYS = 7
 SPRINT_COUNT = 8
+# Date fields the Roadmap view draws items with (start, target). The view's choice of date
+# fields is a web-UI setting (Roadmap > Date fields); the API cannot set it.
+DATE_FIELDS = ["Start date", "Target date"]
 
 MILESTONES = [
     ("1 Tests and held-out assignments", "Execution step 1: priority tests in catalog/tests.yaml, held-out fields filled by a human."),
@@ -97,8 +104,9 @@ VIEWS = [
     ("Board", "BOARD_LAYOUT", "", None),
     ("Current sprint", "BOARD_LAYOUT", "sprint:@current", None),
     ("All items", "TABLE_LAYOUT", "",
-     ["Title", "Status", "Repository", "Milestone", "Sprint", "Priority", "Executor", "Assignees"]),
-    ("Roadmap", "ROADMAP_LAYOUT", "", None),
+     ["Title", "Status", "Repository", "Milestone", "Sprint", "Priority", "Executor", "Start date",
+      "Target date", "Assignees"]),
+    ("Roadmap", "ROADMAP_LAYOUT", "", None),  # roadmap views take no visible-field list
 ]
 DEFAULT_VIEW_NAME = "View 1"  # what GitHub names the first view of a new project
 
@@ -258,6 +266,18 @@ def ensure_fields(gh: GitHub, project: dict) -> None:
                  createProjectV2Field(input: {projectId: $p, dataType: SINGLE_SELECT, name: $n, singleSelectOptions: $o}) {
                  projectV2Field { __typename } } }""",
             p=project["id"], n=name, o=option_input(options, []),
+        )
+
+    for name in DATE_FIELDS:
+        if name in fields:
+            print(f"field {name}: exists")
+            continue
+        gh.mutate(
+            f"create field {name} (date)",
+            """mutation($p: ID!, $n: String!) {
+                 createProjectV2Field(input: {projectId: $p, dataType: DATE, name: $n}) {
+                 projectV2Field { __typename } } }""",
+            p=project["id"], n=name,
         )
 
     if SPRINT_FIELD in fields:
