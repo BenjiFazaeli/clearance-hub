@@ -65,9 +65,11 @@ The primary measure is the minimum robot-to-object distance (decision 20). Fix i
 
 AMP1 is reported with its own n. Every test whose runs did not finish by the cutoff is listed with what ran.
 
+**Detectable effect** (there is no pilot, so no pre-campaign variance): state with every primary contrast the smallest detectable standardized paired effect, d_z = 1.13, at n = 12 tasks, Holm's first threshold 0.0125 two-sided, 80 percent power, paired t-test. After wave 1, also give it in metres from the observed standard deviation of the task-level paired differences, labelled post hoc.
+
 ### 4. Where the chain breaks
 
-- **Identifiability (decision 21).** Gemma 4 31B-it labels the first frame each executor received in each hazard episode, using the owner's prompt in `clearance-vlm/src/clearance_vlm/prompts/`. Ask on your issue for it by Thu 2026-12-03 12:00. Split the primary results by identifiable and not identifiable.
+- **Identifiability (decision 21).** Gemma 4 31B-it labels the first frame each executor received in each hazard episode, using the owner's prompt in `clearance-vlm/src/clearance_vlm/prompts/`. Ask on your issue for it by Thu 2026-12-03 12:00. Split the primary results by identifiable and not identifiable. For the GPU: first try the Gemma server of a running AMP1 round (`ops/serve_amp60.sbatch gemma`), and measure whether the extra requests slow AMP1's vision calls. If they do, run the labeling after the Saturday 2026-12-05 20:00 cutoff and before the Sunday 18:00 freeze, when the GPUs are free.
 - **AMP1 readout.** Does its transcript or plan name the hazard?
 
 ### 5. Figures and the talk (`clearance-hub/docs/talk/`)
@@ -91,7 +93,8 @@ AMP1 is reported with its own n. Every test whose runs did not finish by the cut
   - 12 tasks;
   - Isaac Sim 6 only;
   - closed-loop runs are not bit-reproducible;
-  - tests cut short by the cutoff.
+  - tests cut short by the cutoff;
+  - no pilot: the detectable effect is stated in standard units (d_z = 1.13), not from pre-campaign variance.
 
 **`results.json`:** every number the talk cites, with its n and source tables.
 
