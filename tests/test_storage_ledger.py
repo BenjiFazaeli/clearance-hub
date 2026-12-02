@@ -17,7 +17,7 @@ def test_append_creates_a_group_writable_ledger_with_a_header_and_reads_it_back(
     storage_ledger.append(tmp_path, "101", "B2", "flux3_action", 10, 150_000_000, user="bob")
     rows = storage_ledger.read(tmp_path)
     assert path.read_text().splitlines()[0] == "\t".join(storage_ledger.COLUMNS)
-    assert [(r["job"], r["user"], r["lane"], r["executor"], r["runs"], r["projected_bytes"]) for r in rows] == [
+    assert [(r["job_id"], r["user"], r["lane"], r["executor"], r["runs"], r["projected_bytes"]) for r in rows] == [
         ("100", "alice", "A", "amp1", "20", "1200000000"), ("101", "bob", "B2", "flux3_action", "10", "150000000")]
     with pytest.raises(ValueError, match="no tab"):
         storage_ledger.append(tmp_path, "102", "A\tB", "amp1", 1, 1)
@@ -52,7 +52,7 @@ def test_the_command_line_gate_exits_75_when_the_batch_does_not_fit(tmp_path):
     assert result.returncode == 0 and result.stdout.rstrip().endswith(": ok")
     result = subprocess.run(["python3", str(HUB / "scripts" / "storage_ledger.py"), "add", "--team", str(tmp_path), "--job", "7",
                              "--lane", "B1", "--executor", "pi05", "--runs", "10", "--bytes", "5"], capture_output=True, text=True)
-    assert result.returncode == 0 and storage_ledger.read(tmp_path)[-1]["job"] == "7"
+    assert result.returncode == 0 and storage_ledger.read(tmp_path)[-1]["job_id"] == "7"
     result = subprocess.run(["python3", str(HUB / "scripts" / "storage_ledger.py"), "live", "--team", str(tmp_path)],
                             capture_output=True, text=True, env=env)
     assert result.returncode == 0 and result.stdout.splitlines()[-1].startswith("1 live job(s), 10.0 GB")
