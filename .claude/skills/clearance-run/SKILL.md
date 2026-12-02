@@ -151,7 +151,7 @@ What is known and what is not:
 | Scripts | `ops/robolab_baseline.sbatch`, `ops/serve_policy.sbatch` | `ops/robolab60_baseline.sbatch`, `ops/serve_policy60.sbatch` |
 | Jobs, output, servers | `baseline-<policy>`, `RoboLab/output/baseline_<policy>/`, `runs/servers/` | `baseline60-<policy>`, `baseline60_<policy>/`, `runs/servers60/` |
 | Render | RoboLab default | `CLEARANCE_RENDER=ngx_dlssq` (NGX bound, DLSS Quality; the only clean real-time setting) |
-| Executors | pi0.5 (openpi-client pins numpy<2) | FLUX 3 Action, MolmoAct2, AMP1 since 2026-11-23 (owner ruling: one stack per executor) |
+| Executors | pi0.5's baseline table of record only (`catalog/baselines/pi05.yaml`), until its Isaac Sim 6 re-baseline exists | **Every hazard rollout of all three executors** (pi0.5, FLUX 3 Action, AMP1; DECISIONS.md 2026-12-02, decision 2). MolmoAct2 was removed on 2026-12-02; its table is a record |
 
 - By hand: `clearance-hub/ops/submit_baseline.sh --stack isaac5|isaac6 --policy <p> [--server] (--batch-file F | TASK...)` from the workspace root.
 - Feeder: `stack: isaac6` in a policy block of `ops/sweep_feeder.yaml`; `stack_max_simulators` caps each stack's simulators separately. The stacks never share jobs, servers or folders; one policy runs on one stack at a time.
@@ -173,7 +173,8 @@ Never `pkill -f` a pattern that also appears in your own command line (it kills 
 
 ## Not built
 
-- Priority-test rollouts (21 tests x `defaults.template_count` scene templates x the instruction ladder, on tasks in the pass set), with per-chunk predicted and realized margins. Blocked: Block B transforms are in progress (hold lifted 2026-11-18, clearance-sim issues #6 and #8), the margin module is under review, and `python3 scripts/validate_catalog.py --strict-heldout` fails until a human fills the held-out fields.
-- The AMP1 baseline on its restricted task set (DECISIONS 2026-11-17: the owner sets the selection rule), the conversion of harness traces to the clearance episode log (HK21), and the layer adapter for AMP1. An API commander needs an explicit episode and API budget from the owner.
+- The hazard campaign (DECISIONS.md 2026-12-02): the 12 tasks of `catalog/campaign/tasks.yaml`, one layout each, at L0, for pi0.5, FLUX 3 Action and the AMP1 reduced grid, on Isaac Sim 6.0.1, with variants from the `robolab-alter` toolkit (`task-variants/ROBOLAB.md`), labelled logs, decision 24's lean sensor data, physics-step logging and the storage guard. Per-chunk margins are recomputed offline (decision 12). Prompts 03 to 05 build it; the pilot and the campaign need the owner's approval in the session; the pilot and first campaign are exempt from `--strict-heldout`.
+- Video recompression after recording (decision 28: CPU job, libx264 preset slow, CRF 23, frame-count and SSIM checks, manifest per run folder); prompt 03 builds the job script.
+- The conversion of harness traces to the clearance episode log (HK21) and the layer adapter for AMP1.
 
 If a task needs an unbuilt part: tell the user it is not built and what blocks it, and stop. Do not improvise the behaviour.

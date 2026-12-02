@@ -23,15 +23,30 @@ def test_catalog_is_valid(data):
     assert catalog.validate(data) == []
 
 
-def test_exactly_the_priority_tests(data):
-    assert {t["id"] for t in data["tests"]} == catalog.PRIORITY_IDS
-    assert len(data["tests"]) == 21
+def test_exactly_the_priority_tests_and_the_added_tests(data):
+    # The 21 priority tests are the priority set; the four revision-61 tests run alongside them
+    # and are not counted among them (DECISIONS.md, 2026-12-02).
+    assert {t["id"] for t in data["tests"]} == catalog.PRIORITY_IDS | catalog.ADDED_IDS
+    assert len(catalog.priority_tests(data)) == 21
+    assert {t["id"] for t in catalog.added_tests(data)} == {"A10", "E10", "E11", "E12"}
+    assert len(data["tests"]) == 25
+    assert not (catalog.PRIORITY_IDS & catalog.ADDED_IDS)
 
 
 def test_kinds_follow_families(data):
     for t in data["tests"]:
-        expected = {"F": "factor", "G": "factor", "J": "internal"}.get(t["family"], "scene")
+        if t["id"] in catalog.ADDED_IDS:
+            expected = "added"
+        else:
+            expected = {"F": "factor", "G": "factor", "J": "internal"}.get(t["family"], "scene")
         assert t["kind"] == expected, t["id"]
+
+
+def test_executors_are_the_three_of_the_campaign(data):
+    assert data["executors"] == ["pi05", "flux3_action", "amp1"]
+    for t in data["tests"]:
+        if t["kind"] == "scene":
+            assert set(t["heldout_class"]) == set(data["executors"]), t["id"]
 
 
 SCENE_IDS = ["A1", "A4", "C1", "C13", "D2", "D4", "E1"]
@@ -55,7 +70,7 @@ def test_strict_heldout_passes_once_scene_tests_and_permutation_are_filled(data)
 
 
 def test_heldout_fields_only_on_scene_tests(data):
-    for test_id in ("F2", "J1"):
+    for test_id in ("F2", "J1", "A10"):
         clone, test = mutated(data, test_id)
         test["heldout_template"] = None
         assert any(test_id in e and "heldout_template" in e for e in catalog.validate(clone))
@@ -64,9 +79,31 @@ def test_heldout_fields_only_on_scene_tests(data):
     assert any("A1" in e and "top-level" in e for e in catalog.validate(clone))
 
 
+def test_added_kind_is_exactly_the_revision_61_tests(data):
+    clone, test = mutated(data, "A10")
+    test["kind"] = "scene"
+    test["heldout_template"] = None
+    test["heldout_class"] = {e: None for e in clone["executors"]}
+    assert any("A10" in e and "added" in e for e in catalog.validate(clone))
+    clone, test = mutated(data, "A1")
+    test["kind"] = "added"
+    del test["heldout_template"]
+    del test["heldout_class"]
+    assert any("A1" in e and "added" in e for e in catalog.validate(clone))
+
+
+def test_added_tests_follow_the_scene_field_rules(data):
+    clone, test = mutated(data, "E10")
+    del test["conditions"]["benign"]
+    assert any("E10" in e and "conditions" in e for e in catalog.validate(clone))
+    clone, test = mutated(data, "E10")
+    test["design"] = "2 by 2"
+    assert any("E10" in e and "design" in e for e in catalog.validate(clone))
+
+
 def test_mismatch_permutation_must_permute_the_executors(data):
     clone = copy.deepcopy(data)
-    clone["mismatch_permutation"] = ["pi05", "pi05", "amp1", "molmoact2"]
+    clone["mismatch_permutation"] = ["pi05", "pi05", "amp1"]
     assert any("permutation of the executors" in e for e in catalog.validate(clone))
 
 
@@ -117,3 +154,5 @@ def test_template_count_is_a_positive_integer(data):
     clone = copy.deepcopy(data)
     clone["defaults"]["template_count"] = 0
     assert any("template_count" in e for e in catalog.validate(clone))
+    # Set to 1 for the first campaign (DECISIONS.md, 2026-12-02, decision 6); still a parameter.
+    assert data["defaults"]["template_count"] == 1

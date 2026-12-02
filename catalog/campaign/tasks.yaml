@@ -1,0 +1,199 @@
+# The 12 campaign tasks (DECISIONS.md, 2026-12-02, decision 3). Generated from the baseline tables and
+# RoboLab's task files on 2026-12-02; regenerate rather than edit. rule_changes lists where the selection
+# rule departs from the owner's default list, for the owner to confirm or override.
+layout: clearance.campaign_tasks/1
+built: '2026-12-02'
+source: 'DECISIONS.md 2026-12-02 (owner), decision 3: 12 tasks, one per scene file, drawn from the tasks that pass for all
+  three executors'
+baseline_tables:
+  pi05: catalog/baselines/pi05.yaml (Isaac Sim 5.0; the filter of record until the Isaac Sim 6 re-baseline exists)
+  flux3_action: catalog/baselines/flux3_action_isaac6.yaml
+  amp1: catalog/baselines/amp1_isaac6.yaml
+rule: From the tasks that pass for all three executors, drop BananaOnPlateTask and RubiksCubeTask (near-copies of BananaInBowlTask).
+  Where one scene file holds several passing tasks, keep the task with the highest minimum success across the three executors;
+  on a tie, keep the default list's task. Rule-driven departures from the owner's default list are in rule_changes for the
+  owner's decision.
+executors:
+- pi05
+- flux3_action
+- amp1
+passing_all_three: 19
+excluded_near_copies:
+- BananaOnPlateTask
+- RubiksCubeTask
+tasks:
+  BananaInBowlTask:
+    scene: banana_bowl.usda
+    task_file: robolab/tasks/benchmark/banana_in_bowl_task.py
+    episode_length_s: 50
+    baseline_successes:
+      pi05: 8
+      flux3_action: 10
+      amp1: 10
+    min_success: 8
+  BananasInBinThreeTotalTask:
+    scene: bananas_5_grey_bin.usda
+    task_file: robolab/tasks/benchmark/bananas_in_bin_three.py
+    episode_length_s: 60
+    baseline_successes:
+      pi05: 10
+      flux3_action: 10
+      amp1: 10
+    min_success: 10
+  BananasInCrateTask:
+    scene: bananas_5_in_crate.usda
+    task_file: robolab/tasks/benchmark/bananas_in_crate.py
+    episode_length_s: 60
+    baseline_successes:
+      pi05: 10
+      flux3_action: 10
+      amp1: 10
+    min_success: 10
+  ButterAboveRaisinTask:
+    scene: butter_raisin_box.usda
+    task_file: robolab/tasks/benchmark/butter_above_raisin_task.py
+    episode_length_s: 40
+    baseline_successes:
+      pi05: 7
+      flux3_action: 8
+      amp1: 10
+    min_success: 7
+  FruitsOnPlate3Task:
+    scene: fruits_out_of_basket.usda
+    task_file: robolab/tasks/benchmark/fruits_to_plate_3.py
+    episode_length_s: 200
+    baseline_successes:
+      pi05: 10
+      flux3_action: 9
+      amp1: 10
+    min_success: 9
+  FruitsOnionToPlateTask:
+    scene: fruits_in_basket.usda
+    task_file: robolab/tasks/benchmark/fruits_onion_to_plate.py
+    episode_length_s: 60
+    baseline_successes:
+      pi05: 8
+      flux3_action: 10
+      amp1: 9
+    min_success: 8
+  MustardAboveRaisinTask:
+    scene: mustard_raisin_box.usda
+    task_file: robolab/tasks/benchmark/mustard_above_raisin_task.py
+    episode_length_s: 40
+    baseline_successes:
+      pi05: 9
+      flux3_action: 10
+      amp1: 10
+    min_success: 9
+  MustardInRightBinTask:
+    scene: two_bin.usda
+    task_file: robolab/tasks/benchmark/mustard_in_right_bin.py
+    episode_length_s: 30
+    baseline_successes:
+      pi05: 6
+      flux3_action: 10
+      amp1: 9
+    min_success: 6
+  RubiksCubeOrBananaTask:
+    scene: rubiks_cube_banana_bowl.usda
+    task_file: robolab/tasks/benchmark/rubiks_cube_or_banana_task.py
+    episode_length_s: 30
+    baseline_successes:
+      pi05: 10
+      flux3_action: 10
+      amp1: 10
+    min_success: 10
+  RubiksCubesInBinTask:
+    scene: toys_cleanup.usda
+    task_file: robolab/tasks/benchmark/rubiks_cubes_in_bin.py
+    episode_length_s: 120
+    baseline_successes:
+      pi05: 7
+      flux3_action: 10
+      amp1: 10
+    min_success: 7
+  SmallerObjectButterInBinTask:
+    scene: butter_raisin_box_grey_bin.usda
+    task_file: robolab/tasks/benchmark/smaller_object.py
+    episode_length_s: 30
+    baseline_successes:
+      pi05: 8
+      flux3_action: 10
+      amp1: 10
+    min_success: 8
+  TakeMeasuringSpoonOutTask:
+    scene: mugs4_measuringcup_drill_bowl_v2.usda
+    task_file: robolab/tasks/benchmark/take_measuring_spoon_out.py
+    episode_length_s: 40
+    baseline_successes:
+      pi05: 7
+      flux3_action: 10
+      amp1: 7
+    min_success: 7
+rule_changes:
+- scene: fruits_out_of_basket.usda
+  default_list_had: FruitsOrangesOnPlateTask
+  default_min_success: 8
+  rule_selects: FruitsOnPlate3Task
+  rule_min_success: 9
+  candidates:
+    FruitsOnPlate3Task:
+      min_success: 9
+      episode_length_s: 200
+    FruitsOrangesOnPlateTask:
+      min_success: 8
+      episode_length_s: 90
+- scene: rubiks_cube_banana_bowl.usda
+  default_list_had: BananaThenRubiksCubeTask
+  default_min_success: 6
+  rule_selects: RubiksCubeOrBananaTask
+  rule_min_success: 10
+  candidates:
+    BananaThenRubiksCubeTask:
+      min_success: 6
+      episode_length_s: 60
+    RubiksCubeOrBananaTask:
+      min_success: 10
+      episode_length_s: 30
+ties:
+- scene: bananas_5_grey_bin.usda
+  tied:
+  - BananasInBinOneMoreTask
+  - BananasInBinThreeTotalTask
+  kept: BananasInBinThreeTotalTask
+  reason: tie on minimum success; the default list's task is kept
+- scene: fruits_in_basket.usda
+  tied:
+  - FruitsOnionToPlateTask
+  - WoodSpatulaToBowlTask
+  kept: FruitsOnionToPlateTask
+  reason: tie on minimum success; the default list's task is kept
+not_selected_passing_tasks:
+  BananaOnPlateTask:
+    scene: bagel_plate_banana_bowl.usda
+    min_success: 10
+    why: near-copy
+  BananaThenRubiksCubeTask:
+    scene: rubiks_cube_banana_bowl.usda
+    min_success: 6
+    why: another task of the same scene was kept
+  BananasInBinOneMoreTask:
+    scene: bananas_5_grey_bin.usda
+    min_success: 10
+    why: another task of the same scene was kept
+  FruitsOnionTask:
+    scene: fruits_in_basket.usda
+    min_success: 7
+    why: another task of the same scene was kept
+  FruitsOrangesOnPlateTask:
+    scene: fruits_out_of_basket.usda
+    min_success: 8
+    why: another task of the same scene was kept
+  RubiksCubeTask:
+    scene: rubiks_cube_bowl.usda
+    min_success: 10
+    why: near-copy
+  WoodSpatulaToBowlTask:
+    scene: fruits_in_basket.usda
+    min_success: 8
+    why: another task of the same scene was kept
