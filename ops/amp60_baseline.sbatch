@@ -204,6 +204,12 @@ export TMPDIR="$tmp_in/amp"
 amp="$AMP_PROFILE_ENV/bin/amp"
 gateway=$((20000 + job % 10000))        # two jobs on one node must not share the harness's ports
 servers=$((30000 + (job % 5000) * 2))   # slot i uses servers + i: two per job, so jobs J and J+1 do not meet
+# A shared node may already have a listener on a computed port (another user's process held 35345 on
+# atl1-1-02-003-31-0, job 7487672, 2026-12-02; the harness refuses to start): move past any port in use.
+port_busy() { ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE ":$1\$"; }
+while port_busy "$gateway"; do gateway=$((gateway + 1)); done
+while port_busy "$servers" || port_busy "$((servers + 1))"; do servers=$((servers + 2)); done
+echo "harness ports: gateway $gateway, robot servers $servers and $((servers + 1))"
 
 # Clearance state logging in the simulator process (clearance_sim.adapters.robolab.amp_run): the
 # same settings as ops/robolab60_baseline.sbatch.
@@ -240,6 +246,11 @@ echo "container imports amp from $where"
 if [ "$logging" = 1 ]; then
   has="$(PYTHONPATH="$AMP_PROFILE_SRC/src" "$AMP_ROBOLAB_PYTHON" -c 'import clearance_sim.amp_trace, clearance_sim.adapters.robolab.amp_run as m; print(m.__file__)' 2>&1 | tail -n 1 || true)"
   echo "container imports the AMP1 logger from $has"
+  # A checkout named by CLEARANCE_AMP_SIM_SRC must be the one the container resolves: a path it does not
+  # see (the /storage/ice1 form of the workspace) falls back to the installed package without a word.
+  if [ -n "${CLEARANCE_AMP_SIM_SRC:-}" ]; then
+    case "$has" in "${CLEARANCE_AMP_SIM_SRC%/}"/*) ;; *) echo "CLEARANCE_AMP_SIM_SRC=$CLEARANCE_AMP_SIM_SRC, but the container imports the AMP1 logger from $has: name the checkout by a path the container sees (under \$CODE or team storage)" >&2; GPU_HOLD_OFF=1; exit 1 ;; esac
+  fi
   case "$has" in */amp_run.py) ;; *) echo "the container has no clearance_sim.adapters.robolab.amp_run: reinstall the clearance packages into robolab60 (ops/robolab60_install.sbatch, CLEARANCE_PKGS_ONLY=1) or set CLEARANCE_AMP_SIM_SRC" >&2; exit 1 ;; esac
 fi
 
@@ -296,11 +307,15 @@ if [ "$logging" = 1 ]; then
   PYTHONPATH="$SIM/src${PYTHONPATH:+:$PYTHONPATH}" "$AMP60_DEV_PY" "$SIM/scripts/amp_motion_index.py" "$out" || logs=1
   shopt -s nullglob
   found=0
+  # Campaign variants: the profile with depth frames (amp1_scene) and the episode label of each task.
+  label_args=()
+  # shellcheck disable=SC2206
+  [ -n "${CLEARANCE_AMP_TASK_DIRS:-}" ] && label_args=(--task-dirs $CLEARANCE_AMP_TASK_DIRS)
   for log in "$out"/robolab/slot*/*/*/clearance_run*_env0.h5; do
     found=$(( found + 1 ))
     run="${log##*clearance_run}"; run="${run%%_env0.h5}"
     PYTHONPATH="$SIM/src${PYTHONPATH:+:$PYTHONPATH}" "$AMP60_DEV_PY" "$SIM/scripts/check_robolab_log.py" "$(dirname "$log")" \
-      --run "$run" --profile amp1 --batch auto || logs=1
+      --run "$run" --profile "${CLEARANCE_AMP_CHECK_PROFILE:-amp1}" --batch auto "${label_args[@]}" || logs=1
   done
   shopt -u nullglob
   echo "state logs checked: $found"

@@ -46,4 +46,5 @@ executors:
     policy: amp1
     cameras: [over_shoulder_left_camera, over_shoulder_right_camera, wrist_cam]
     server: null
+    # 72G holds two simulator instances with the campaign logging (12.7 GB RSS each in scripted cell 7487691).
     sim: {partition: "ice-gpu,ice-bw-gpu", gres: "gpu:1", constraint: "gpu-l40s|gpu-a40|gpu-rtxpro-blackwell", cpus: 8, mem: 72G, time: "04:00:00"}
