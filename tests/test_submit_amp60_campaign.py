@@ -26,8 +26,11 @@ def submit_amp(tmp_path, *args, stand_in=True):
     if stand_in:
         env["CLEARANCE_SUBMIT_AMP60"] = str(launcher)
     (tmp_path / "team").mkdir(exist_ok=True)
-    return subprocess.run(["bash", str(HUB / "ops" / "submit_amp60_campaign.sh"), *args], cwd=tmp_path, env=env,
-                          capture_output=True, text=True)
+    # The run config with a storage floor of 0: the dry run must not depend on the free space of the test machine.
+    config = tmp_path / "campaign60.yaml"
+    config.write_text((HUB / "ops" / "campaign60.yaml").read_text().replace("floor_free_gb: 100", "floor_free_gb: 0"))
+    return subprocess.run(["bash", str(HUB / "ops" / "submit_amp60_campaign.sh"), "--config", str(config), *args],
+                          cwd=tmp_path, env=env, capture_output=True, text=True)
 
 
 def test_amp_campaign_round_hands_the_variant_settings_to_the_harness_launcher(tmp_path):
