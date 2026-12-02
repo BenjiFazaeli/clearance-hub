@@ -50,7 +50,7 @@ def find_ffmpeg(explicit: str | None = None) -> str | None:
     """An ffmpeg binary: the one given, the team environment's static binary, or one on PATH."""
     if explicit:
         return explicit if os.access(explicit, os.X_OK) else None
-    team = os.environ.get("CLEARANCE_TEAM")
+    team = os.environ.get("CLEARANCE_TEAM") or os.environ.get("TEAM")   # setup/env.sh sets TEAM, ops/env.sh CLEARANCE_TEAM
     if team and os.access(os.path.join(team, TEAM_FFMPEG), os.X_OK):
         return os.path.join(team, TEAM_FFMPEG)
     return shutil.which("ffmpeg")

@@ -13,6 +13,8 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?submit from the workspace root}"
 # shellcheck source=/dev/null
 source setup/env.sh
+# shellcheck source=/dev/null
+source clearance-hub/ops/env.sh   # CLEARANCE_TEAM, for the team environment's ffmpeg (job 7487524 found none without it)
 dev="$ENVS/clearance-$USER/dev/bin/python"
 [ -x "$dev" ] || dev=python3
 [ $# -gt 0 ] || { echo "name at least one run folder" >&2; exit 64; }

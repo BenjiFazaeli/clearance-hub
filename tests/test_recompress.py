@@ -112,3 +112,16 @@ def test_the_command_line_reports_and_writes_json(tmp_path):
     assert "2 video(s) considered" in result.stdout
     assert json.load(open(out))[0]["considered"] == 2
     assert not (folder / recompress.MANIFEST).exists()
+
+
+def test_find_ffmpeg_accepts_either_team_variable(tmp_path, monkeypatch):
+    binary = tmp_path / recompress.TEAM_FFMPEG
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n")
+    binary.chmod(0o755)
+    monkeypatch.delenv("CLEARANCE_TEAM", raising=False)
+    monkeypatch.setenv("TEAM", str(tmp_path))
+    assert recompress.find_ffmpeg() == str(binary)
+    monkeypatch.delenv("TEAM")
+    monkeypatch.setenv("CLEARANCE_TEAM", str(tmp_path))
+    assert recompress.find_ffmpeg() == str(binary)
