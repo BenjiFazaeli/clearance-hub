@@ -1,5 +1,7 @@
 # Lane B2: every pi0.5 and FLUX 3 Action run (SummerDrinks, session 2)
 
+> Read the addendum v3 and the owner's `DECISION:` comments on #61 first; where they differ from this prompt, they win.
+
 You are working in SummerDrinks's Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). Session B1 uses the main checkouts, so this session works in worktrees under `$CLEARANCE_TEAM/cache/$USER/wt/B2/`, with `CLEARANCE_ENVS_OVERRIDE` set to a throwaway directory for tests. Job scripts and inputs must be on scratch or team storage, never in `/tmp`.
 
 The rules in `CLAUDE.md`, `clearance-hub/agents/SHARED_RULES.md` and `clearance-hub/docs/tandem.md` apply. If `docs/tandem.md` is only on branch `agent/2026-12-02-T-tandem` so far, read it there. The 2026-12-02 (owner) entries of `clearance-hub/DECISIONS.md` define the scope. Prompts 03 (steps 1 to 5) and 05 in `clearance-hub/docs/spec/` describe the runs.
