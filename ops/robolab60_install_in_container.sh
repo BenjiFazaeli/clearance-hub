@@ -7,7 +7,8 @@
 # Differences from robolab_install_in_container.sh: Python 3.12, extra isaac60, no
 # openpi-client (FLUX 3 Action and MolmoAct2 do not use it; it pins numpy<2), and
 # clearance-core/sim installed NON-editable from the submitting user's workspace checkouts,
-# $CODE/clearance-{core,sim} (override: CLEARANCE_CORE60, CLEARANCE_SIM60).
+# $CODE/clearance-{core,sim} (override: CLEARANCE_CORE60, CLEARANCE_SIM60, passed in by
+# ops/robolab60_install.sbatch; see its header).
 #
 # Why non-editable: this env is shared, and an editable install puts one source path on every
 # user's sys.path; a path in one user's scratch is unreadable to the other (scratch is 700).
@@ -34,10 +35,19 @@ export UV_PROJECT_ENVIRONMENT="$ENVS/robolab60"
 python="$ENVS/python/uv/cpython-3.12.15-linux-x86_64-gnu/bin/python3.12"
 sim_src="${CLEARANCE_SIM60:-$CODE/clearance-sim}"
 core_src="${CLEARANCE_CORE60:-$CODE/clearance-core}"
+record="$UV_PROJECT_ENVIRONMENT/clearance-install.txt"
+if [ "${CLEARANCE_PKGS:-1}" = 1 ]; then
+  # Read both commits before installing anything: a source whose git directory the container cannot
+  # read stops the job here instead of leaving an empty commit in the record.
+  core_rev=$(git -C "$core_src" rev-parse HEAD) || { echo "cannot read the commit of $core_src inside the container" >&2; exit 64; }
+  sim_rev=$(git -C "$sim_src" rev-parse HEAD) || { echo "cannot read the commit of $sim_src inside the container" >&2; exit 64; }
+fi
 
 cd "$EXT/RoboLab"
 echo "RoboLab $(git rev-parse HEAD), $(uv --version), glibc $(ldd --version | head -n 1 | awk '{print $NF}'), cache $UV_CACHE_DIR"
-echo "clearance-sim from $sim_src ($(git -C "$sim_src" rev-parse --short HEAD)), clearance-core from $core_src ($(git -C "$core_src" rev-parse --short HEAD))"
+if [ "${CLEARANCE_PKGS:-1}" = 1 ]; then
+  echo "clearance-sim from $sim_src (${sim_rev:0:7}), clearance-core from $core_src (${core_rev:0:7})"
+fi
 if [ "${CLEARANCE_PKGS_ONLY:-0}" != 1 ]; then
   [ -x "$UV_PROJECT_ENVIRONMENT/bin/python" ] || uv venv --python "$python" "$UV_PROJECT_ENVIRONMENT"
   GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --python "$python" --extra isaac60 --extra test
@@ -45,11 +55,13 @@ fi
 if [ "${CLEARANCE_PKGS:-1}" = 1 ]; then
   uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" --no-deps \
     --reinstall-package clearance-core --reinstall-package clearance-sim "$core_src" "$sim_src"
+  kept=$(grep '^openpi-client ' "$record" 2>/dev/null || true)   # an earlier openpi-client install stays recorded
   {
     echo "installed $(date -u +%FT%TZ) by $USER"
-    echo "clearance-core $(git -C "$core_src" rev-parse HEAD) from $core_src"
-    echo "clearance-sim $(git -C "$sim_src" rev-parse HEAD) from $sim_src"
-  } > "$UV_PROJECT_ENVIRONMENT/clearance-install.txt"
+    echo "clearance-core $core_rev from $core_src"
+    echo "clearance-sim $sim_rev from $sim_src"
+    if [ -n "$kept" ]; then echo "$kept"; fi
+  } > "$record"
 else
   echo "CLEARANCE_PKGS=0: the clearance packages are left as installed"
 fi
@@ -70,7 +82,7 @@ back = msgpack_numpy.unpackb(packer.pack(sample))
 assert (back["a"] == sample["a"]).all() and back["s"] == "text"
 print("openpi-client imports and packs arrays with numpy", numpy.__version__)'
   echo "openpi-client $(git -C "$EXT/openpi" rev-parse --short HEAD) from $EXT/openpi/packages/openpi-client, installed $(date -u +%FT%TZ) by $USER" \
-    >> "$UV_PROJECT_ENVIRONMENT/clearance-install.txt"
+    >> "$record"
 fi
 if [ "${CLEARANCE_PKGS_ONLY:-0}" != 1 ]; then
   # RoboLab's websocket transport (the FLUX 3 Action client, policies/cosmos3) imports websockets,
