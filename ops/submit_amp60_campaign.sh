@@ -88,7 +88,9 @@ export CLEARANCE_AMP_DEPTH_CAMERAS="$CFG_CAMERAS"
 export CLEARANCE_AMP_RESEED=1
 export CLEARANCE_AMP_CHECK_PROFILE=amp1_scene
 export CLEARANCE_AMP_INSTR_LEVEL="$CFG_INSTR_LEVEL"
-[ "$source_mode" = checkout ] && export CLEARANCE_AMP_SIM_SRC="$hub/../clearance-sim/src"
+# The checkout is named through $CODE (setup/env.sh), the form the Isaac container binds; the resolved
+# /storage/ice1 path of $hub is not visible inside it and Python would fall back to the installed package.
+[ "$source_mode" = checkout ] && export CLEARANCE_AMP_SIM_SRC="${CODE:-$hub/..}/clearance-sim/src"
 echo "campaign variants: template $template, task folders ${dirs[*]}, cameras [$CFG_CAMERAS] (visibility and depth), reseed, log check profile amp1_scene, clearance_sim $source_mode; $runs run(s) per task, ${#tasks[@]} task(s) in ${#groups[@]} group(s)" >&2
 launcher="${CLEARANCE_SUBMIT_AMP60:-$hub/ops/submit_amp60.sh}"   # tests substitute a stand-in
 exec "$launcher" --root "$root" --runs "$runs" "${pass[@]}" "${groups[@]}"

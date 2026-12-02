@@ -27,7 +27,17 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$here/../../setup/env.sh"
 env_dir="${CLEARANCE_AMP_ROBOLAB_ENV:?set by ops/amp60_baseline.sbatch from the profile}"
 
-[ -z "${CLEARANCE_AMP_SIM_SRC:-}" ] || export PYTHONPATH="$CLEARANCE_AMP_SIM_SRC${PYTHONPATH:+:$PYTHONPATH}"
+if [ -n "${CLEARANCE_AMP_SIM_SRC:-}" ]; then
+  # The container binds the workspace under $CODE (the /home/hice1/<user>/scratch form); the resolved
+  # /storage/ice1 path is not bound, so a source folder named that way is unseen inside and Python
+  # falls back to the installed clearance_sim without a word (stub round 7487672, 2026-12-02).
+  real_code="$(readlink -f "$CODE")"
+  case "$CLEARANCE_AMP_SIM_SRC" in
+    "$real_code"/*) [ "$real_code" = "$CODE" ] || CLEARANCE_AMP_SIM_SRC="$CODE/${CLEARANCE_AMP_SIM_SRC#"$real_code"/}" ;;
+  esac
+  export CLEARANCE_AMP_SIM_SRC
+  export PYTHONPATH="$CLEARANCE_AMP_SIM_SRC${PYTHONPATH:+:$PYTHONPATH}"
+fi
 for name in PYTHONPATH CUDA_DEVICE_ORDER CUDA_VISIBLE_DEVICES $(compgen -e | grep -E '^(AMP_|CLEARANCE_AMP_)' || true); do
   [ -n "${!name:-}" ] && export "APPTAINERENV_$name=${!name}"
 done
