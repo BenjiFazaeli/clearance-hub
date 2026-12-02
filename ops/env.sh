@@ -71,7 +71,8 @@ esac
 # bootstrap.sh refuses their names, so `uv sync` never rewrites them:
 #   robolab      Python 3.11  RoboLab, Isaac Sim 5.0, Isaac Lab 2.2.0
 #   molmospaces  Python 3.11  MolmoSpaces (MuJoCo) + openpi-client
-#   simevals     Python 3.11  DROID sim-evals, used inside the Isaac Sim 5.0.0 image
+#   simevals     Python 3.11  DROID sim-evals, used inside the Isaac Sim 5.0.0 image (deleted 2026-12-02;
+#                setup/setup_simevals_in_container.sh in clearance-workspace rebuilds it)
 #   molmoact2    Python 3.11  MolmoAct2 policy server (torch 2.11), ops/molmoact2_install.sbatch
 #   flux3        Python 3.12  FLUX 3 Action policy server (torch 2.10), ops/flux3_install.sbatch
 #   libero_team  Python 3.8   upstream LIBERO                              dir: libero
