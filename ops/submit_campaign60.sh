@@ -95,7 +95,8 @@ done
 run() { if [ "$submit" = 1 ]; then "$@"; else echo "$*" >&2; echo "DRYRUN"; fi; }
 # The shared storage ledger: this batch against the floor, with every user's live commitments.
 batch_bytes=$(python3 -c 'import sys; print(int(round(float(sys.argv[1]) * 1024 * 1024 * int(sys.argv[2]) * int(sys.argv[3]))))' "$CFG_BYTES_PER_EPISODE_MB" "$episodes" "$#")
-"$dev" "$hub/scripts/storage_ledger.py" gate --team "$T" --batch-bytes "$batch_bytes" --floor-gb "$CFG_FLOOR_FREE_GB" || { echo "REFUSED (storage ledger): nothing submitted" >&2; exit 75; }
+# CLEARANCE_LEDGER_FLOOR_GB overrides the run config's floor (a dry run on a small disk, such as the CI runner).
+"$dev" "$hub/scripts/storage_ledger.py" gate --team "$T" --batch-bytes "$batch_bytes" --floor-gb "${CLEARANCE_LEDGER_FLOOR_GB:-$CFG_FLOOR_FREE_GB}" || { echo "REFUSED (storage ledger): nothing submitted" >&2; exit 75; }
 store="$root/request_store/$executor"
 server=""; server_glob="$server_file"
 if [ "$no_server" = 0 ] && [ -z "$server_file" ]; then
