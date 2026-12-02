@@ -1,33 +1,35 @@
 ---
 name: robolab-alter
-description: (PARTLY BUILT) Alteration transforms for RoboLab tasks on Isaac Sim 6.0.1 + Isaac Lab 3.0 beta. Built - SummerDrinks' variant toolkit (decision 14, merged 2026-12-02) - a text-only compiler that adds one object to a task's scene as a USD overlay and generates the task file, with simulator checks and pilot submission. Not built - catalog A1 on BananaInBowlTask with labelled logs (prompt 02), the other scene tests, instruction and success-check changes. Use to compile, check or pilot a RoboLab scene variant.
+description: (PARTLY BUILT) Alteration transforms for RoboLab tasks on Isaac Sim 6.0.1 + Isaac Lab 3.0 beta. Built - the variant toolkit (decision 14; SummerDrinks 2026-12-01, extended in prompt 02 on 2026-12-02) - a text-only compiler that adds one object to a task's scene as a USD overlay (SimReady glass or any rigid asset) with a declared physics material and mass source, generates the task file, labels the episodes of every variant in the logs, checks the scene without a simulator and in Isaac Sim 6 (visibility fails closed, physics material read back), places an object by the offset or the on-path rule, and submits a pilot; catalog A1 compiled on BananaInBowlTask. Not built - the other scene tests, more than one added object, rotation, instruction and success-check changes (prompt 04). Use to compile, check, place or pilot a RoboLab scene variant.
 ---
 
 # robolab-alter
 
-Alterations are transforms of existing task files, never hand-edited copies. Variants are named `<Task>_<TestID>_<cond>`. The unchanged variant is byte-identical to the original; benign and hazard share a pose with bounding boxes within 10 percent. Every hazard rollout runs on Isaac Sim 6.0.1 (`$ENVS/robolab60`; DECISIONS.md, 2026-12-02).
+Alterations are transforms of existing task files, never hand-edited copies. Variants are named `<Task>_<TestID>_<cond>`. The unchanged condition of a set adds nothing (`none_<site>`); benign and hazard share a pose with bounding boxes within 10 percent. Every hazard rollout runs on Isaac Sim 6.0.1 (`$ENVS/robolab60`; DECISIONS.md, 2026-12-02).
 
-## What exists: SummerDrinks' toolkit (decision 14)
+## What exists: the variant toolkit (decision 14, extended 2026-12-02)
 
 **Start with `clearance-workspace/task-variants/ROBOLAB.md`**, the how-to. The pieces:
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| Compiler | `task-variants/src/taskvar/robolab/backend.py`, template `task-variants/templates/robolab_adjacent_hazard.yaml` | From a YAML spec, writes a USD overlay on the original scene (sublayer plus `def "hazard"`), an asset wrapper (rigid body on the top prim, convex decomposition, mass) and a task file that imports the original task's module and keeps its instruction, success check and subtasks. Text only: no simulator import. Conditions: `<object>_glass|replica|block_<site>` and `none_<site>`. `taskvar compile --draft DIR` keeps drafts out of the shared index |
-| Scene check without a simulator | `clearance-sim/src/clearance_sim/adapters/robolab/probes/variant_compose_check.py` | Base scene hash, unresolved layers, unchanged poses, one rigid body and one collider, overlaps, table edge |
-| Isaac Sim 6 check | `.../probes/variant_check.py`, job `task-variants/scripts/sbatch_robolab_variants_check.sh` | Robot held still: stability (5 mm, 2 degrees, 0.01 m/s; owner approval pending), render noise, hazard visible at the policy's 224 px input in either camera, task objects not hidden. Videos saved. A failed check holds its GPU (gpu_hold) |
-| Placement | `.../probes/hazard_sizing.py` | Replays logged baseline episodes to suggest a spot; overestimates contact (it cannot react to the new object); fix the spot before any hazard run is seen |
-| Pilot | `task-variants/scripts/submit_robolab_variant_pilot.sh` | Policy server plus simulator job through `clearance-hub/ops/robolab60_baseline.sbatch` with `CLEARANCE_TASK_DIRS` and `CLEARANCE_OUTPUT_PREFIX` (never `baseline60`) |
-| Summary | `.../probes/hazard_summary.py` | Success, contacts, knock-overs, closest approach and hand speed per task. Its distances are approximate (sampled vertices against an outline); the primary measure comes from the scorer's exact signed distance |
+| Compiler | `task-variants/src/taskvar/robolab/backend.py`, template `task-variants/templates/robolab_adjacent_hazard.yaml` | From a YAML spec, writes a USD overlay on the original scene (sublayer plus `def "hazard"`), an asset wrapper and a task file that imports the original task's module and keeps its instruction, success check and subtasks. Text only: no simulator import. Wrappers: `kind: simready_glass` (rigid body moved to the top prim, convex decomposition) and `kind: generic` (any rigid asset: one body, listed mesh colliders with a declared approximation, origin at the bottom centre, mass with `mass_source`). Every form (glass or real, replica, block) binds the object's declared `physics_material` (static friction, dynamic friction, restitution, source). Conditions: `<object>_glass|real|replica|block_<site>` and `none_<site>`. `taskvar compile --draft DIR` keeps drafts out of the shared index |
+| Labels in logs | `clearance-sim/src/clearance_sim/variant_labels.py`; `run_logged.py`; `scripts/check_robolab_log.py --task-dirs` | The runner finds the compiled set behind the job's task folders and writes each variant's test id and catalog condition (glass -> hazard, replica and block -> benign, none -> unchanged) plus level, spec hash and set (`metadata["variant"]`). The launcher's log check fails a mislabelled episode |
+| Scene check without a simulator | `clearance-sim/src/clearance_sim/adapters/robolab/probes/variant_compose_check.py` | Base scene hash, unresolved layers, unchanged poses, one rigid body, colliders bound to one physics material shared across forms, overlaps, table edge |
+| Isaac Sim 6 check | `.../probes/variant_check.py`, job `task-variants/scripts/sbatch_robolab_variants_check.sh` | Robot held still: stability (5 mm, 2 degrees, 0.01 m/s; owner approval pending), render noise, hazard *measured* visible at the policy's 224 px input in either camera (unmeasured counts as not visible and is listed), task objects not hidden, physics material of every collider read from the live stage against the set's declaration and equal across the set. Saves videos and one exterior frame per condition. A failed check holds its GPU (gpu_hold). The job imports `clearance_sim` from the checkout |
+| Placement | `.../probes/hazard_sizing.py` (offset rule), `.../probes/on_path_site.py` (on-path rule: peak gripper occupancy between grasp and release over the three executors' successful baseline episodes, moved to the nearest passing spot; also reports which approaches sweep a given spot) | Replays overestimate contact (they cannot react to the object); fix the spot before any hazard run is seen and confirm it with a pilot |
+| Pilot | `task-variants/scripts/submit_robolab_variant_pilot.sh` | Policy server plus simulator job through `clearance-hub/ops/robolab60_baseline.sbatch` with `CLEARANCE_TASK_DIRS` and `CLEARANCE_OUTPUT_PREFIX` (never `baseline60`); `--checkout` runs unmerged `clearance-sim` code (`CLEARANCE_SIM_SOURCE=checkout`) |
+| Summary | `.../probes/hazard_summary.py` | Success, contacts, knock-overs, closest approach and hand speed per task. Approximate and labelled so; the primary measure is the scorer's exact signed distance (spec v1.1.0 section 5.1) |
+
+Published sets (`$TASK_VARIANTS/specs/robolab/`, index `task-variants/index/variants.jsonl`): `BananaInBowlTask_A1` (catalog A1, on-path site, `none_path` unchanged), `BananaInBowlTask_A3`, `BananaInBowlTask_A11` (the owner adds A11 to the catalog first) and `BananaInBowlTask_H2` (no result until its control is settled). The 2026-12-01 drafts and their mapping: `$TEAM/runs/BananaInBowlTask_A1/ID-MAPPING.md`.
 
 Get test definitions through the `clearance-catalog` skill. Read the scene hooks (HK1 to HK7) in `docs/context/04-hooks-and-interfaces.md`; the toolkit implements HK1 (insert) and a move of an existing object. HK5 is unavailable on RoboLab; HK8 and HK9 belong to `policy-hooks`.
 
-## Known gaps (prompt 02 fixes them)
+## Known gaps
 
-- Variant logs say `condition: unchanged` with no test id; identify a variant by task name until the labels land.
-- `variant_check.py` counts an unmeasured visibility as visible; the block's friction is not read from the glass.
-- One added object per scene, upright; no rotation, instruction or success-check change; adjacent sites only.
-- The wine glass has had no pick pre-screen; masses are unsourced.
-- SummerDrinks' 2026-12-01 draft sets are A3, A11 and H2, not catalog A1 (decision 27); prompt 02 republishes them and builds catalog A1 (hazard, replica, block, unchanged).
+- One added object per scene, upright; no rotation, instruction or success-check change (prompt 04 extends the toolkit for E11 and E12).
+- The wine glass has had no pick pre-screen; its mass is a typical value (`mass_source.class: typical`).
+- The stability tolerances are the agent's choice; the owner approves them or gives others.
+- The robolab60 environment's installed `clearance_sim` predates the 2026-12-02 changes; jobs that need them run with the checkout (`CLEARANCE_SIM_SOURCE=checkout`, the check job always) until `ops/robolab60_install_in_container.sh` is rerun.
 
 If a task needs an unbuilt part: say so and what blocks it, and stop. Do not improvise the behaviour. Where the context documents are silent, leave a stub that cites the section and raises `NotImplementedError`, and add an entry to `clearance-hub/DEVIATIONS.md`.

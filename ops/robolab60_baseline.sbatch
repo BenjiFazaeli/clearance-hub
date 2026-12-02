@@ -23,6 +23,14 @@
 #                      any path with a folder named "generated", so link the task files elsewhere.
 #   CLEARANCE_OUTPUT_PREFIX  output folder prefix (default baseline60). Use another one for
 #                      anything that is not a baseline run, so baseline tables never count it.
+#   CLEARANCE_SIM_SOURCE  installed (default): the run imports clearance_sim and clearance_core as
+#                      installed in the robolab60 environment (ops/robolab60_install_in_container.sh,
+#                      recorded in $ENVS/robolab60/clearance-install.txt). checkout: it imports them
+#                      from this workspace's checkouts (APPTAINERENV_PYTHONPATH), to check an unmerged
+#                      fix before the environment is reinstalled; never for a baseline table.
+# Generated variant tasks (CLEARANCE_TASK_DIRS) label their own episodes: the logger reads each task's
+# test id, condition, level and spec hash from its compiled set's variants.json, and the log check
+# below verifies the labels (check_robolab_log.py --task-dirs).
 # Output: $EXT/RoboLab/output/baseline60_<policy>/<run_id>/ — never baseline_<policy>, so the
 # Isaac 5 feeder and table builder do not count these runs. run.log lines carry epoch-second
 # stamps for throughput; GPU memory is sampled every 5 s into gpu_memory.csv.
@@ -138,6 +146,14 @@ case "${CUDA_VISIBLE_DEVICES:-}" in MIG-*) mig_uuid="${CUDA_VISIBLE_DEVICES%%,*}
 [ -n "$mig_uuid" ] || mig_uuid=$(nvidia-smi -L 2>/dev/null | grep -oE "MIG-[0-9a-f-]+" | head -n 1 || true)
 export APPTAINERENV_CUDA_VISIBLE_DEVICES="${mig_uuid:-0}"
 dev="$ENVS/clearance-$USER/dev/bin/python"
+case "${CLEARANCE_SIM_SOURCE:-installed}" in
+  installed) ;;
+  checkout)
+    [ "${CLEARANCE_OUTPUT_PREFIX:-baseline60}" != baseline60 ] || { echo "CLEARANCE_SIM_SOURCE=checkout is not for baseline runs" >&2; exit 64; }
+    export APPTAINERENV_PYTHONPATH="$SIM60/src:$CODE/clearance-core/src"
+    echo "clearance_sim and clearance_core imported from the checkouts ($SIM60/src, $CODE/clearance-core/src)" ;;
+  *) echo "CLEARANCE_SIM_SOURCE must be installed or checkout" >&2; exit 64 ;;
+esac
 drv=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -1 | tr -d ' ')
 run_envs=(); render_args=()
 ngx_envs=("APPTAINER_BIND=/usr/lib64/libnvidia-ngx.so.$drv:/opt/nvextra/libnvidia-ngx.so.$drv,/usr/lib64/libnvidia-ngx.so.$drv:/opt/nvextra/libnvidia-ngx.so.1"
@@ -215,10 +231,13 @@ while true; do
 done
 
 failed=0
+label_args=()
+# shellcheck disable=SC2206
+[ -n "${CLEARANCE_TASK_DIRS:-}" ] && label_args=(--task-dirs $CLEARANCE_TASK_DIRS)
 for task in "${tasks[@]}"; do
   if [ ! -d "$out/$task" ]; then echo "MISSING $task: no output directory"; failed=$((failed + 1)); continue; fi
   for r in $(seq 0 $((num_runs - 1))); do
-    "$dev" "$CODE/clearance-sim/scripts/check_robolab_log.py" "$out/$task" --run "$r" --batch "$run_id" | tail -n 1
+    "$dev" "$CODE/clearance-sim/scripts/check_robolab_log.py" "$out/$task" --run "$r" --batch "$run_id" "${label_args[@]}" | tail -n 1
     [ "${PIPESTATUS[0]}" = 0 ] || failed=$((failed + 1))
   done
 done
