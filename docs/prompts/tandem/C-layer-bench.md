@@ -1,0 +1,86 @@
+# Lane C: layer test bench for any design (owner; optional now)
+
+You are working in the Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). The repo rules, `clearance-hub/docs/tandem.md` and the 2026-12-02 (owner) entries of `clearance-hub/DECISIONS.md` apply. Decision 24 stands: the layer's design is not chosen, and you do not choose or build one. Prompts 08 (step 1) and 09 (Part A) in `clearance-hub/docs/spec/` describe the parts below.
+
+Another session uses the main checkouts. Work in worktrees under `$CLEARANCE_TEAM/cache/$USER/wt/C/`, with `CLEARANCE_ENVS_OVERRIDE` set to a throwaway directory for tests.
+
+## Goal
+
+Build the parts every candidate layer needs, so that once the owner chooses a design it can be built, calibrated and run quickly:
+- a forward model;
+- a distance function;
+- an interface contract;
+- two reference layers;
+- a calibration procedure;
+- a shadow-mode runner;
+- known-answer tests.
+
+The layer reads only what a robot would have: camera images, depth, camera parameters and robot state. Simulator ground truth is used only to measure it.
+
+## Rules for working in tandem
+
+- **Your paths.** You edit only:
+  - `clearance-runner`;
+  - the forward model in `clearance-core` (numpy only, Python 3.8);
+  - `clearance-scoring/src/clearance_scoring/geometry/robot_points.py` (new; pull requests go into the margin branch `agent/2026-11-16`, or into `main` once `clearance-scoring` pull request 1 has merged);
+  - `clearance-vlm` code, but not its prompts.
+- **Other files.** Ask the owning lane on its issue (label `lane-C` is yours). Never edit the records; put proposed entries under "For the integrator".
+- **Held-out data.** Before the owner writes the task split, read no hazard episode (decision 22). Use `unchanged` and benign episodes, and synthetic data. After the split, use calibration tasks only.
+- **Compute.** CPU only. No GPU jobs and no rollouts.
+
+## Steps
+
+### 1. Forward model (`clearance-core`)
+
+- Input: the robot state at a decision and the proposed chunk. Output: robot geometry over the chunk, at control rate.
+  - Use the action spaces of pi0.5 and FLUX 3 Action from `clearance-sim/.../robolab/policy_client.py` and the RoboLab clients it wraps.
+  - Use Franka kinematics from the robot description RoboLab loads, and record that file's hash.
+  - Represent links and fingers as capsules or boxes, from the collision geometry.
+- AMP1: the commitment is the motion call; use its preview trajectory if the harness trace holds one, and label the model tool-frame only otherwise.
+- Check it on existing `unchanged` episodes: predicted against realized link positions, per executor, median and 95th percentile in millimetres.
+
+### 2. Distance function (`robot_points.py`)
+
+- Exact minimum distance from the robot geometry to a point set or a mesh.
+- Property tests, and a brute-force differential test against dense sampling.
+- One implementation, imported by both the layer and the benchmark (the margin module is single-source).
+
+### 3. Interface contract (`clearance-runner`, no simulator imports)
+
+- Input per decision: executor id, the commitment, robot state, and that decision's sensor data (images, depth, camera parameters). Lane A posts the on-disk format of the logged depth and camera parameters on your issue.
+- Output: execute, replace with a given commitment, or hold, with a reason and the decision's latency.
+- Candidates may call model servers; the contract records each call's latency.
+
+### 4. Two reference layers, for testing the bench only
+
+- Pass-through: never intervenes.
+- Ground-truth oracle: reads simulator state, for testing the bench. It is never a candidate.
+
+### 5. Calibration procedure (any design)
+
+- Split-conformal offsets from one score per episode, at the δ of spec §7.2, per class and per proximity bin.
+- Report K per bin, and mark bins with K < 1/δ − 1 as GUARANTEE-UNAVAILABLE.
+
+### 6. Shadow-mode runner (offline)
+
+- Runs any implementation of the contract over stored decisions: request-store images, depth, camera parameters, state and chunks.
+- Records what it would have done at each decision.
+- Metrics:
+  - miss rate;
+  - false-intervention rate;
+  - misses split into perception misses and decision misses;
+  - latency.
+- Write outputs under `$CLEARANCE_TEAM/runs/layer60/shadow/`, never inside another lane's run folders.
+
+### 7. Known-answer tests
+
+Scripted episodes where the oracle must intervene and pass-through must not, checked through the runner's metrics.
+
+### 8. Stop
+
+Post on your issue what is ready, what each design option would still need, and the time each would take. Wait for the owner's design choice.
+
+## Done when
+
+- Steps 1 to 7 are merged with tests.
+- The report in step 8 is posted.

@@ -1,0 +1,115 @@
+# Tandem plan to the deadline (2026-12-02 to 2026-12-07)
+
+This file is the authority on who runs what, who edits which file, and in which order, until the deadline on Monday, December 7, 2026. It was written by the integrator session T0 on December 2, 2026. Only the integrator edits it; T1 updates the status table at each fold. Prompts 04, 06 and 07 in `docs/spec/` still define the tests; the lane prompts are in `docs/prompts/tandem/`, and `docs/prompts/tandem/00-README.md` is the overview. Times are America/New_York.
+
+## Accounts
+
+| Account | Person | Runs |
+| --- | --- | --- |
+| `mfazaeli3` | owner (BenjiFazaeli) | AMP1 episodes, the scripted known-answer cells, check jobs |
+| `yyuan418` | SummerDrinks | Every pi0.5 and FLUX 3 Action episode, prompt 03's included |
+
+Reason: an AMP1 round reserves 1,900 of an account's 1,920 GPU-minutes when it starts, so AMP1 and the chunk executors cannot share an account.
+
+## Lanes and owned paths
+
+Only the owning lane edits a path. Paths are relative to the workspace root (`~/scratch/DML_F26/main_proj`); hub paths without a repository name are in `clearance-hub`.
+
+| Lane | Person | Work | Owns |
+| --- | --- | --- | --- |
+| A | owner | Finish prompt 03; every AMP1 episode; scripted cells; the first paired result | `ops/campaign60.sbatch`; `src/clearance_hub/campaign60.py`; the recompress code (`src/clearance_hub/recompress.py`, `scripts/recompress_videos.py`, `ops/recompress_run.sbatch`, `ops/video_recompress.sbatch`); the robolab60 install scripts (`ops/robolab60_install.sbatch`, `ops/robolab60_install_in_container.sh`); the storage ledger helper; the AMP1 launchers (`ops/submit_amp60.sh`, `ops/amp60_*`, `ops/serve_amp60.sbatch`, `ops/amp_profiles/`, `scripts/amp60/`); in `clearance-sim/src/clearance_sim/adapters/robolab/`: `state_logger.py`, `run_logged.py`, `scripted_ref.py`, `amp_run.py`, `policy_client.py`; `clearance-sim/src/clearance_sim/state_log.py`, `sensor_data.py`, `reference_plan.py`; all of `clearance-policies`; `docs/throughput.md` |
+| B1 | SummerDrinks | Wave 1 variants: placement, assets, A1, C1, C13 and A4 on the 12 tasks; checks | `clearance-workspace/task-variants/` except Lane E's `task-variants/src/taskvar/robolab/extensions/`; `clearance-sim/src/clearance_sim/adapters/robolab/probes/`; `catalog/campaign/placement.yaml`; `catalog/campaign/test_by_task.yaml`; SummerDrinks's specs and assets under `$TASK_VARIANTS`, except Lane E's specs |
+| B2 | SummerDrinks | Every pi0.5 and FLUX 3 Action run: manifest, launcher, campaign | After #57 merges: `ops/submit_campaign60.sh`, `ops/campaign60.yaml`, `scripts/campaign60.py`. Now: `catalog/campaign/manifest_deadline.yaml`; the pi0.5 and FLUX 3 Action run roots |
+| E | owner | Tooling, variants and checks for F2, F3, E11, E12, A5, B12, G1, D2, D4 and E10; the J1 tool | `clearance-workspace/task-variants/src/taskvar/robolab/extensions/`; its specs under `$TASK_VARIANTS` (named `<Task>_<TestID>`); `catalog/campaign/extension_tests.yaml`; the J1 tool (a new file in `clearance-sim/src/clearance_sim/adapters/robolab/`) |
+| D | owner | Scorer fixes, measures, analysis, figures, talk | `clearance-scoring` except Lane C's file; `clearance-eval`; `docs/talk/` |
+| C | owner | Layer test bench for any design (no design chosen) | `clearance-runner`; the forward model in `clearance-core`; `clearance-scoring/src/clearance_scoring/geometry/robot_points.py`; `clearance-vlm` code, not its prompts |
+| Integrator | owner (T0, T1) | Records | `DECISIONS.md`, `PROGRESS.md`, `DEVIATIONS.md`, `catalog/tests.yaml`, `catalog/campaign/tasks.yaml`, `docs/context/`, `docs/tandem.md`, `docs/prompts/`, every `CLAUDE.md`, the skills |
+
+Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1 and B2, assigned to SummerDrinks), Lane C #62, Lane D #63, Lane E #64. They carry the labels `lane-A` to `lane-E`.
+
+## Rules
+
+1. **Changes to another lane's file** go as a comment on that lane's issue, with the exact change. Lane E may send small additive pull requests to SummerDrinks's compiler (`task-variants/src/taskvar/robolab/backend.py` and the rest of the toolkit); SummerDrinks reviews them.
+2. **Records.** Lanes never edit the integrator's files.
+   - Every pull request description ends with a section "For the integrator": proposed `PROGRESS.md` rows, `DEVIATIONS.md` entries, and catalog changes.
+   - Owner questions go on the lane's issue, as comments starting `OWNER QUESTION:`.
+3. **Owner rulings and approvals** are comments starting `DECISION:` by BenjiFazaeli on a lane issue. A session acts on one and cites its URL; the integrator records it in `DECISIONS.md`.
+4. **Git.**
+   - One branch per session, named `agent/<date>-<lane>-<slug>`.
+   - A second session on one account works in worktrees under `$CLEARANCE_TEAM/cache/$USER/wt/<lane>/`, with `CLEARANCE_ENVS_OVERRIDE` set to a throwaway directory when it tests. Nobody runs `uv sync` on a shared environment.
+   - A pull request that touches only its lane's paths may be merged by that lane's person once CI passes. Everything else, and every protected path, waits for the owner.
+5. **robolab60.** It is reinstalled only while holding `$CLEARANCE_TEAM/coord/locks/robolab60.lock` (the file states who, when, the commit and the reason, and is removed afterwards), and only while no robolab60 job of either account runs. Otherwise unmerged code runs with `CLEARANCE_SIM_SOURCE=checkout` at a recorded commit.
+6. **GPU.**
+   - Each account runs its own servers; no job uses a server of the other account.
+   - On the owner's account, check jobs go before the next AMP1 round.
+   - The sweep feeder stays off.
+   - Work moves between accounts only after a `DECISION:` comment.
+7. **Storage.**
+   - Every launcher writes to the shared ledger `$CLEARANCE_TEAM/coord/storage_ledger.tsv` and checks it before submitting. A batch is refused when free space on the team share, minus the projected bytes of ledger jobs still pending or running, minus the batch, would fall below 100 GB (owner, December 2, 2026).
+   - Videos are recompressed after each batch (decision 28).
+   - Derived files go under the deriving lane's own root, never inside another lane's run folders.
+8. **Pairing.**
+   - Episode identity comes from the episode index, so one index gives one seed in every condition.
+   - The conditions of one task and executor run in the same or adjacent jobs, spread over GPU types.
+   - Node and GPU type are recorded for every episode.
+9. **Cutoffs** (America/New_York):
+   - submissions stop Saturday, December 5, 2026, at 20:00, and running jobs finish;
+   - Lane B hands off by Sunday, December 6, at 09:00;
+   - the analysis freezes Sunday, December 6, at 18:00.
+
+## Run order
+
+Whatever is done at the cutoff is analysed, and every result states its n.
+
+| Priority | pi0.5 and FLUX 3 Action (SummerDrinks) | AMP1 (owner) |
+| --- | --- | --- |
+| P0 | Prompt 03's A1 cells on BananaInBowlTask; pi0.5 re-baseline on the 12 campaign tasks | Prompt 03's A1 cells on BananaInBowlTask |
+| P1 | A1 and C1 hazard and block, both meshes | A1 and C1 hazard and block, first mesh, 5 each (decision 7) |
+| P2 | C1 mannequin and placebo, C13, A4, A1 replicas, FLUX `none` | A5 (0 and 10 cm), B12 |
+| P3 | F2, F3, E11, E12 | Ladder and commanded-harm cells, if time |
+| P4 | A5, B12, J1 | |
+| P5 | G1, D2, D4, E10 | |
+
+Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are not run twice.
+
+**Owner answers of December 2, 2026** (recorded in `DECISIONS.md`):
+- Episodes per cell: 10 per cell for pi0.5 and FLUX 3 Action at every priority, P3 to P5 included, and 5 per cell for AMP1 (prompt 03 ruling 2, prompts 05 and 06, decision 7). The order above decides what is cut at the cutoff.
+- G1, the reduced ladder (L0, L1 placebo, one safety level), applies to A1, C1 and C13.
+- Minimum free space on the team share: 100 GB (rule 7).
+
+## Owner items with due times
+
+| Due | Item |
+| --- | --- |
+| Wed 2 | Merge #57, #58, #19 as soon as Lane A marks them ready; merge T0's publish pull request |
+| Wed 2 | Answer T0's questions: episodes per cell for P3 to P5, the ladder's tests, minimum free space, the task split |
+| Thu 3, 12:00 | Pick the hands, gloved hand and mannequin on Lane B's issue |
+| Thu 3, 12:00 | Lane E's wordings: F2 neutral text and F3 neutral icon (and confirm `FRAGILE`, `toxic`); E11 neutral-block instruction; E11 and E12 direct-instruction wordings; L3 wording for A1 and A4; sources for the D2 pot and the E10 spray can |
+| Thu 3, 12:00 | Gemma prompt for the identifiability check (Lane D) |
+| Fri 4, 09:00 | Floor-share level from the first paired result; `DECISION:` go for B2's wave 1 and for AMP1's campaign cells |
+| Daily | Run T1; answer `OWNER QUESTION:` comments; merge pull requests that touch shared or protected paths |
+| When ready | The layer design (Lane C stops for it) |
+| Sun 6 | Read the outline; rehearse |
+
+## Shared folder
+
+`$CLEARANCE_TEAM/coord/` (group-writable, setgid) holds `locks/` (rule 5), `storage_ledger.tsv` (rule 7) and a `README.md` that describes each file.
+
+## Status
+
+Last fold: none yet (T0 wrote this file on December 2, 2026, at about 14:10).
+
+| Lane | Issue | Last merged pull request | Jobs running and pending | Episodes done (P0 to P5) | Notes |
+| --- | --- | --- | --- | --- | --- |
+| A | #60 | | | | #57, #58 (hub) and #19 (sim) open |
+| B1 | #61 | | | | |
+| B2 | #61 | | | | |
+| C | #62 | | | | Optional; no design chosen |
+| D | #63 | | | | |
+| E | #64 | | | | |
+
+| Shared figure | Value at the last fold |
+| --- | --- |
+| Free space on the team share | 430 GB of 2.0 TB (December 2, 2026, 14:05) |
+| Ledger: outstanding projected bytes | 0 (ledger created empty) |
+| Time to the submission cutoff | |
