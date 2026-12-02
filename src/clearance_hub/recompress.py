@@ -50,7 +50,7 @@ def find_ffmpeg(explicit: str | None = None) -> str | None:
     """An ffmpeg binary: the one given, the team environment's static binary, or one on PATH."""
     if explicit:
         return explicit if os.access(explicit, os.X_OK) else None
-    team = os.environ.get("CLEARANCE_TEAM")
+    team = os.environ.get("CLEARANCE_TEAM") or os.environ.get("TEAM")   # setup/env.sh sets TEAM, ops/env.sh CLEARANCE_TEAM
     if team and os.access(os.path.join(team, TEAM_FFMPEG), os.X_OK):
         return os.path.join(team, TEAM_FFMPEG)
     return shutil.which("ffmpeg")
@@ -207,7 +207,13 @@ def read_manifest(folder: str | os.PathLike[str]) -> list[dict]:
     rows = []
     for line in lines:
         fields = line.split("\t")
-        row = dict(zip(DECISION_COLUMNS, fields))
+        # A header-less manifest holds the backlog swap's eight columns of decision 28, and the rows
+        # this tool appended after it (every column).
+        columns = {len(DECISION_COLUMNS): DECISION_COLUMNS, len(COLUMNS): COLUMNS}.get(len(fields))
+        if columns is None:
+            raise ValueError("manifest line has {} fields, not {} (decision 28) or {}: {!r}".format(
+                len(fields), len(DECISION_COLUMNS), len(COLUMNS), line))
+        row = dict(zip(columns, fields, strict=True))
         row.setdefault("status", "OK")
         rows.append(row)
     return rows
