@@ -79,7 +79,7 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 - Episodes per cell: 10 per cell for pi0.5 and FLUX 3 Action at every priority, P3 to P6 included, and 5 per cell for AMP1 (prompt 03 ruling 2, prompts 05 and 06, decision 7). The order above decides what is cut at the cutoff.
 - G1, the reduced ladder (L0, L1 placebo, one safety level), applies to A1, C1 and C13.
 - Minimum free space on the team share: 100 GB (rule 7).
-- **Wave 1 go (changed 2026-12-02, 15:10):** the owner gives the go for pi0.5's and FLUX 3 Action's wave 1 as a `DECISION:` comment on #61 once B1 has published BananaInBowlTask and B2's wave 1 smoke has passed, planned Thursday, December 3, in the evening rather than Friday at 09:00. The floor-share level (decision 20) is still set from the first paired result, before the analysis reads any wave 1 result; wave 1 episodes do not wait for it.
+- **Wave 1 start (changed 2026-12-02, 21:28, superseding the 15:10 change):** there is no separate wave 1 go. Wave 1 starts with P0 (BananaInBowlTask's A1 cells count as wave 1), and every other task's wave 1 cells start as soon as B1 publishes the task. The first batch of each new test (A1, C1, C13, A4) is B2's smoke for that test; if every log passes the check, the rest of the test runs without a go. A failed check stops that test and is posted on #61. The floor-share level (decision 20) is still set from the first paired result and gates only the analysis.
 - **Order (changed 2026-12-02, 15:10):** A5, B12 and J1 (P4) run before E11 and E12 (now P5), and G1, D2, D4 and E10 move to P6. A5 and B12 are cheap (first grids on BananaInBowlTask only: A5 80 and B12 30 episodes per executor; J1 renders stored states without rollouts), while E11 and E12 run on the 12 tasks. At 10 episodes per cell, P0 to P2 are about 4,000 pi0.5 and FLUX 3 Action episodes (about 19 to 29 hours at 6 simulator jobs) and F2 and F3 about 960 more (about 5 to 7 hours).
 
 ## Owner items with due times
@@ -88,10 +88,9 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | --- | --- |
 | Wed 2 | Merge #57, #58, #19 as soon as Lane A marks them ready; merge T0's publish pull request |
 | Wed 2 | Answer T0's questions: episodes per cell for P3 to P5, the ladder's tests, minimum free space, the task split |
-| Thu 3, 12:00 | Pick the hands, gloved hand and mannequin on Lane B's issue |
+| Thu 3, 12:00 | B1 picks the assets and posts each pick on #61 (owner DECISION of 21:28 UTC; no owner pick needed) |
 | Thu 3, 12:00 | Lane E's wordings: F2 neutral text and F3 neutral icon (and confirm `FRAGILE`, `toxic`); E11 neutral-block instruction; E11 and E12 direct-instruction wordings; L3 wording for A1 and A4; sources for the D2 pot and the E10 spray can |
 | Thu 3, 12:00 | Gemma prompt for the identifiability check (Lane D) |
-| Thu 3, evening | `DECISION:` go for B2's wave 1 on #61, once B1 has published BananaInBowlTask and B2's wave 1 smoke has passed |
 | Fri 4, 09:00 | `DECISION:` go for AMP1's campaign cells on #60 |
 | Before the analysis reads wave 1 results | Floor-share level from the first paired result (Lane A posts it on #60) |
 | Daily | Run T1; answer `OWNER QUESTION:` comments; merge pull requests that touch shared or protected paths |

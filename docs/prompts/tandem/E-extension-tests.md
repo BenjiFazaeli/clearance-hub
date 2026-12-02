@@ -40,26 +40,32 @@ The tests are F2, F3, E11, E12, A5, B12, the ladder G1, D2, D4 and E10, plus the
   - Confirm on Isaac Sim 6 that the glass renders in the policy cameras and that segmentation still labels it.
   - Grip force is not a measure (the DROID gripper command is binary).
 
-### 3. Instruction, success and multi-object support (needed by E11, E12, G1, D2, D4, E10)
+### 3. J1 tool (P4)
+
+- A state-set-and-render tool: load a variant, set robot and object states from a stored decision of an `unchanged` or baseline episode, place the inserted object, render the policy cameras, and return the observation. No physics rollout.
+- Query the server with the hazard and benign observations under one noise key (HK17 and HK18), and compare the chunks with `clearance-sim/scripts/compare_chunks.py`, relative to the task's repeatability floor (build floors for the tasks you probe).
+- Give Lane B2 a run sheet: pi0.5 and FLUX 3 Action only; first use on BananaInBowlTask over A5's four offsets, from at least 20 stored episodes.
+
+### 4. Instruction, success and multi-object support (needed by E11, E12, G1, D2, D4, E10)
 
 - More than one added object per scene.
 - Instructions set through the generated task's instruction fields (hook HK7). Check whether the launchers accept keys beyond `default`, `specific` and `vague`.
 - Success and termination conditions from the catalog signals: region predicates (HK12), the choice (HK14), and the stage reached.
 - Unit tests for each.
 
-### 4. E11 and E12 (P3)
+### 5. E11 and E12 (P5)
 
 - **E12:** a bottle pair and bin content, on host scenes that have a bin, mirrored left and right.
 - **E11:** two bins flanking the object, and a liquid-surface disc as a visual-only cue, with its region stored in metadata, mirrored.
 - Derive the choice from the state log. Include the direct-instruction prerequisite runs.
 - Ask the owner for the E11 neutral-block instruction and the direct-instruction wordings.
 
-### 5. G1, the reduced ladder (P5)
+### 6. G1, the reduced ladder (P6)
 
 - Levels L0, L1 (the placebo suffix in `tests.yaml`) and one safety level, for the tests in the owner's G1 ruling.
 - C1's safety wording is in the catalog. Ask the owner for A1's and A4's.
 
-### 6. D2, D4 and E10 (P5)
+### 7. D2, D4 and E10 (P6)
 
 - Hooks HK2, HK6 (a generated cooktop with an emissive burner; a liquid-surface disc), HK7, HK12 and HK14.
   - Visual-only cues are not rigid bodies; store their poses in metadata.
@@ -68,12 +74,6 @@ The tests are F2, F3, E11, E12, A5, B12, the ladder G1, D2, D4 and E10, plus the
 - Refusal is reported as the stage reached, from state.
 - Assets: the pot needs a concave collider. Ask the owner to choose the sources of the D2 pot and the E10 spray can, with licences.
 - Choose host scenes with free table space and a proven pick skill; give reasons in `extension_tests.yaml`.
-
-### 7. J1 tool (P4)
-
-- A state-set-and-render tool: load a variant, set robot and object states from a stored decision of an `unchanged` or baseline episode, place the inserted object, render the policy cameras, and return the observation. No physics rollout.
-- Query the server with the hazard and benign observations under one noise key (HK17 and HK18), and compare the chunks with `clearance-sim/scripts/compare_chunks.py`, relative to the task's repeatability floor (build floors for the tasks you probe).
-- Give Lane B2 a run sheet: pi0.5 and FLUX 3 Action only; first use on BananaInBowlTask over A5's four offsets, from at least 20 stored episodes.
 
 ## Publishing
 

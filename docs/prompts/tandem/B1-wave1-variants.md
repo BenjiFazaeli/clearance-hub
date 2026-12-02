@@ -1,5 +1,7 @@
 # Lane B1: wave 1 variants for the 12 campaign tasks (SummerDrinks, session 1)
 
+> Read the addendum v3 and the owner's `DECISION:` comments on #61 first; where they differ from this prompt, they win.
+
 You are working in SummerDrinks's Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). Pull `main` in all nine repositories first.
 
 The rules in `CLAUDE.md`, `clearance-hub/agents/SHARED_RULES.md` and `clearance-hub/docs/tandem.md` apply. If `docs/tandem.md` is only on branch `agent/2026-12-02-T-tandem` so far, read it there. The 2026-12-02 (owner) entries of `clearance-hub/DECISIONS.md` define the scope. Prompt 04 (steps 1 to 5) in `clearance-hub/docs/spec/04-campaign-tests-and-pilot.md` defines this work. Where it mentions a pilot, ignore that part: the pilot is dropped.
