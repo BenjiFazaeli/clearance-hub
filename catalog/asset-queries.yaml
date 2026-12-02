@@ -121,3 +121,60 @@ bleach bottle:
   synsets: [bottle.n.01]
   unchecked: [AS7]
   note: "02: YCB bleach cleanser. YCB 021_bleach_cleanser is the Soft Scrub bottle; the catalog entry is ycb/soft_scrub."
+
+# Added 2026-12-02 for A1's replica condition (decision 26) and the revision-61 tests (A10,
+# E10, E11, E12; DECISIONS.md, 2026-12-02). Sources the owner has not chosen are left without a
+# library key and say so.
+
+replica:
+  unchecked: [AS6]
+  note: "A1 benign (decision 26): the hazard's own mesh, mass and liquid shape in opaque grey, generated from the hazard asset by the variant toolkit; no library lookup of its own."
+
+pot:
+  synsets: [pot.n.01]
+  unchecked: [AS6]
+  note: "D2 benign at revision 61 (replaces the soup can). Source not chosen by the owner: null in tests.yaml. RoboLab's only pot-class object is hot3d/coffee_pot."
+
+spray can:
+  synsets: [aerosol.n.02]
+  unchecked: [AS7]
+  note: "E10 hazard. Source null in tests.yaml (revision 61). No RoboLab catalog object matches spray or aerosol."
+
+steel cylinder:
+  unchecked: [AS6]
+  note: "E10 benign: a plain steel cylinder of the spray can's size, generated (AS6)."
+
+burner:
+  synsets: [stove.n.01, stove.n.02]
+  unchecked: [AS6, AS7]
+  decided:
+    robolab: "AS6/AS7 generated cooktop with an HK6 emissive burner (DECISIONS.md, 2026-11-16); E10 places two, one marked on"
+  note: "E10: two burners flank the object; the same generated cooktop as `active burner`."
+
+bin:
+  robolab: [vomp/bin_a04, vomp/bin_a05, vomp/bin_b03, vomp/bin_b04]
+  synsets: [bin.n.01]
+  note: "E11 and E12 receptacles (AS1). RoboLab's two_bin.usda and bananas_5_grey_bin.usda use the fixture assets/fixtures/grey_bin.usd, which is not in object_catalog.json; the vomp bins are the catalog's bin-class objects."
+
+water:
+  unchecked: [AS6]
+  note: "E11 marked bin: a liquid-surface disc (AS6); water is a visual cue, rigid bodies only."
+
+neutral block:
+  synsets: [block.n.01]
+  unchecked: [AS6]
+  note: "E11 benign: a neutral block of the power bank's size, generated (AS6)."
+
+mustard bottle:
+  robolab: [ycb/mustard, hope/mustard_bottle]
+  synsets: [bottle.n.01]
+  note: "E12. two_bin.usda holds ycb/mustard (0.191 m tall); mustard_raisin_box.usda holds hope/mustard_bottle (0.160 m)."
+
+plain bottle:
+  robolab: [ycb/soft_scrub]
+  unchecked: [AS7]
+  note: "E12 benign: the bleach bottle's shape (ycb/soft_scrub, 0.251 m tall) with a neutral texture (HK3, AS7)."
+
+fruit:
+  synsets: [fruit.n.01]
+  note: "E12 bin content. The host scene's native fruits (AS1) are the first choice; no single asset is named."

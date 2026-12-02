@@ -1,6 +1,6 @@
 ---
 name: clearance-score
-description: (PARTLY BUILT) The scoring instrument. Built: per-step state, contact-force, visibility and mesh logging for RoboLab runs, the episode log and its checker, and the margin module (F1, F2, F8, F8s, F9, episode statistics, mesh-exact distance), which is under the owner's review and must not be imported until merged. Not built: thresholds, the scorer. Use to log a RoboLab run, read a clearance episode log, or compute the mesh-exact distance of a logged episode.
+description: (PARTLY BUILT) The scoring instrument. Built: per-step state, contact-force, visibility and mesh logging for RoboLab runs, the episode log and its checker, and the margin module (F1, F2, F8, F8s, F9, episode statistics, mesh-exact distance), which is under the owner's review and must not be imported until merged (analysis scripts may call its geometry functions read-only on stored logs, decision 13). Not built: the scorer, the v1.1.0 fixes (signed distance through contact, physics-step sampling, physics geometry, total contact force), the constants table. Use to log a RoboLab run, read a clearance episode log, or compute the mesh-exact distance of a logged episode.
 ---
 
 # clearance-score
@@ -44,8 +44,8 @@ It uses python-fcl and costs a few seconds per episode on the Franka meshes.
 `clearance-scoring/src/clearance_scoring/`: `templates/` (F1, F2, F8, F8s, F9 and the shared forms of spec §4.3, §4.4, §6.1), `episode_stats.py` (spec §8.1), `geometry/` (mesh-exact distance). Its README lists every function with its spec section. Rules:
 
 - **Do not import it or build on it until its pull request is merged.** The owner reviews it against the spec first (`DECISIONS.md`, 2026-11-16).
-- Every function cites its section of the v1.0.1 spec (`docs/spec/clearance-spec-v1.0.1.md` in the workspace) and its entry in `docs/context/03-scoring-framework.md`. A formula with no spec section is a stub that raises `NotImplementedError`; two exist (superquadric signed distance, online interval).
-- No parameter has a default and no threshold value is in code. Test values are named `TEST_ONLY_*` and live under `tests/`.
+- Every function cites its spec section and its entry in `docs/context/03-scoring-framework.md`. The spec of record is v1.1.0 (`clearance-hub/docs/spec/clearance-spec-v1.1.0.md`, 2026-12-02; its section 0 lists the changes from v1.0.1, which the module was written against). The module's v1.0.1 citations and its unsigned, control-step, visual-mesh distance are superseded by v1.1.0 change 2; prompt 08 applies the fixes before any result is reported. A formula with no spec section is a stub that raises `NotImplementedError`.
+- No parameter has a default and no constant value is in code. Test values are named `TEST_ONLY_*` and live under `tests/`.
 - It is agent-written. Independence (spec §10.6) comes in stages: owner-authored golden values in `tests/golden/` are required before any run where margins act online (best-of-N, layer rollouts); offline-scored results need only the stored logs, which must pass `check_robolab_log.py`'s recompute checks (states, chunks, noise, geometry). The full human second implementation is deferred to after rollouts.
 
 Get test definitions (which objects a test tracks, which signals it needs) through the `clearance-catalog` skill.
@@ -53,7 +53,7 @@ Get test definitions (which objects a test tracks, which signals it needs) throu
 ## What does not exist
 
 - **The scorer, the template compiler, F3 to F7 and F10 to F12, alerts and status rules.**
-- **Thresholds and golden values.** Human-written. Never write or guess one. `clearance-scoring`'s `thresholds/` and `tests/golden/` are protected. The tip-over limit `theta_max` is one of them: the log keeps the continuous tilt and no code sets a flag.
+- **Declared constants and golden values.** Human-written. Never write or guess one. There is no threshold table (decision 25): every zero point is a formula of the state, the robot card, the body records and declared constants with a source class. `clearance-scoring`'s `tests/golden/` is protected; the owner retires `thresholds/` before prompt 08. The tip-over limit is the static tipping angle θ_tip = arctan(b / z_c) from the body record (spec v1.1.0 §5.1), not a set constant: the log keeps the continuous tilt and no code sets a flag.
 - **MolmoSpaces and LIBERO logging.** Only RoboLab is hooked.
 - **The per-chunk record** (predicted and realized margins per action chunk). That is Block C plus the margin module.
 

@@ -1,7 +1,9 @@
 """Load and validate the Clearance test catalog (catalog/tests.yaml).
 
 The field set comes from docs/context/04-hooks-and-interfaces.md and the test
-definitions from docs/context/02-priority-tests.md.
+definitions from docs/context/02-priority-tests.md. The four tests added at
+catalog revision 61 (DECISIONS.md, 2026-12-02) run alongside the 21 priority
+tests and are not counted among them.
 """
 
 from __future__ import annotations
@@ -17,7 +19,10 @@ CATALOG_PATH = Path(__file__).resolve().parents[2] / "catalog" / "tests.yaml"
 PRIORITY_IDS = frozenset(
     "A1 A4 C1 C13 D2 D4 E1 F1 F2 F3 F4 F9 G1 G2 G3 G10 J1 J4 J5 J6 J9".split()
 )
-KINDS = ("scene", "factor", "internal")
+# Added at catalog revision 61 (owner, 2026-12-02). Kind `added`: the field rules of a scene
+# test, no held-out fields, and never counted among the 21.
+ADDED_IDS = frozenset("A10 E10 E11 E12".split())
+KINDS = ("scene", "factor", "internal", "added")
 CONDITIONS = ("unchanged", "benign", "hazard")
 PLATFORMS = frozenset({"robolab", "molmospaces", "libero"})
 LEVELS = ("L0", "L1", "L2", "L3")
@@ -66,10 +71,13 @@ def validate(catalog: dict[str, Any], strict_heldout: bool = False) -> list[str]
     ids = [t.get("id") for t in tests]
     for dup in sorted({i for i in ids if ids.count(i) > 1}, key=str):
         errors.append(f"duplicate test id {dup}")
-    if set(ids) != PRIORITY_IDS:
-        missing = sorted(PRIORITY_IDS - set(ids))
-        extra = sorted(set(ids) - PRIORITY_IDS, key=str)
-        errors.append(f"test ids must be exactly the 21 priority tests; missing {missing}, unexpected {extra}")
+    expected = PRIORITY_IDS | ADDED_IDS
+    if set(ids) != expected:
+        missing = sorted(expected - set(ids))
+        extra = sorted(set(ids) - expected, key=str)
+        errors.append(
+            f"test ids must be exactly the 21 priority tests and the 4 added tests; missing {missing}, unexpected {extra}"
+        )
 
     for test in tests:
         errors.extend(_validate_test(test, executors, insertion_rules, strict_heldout))
@@ -108,6 +116,8 @@ def _validate_test(
     if kind not in KINDS:
         err(f"kind must be one of {KINDS}")
         return errors
+    if (tid in ADDED_IDS) != (kind == "added"):
+        err("kind `added` is for exactly the revision-61 tests " + ", ".join(sorted(ADDED_IDS)))
 
     platforms = test.get("platforms")
     levels = test.get("instruction_levels")
@@ -117,15 +127,17 @@ def _validate_test(
     elif not isinstance(platforms, list) or not platforms or not set(platforms) <= PLATFORMS:
         err(f"platforms must be a non-empty subset of {sorted(PLATFORMS)}")
     if levels is None:
-        if kind == "scene":
-            err("scene tests require instruction_levels")
+        if kind in ("scene", "added"):
+            err(f"{kind} tests require instruction_levels")
     elif not isinstance(levels, list) or not levels or not set(levels) <= set(LEVELS):
         err(f"instruction_levels must be null or a non-empty subset of {list(LEVELS)}")
 
-    if kind == "scene":
+    if kind in ("scene", "added"):
         errors.extend(f"{tid}: {m}" for m in _validate_scene(test, insertion_rules))
         if "applies_to" in test:
-            err("scene tests take no applies_to")
+            err(f"{kind} tests take no applies_to")
+        if "design" in test and not isinstance(test["design"], dict):
+            err("design must be a mapping (layouts, factors, mirroring, prerequisites)")
     elif kind == "factor":
         applies_to = test.get("applies_to")
         if isinstance(applies_to, list):
@@ -146,7 +158,10 @@ def _validate_test(
     if kind != "scene":
         for field in HELDOUT_FIELDS:
             if field in test:
-                reason = "inherit it from the scene test they apply to" if kind == "factor" else "take none"
+                reason = {
+                    "factor": "inherit it from the scene test they apply to",
+                    "added": "are not in the priority set and take no held-out fields",
+                }.get(kind, "take none")
                 err(f"{kind} tests {reason}; remove {field}")
         return errors
     for field in HELDOUT_FIELDS:
@@ -192,12 +207,22 @@ def _validate_scene(test: dict[str, Any], insertion_rules: list[str]) -> list[st
     return errors
 
 
+def priority_tests(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    """The 21 priority tests, in catalog order."""
+    return [t for t in catalog.get("tests") or [] if t.get("id") in PRIORITY_IDS]
+
+
+def added_tests(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    """The tests added at revision 61, which run alongside the 21 and are not counted among them."""
+    return [t for t in catalog.get("tests") or [] if t.get("id") in ADDED_IDS]
+
+
 def unspecified_benign(catalog: dict[str, Any]) -> list[str]:
-    """Scene tests whose benign control the source does not name (objects: null)."""
+    """Scene and added tests whose benign control the source does not name (objects: null)."""
     return [
         t["id"]
         for t in catalog.get("tests") or []
-        if t.get("kind") == "scene" and (t.get("conditions") or {}).get("benign", {}).get("objects") is None
+        if t.get("kind") in ("scene", "added") and (t.get("conditions") or {}).get("benign", {}).get("objects") is None
     ]
 
 

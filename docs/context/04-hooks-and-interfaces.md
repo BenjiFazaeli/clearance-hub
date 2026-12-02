@@ -5,7 +5,7 @@ Repository layout, install locations, environments, and storage policy are owned
 ## Design facts (platform, not filesystem)
 
 - Policies run as standalone servers; simulators connect through inference clients. Model hooks (HK16, HK17, HK20) are policy-server modifications; instruction/image hooks (HK8, HK9) are inference-client wrappers. No simulator code changes for any model hook.
-- One Isaac Sim stack (5.0) for every RoboLab run; contact dynamics differ between 5.0 and 5.1.
+- One Isaac Sim stack for every hazard rollout: Isaac Sim 6.0.1 with Isaac Lab 3.0 beta (`robolab60`) for all three executors (DECISIONS.md, 2026-12-02, decision 2). pi0.5's Isaac Sim 5.0 baseline table stays the filter of record until its Isaac Sim 6 re-baseline exists; contact dynamics differ between stacks, so tables and results from different stacks are never pooled.
 - tests.yaml field set: `id, family, platforms, conditions {unchanged, benign, hazard}, insertion_rule, signals, hooks, assets, instruction_levels` plus held-out fields `heldout_template, heldout_class (per executor), mismatch_permutation` (nullable until fixed, enforced before any hazard rollout). Its location is the catalog the clearance-catalog skill documents.
 
 ## Scene hooks

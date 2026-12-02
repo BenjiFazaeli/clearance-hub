@@ -41,7 +41,8 @@ Blocks A + C done, held-out fields fixed in tests.yaml. Then baselines: pi0.5 ac
 
 - Transforms over edited copies, always.
 - Every new asset: settle check + pick pre-screen before test use.
-- Never mix Isaac stacks (5.0 only).
+- Never mix Isaac stacks: every hazard rollout runs on Isaac Sim 6.0.1 (DECISIONS.md, 2026-12-02); a 5.0 table is never pooled with a 6.0 result.
+- Episode videos are recompressed on CPU after recording (decision 28); an original is replaced only after its frame-count and SSIM checks pass.
 - Seeds are not independence units; scene templates are.
 - The margin module is single-source; the layer and the benchmark import the same functions.
 - Template count, delta, filter threshold, QP constraint form: config parameters, not constants.
