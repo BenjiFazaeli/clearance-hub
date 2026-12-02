@@ -25,6 +25,8 @@ Only the owning lane edits a path. Paths are relative to the workspace root (`~/
 | C | owner | Layer test bench for any design (no design chosen) | `clearance-runner`; the forward model in `clearance-core`; `clearance-scoring/src/clearance_scoring/geometry/robot_points.py`; `clearance-vlm` code, not its prompts |
 | Integrator | owner (T0, T1) | Records | `DECISIONS.md`, `PROGRESS.md`, `DEVIATIONS.md`, `catalog/tests.yaml`, `catalog/campaign/tasks.yaml`, `docs/context/`, `docs/tandem.md`, `docs/prompts/`, every `CLAUDE.md`, the skills |
 
+`catalog/campaign/task_folds.yaml` is written by the owner by hand. No session writes it, the integrator included.
+
 Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1 and B2, assigned to SummerDrinks), Lane C #62, Lane D #63, Lane E #64. They carry the labels `lane-A` to `lane-E`.
 
 ## Rules

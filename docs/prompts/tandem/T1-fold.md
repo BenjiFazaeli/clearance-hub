@@ -12,7 +12,7 @@ You are working in the Clearance workspace (`~/scratch/DML_F26/main_proj`, after
    - `DECISIONS.md`: one line per owner ruling, dated with the comment's date, `(owner)`, citing the comment URL.
    - `PROGRESS.md`: rows with the next free numbers. The evidence column gives the pull requests and job ids.
    - `DEVIATIONS.md`: the entries proposed in merged pull requests.
-   - Catalog: only changes the owner approved in a `DECISION:` comment. Held-out fields only as the owner wrote them.
+   - Catalog: only changes the owner approved in a `DECISION:` comment. Held-out fields only as the owner wrote them. Never write `catalog/campaign/task_folds.yaml`; the owner writes it.
 3. **Update the status table in `docs/tandem.md`.** For each lane:
    - its last merged pull request;
    - jobs running and pending per account (`squeue` for both users);
