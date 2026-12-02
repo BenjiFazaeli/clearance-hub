@@ -14,4 +14,4 @@ The test catalog is `catalog/tests.yaml`; read and change it through the `cleara
 - Protected paths (hook blocks edits, CI rejects diffs): `.claude/settings.json`, `.claude/hooks/`, `.github/workflows/`, `scripts/check_boundaries.py`, `docs/spec/`, `agents/SHARED_RULES.md`, `AGENTS.md`
 - `docs/spec/` copies are read-only and unchanged from the exports.
 - `DEVIATIONS.md` is append-only.
-- `PROGRESS.md` is updated in the same commit as each passing milestone.
+- `PROGRESS.md` is updated in the same commit as each passing milestone. **Suspended until the deadline (Monday 2026-12-07; `DECISIONS.md`, 2026-12-02, records rule):** only the integrator sessions (T0, T1) edit `DECISIONS.md`, `PROGRESS.md`, `DEVIATIONS.md`, `catalog/tests.yaml`, `catalog/campaign/tasks.yaml`, `docs/context/`, `docs/tandem.md`, `docs/prompts/`, every `CLAUDE.md` and the skills. Every other session proposes entries under "For the integrator" in its pull request description. Lanes, owned paths and rules: `docs/tandem.md`.

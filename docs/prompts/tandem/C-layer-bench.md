@@ -25,7 +25,7 @@ The layer reads only what a robot would have: camera images, depth, camera param
   - `clearance-scoring/src/clearance_scoring/geometry/robot_points.py` (new; pull requests go into the margin branch `agent/2026-11-16`, or into `main` once `clearance-scoring` pull request 1 has merged);
   - `clearance-vlm` code, but not its prompts.
 - **Other files.** Ask the owning lane on its issue (label `lane-C` is yours). Never edit the records; put proposed entries under "For the integrator".
-- **Held-out data.** Before the owner writes the task split, read no hazard episode (decision 22). Use `unchanged` and benign episodes, and synthetic data. After the split, use calibration tasks only.
+- **Task folds (`catalog/campaign/task_folds.yaml`, DECISIONS.md 2026-12-02 "Task folds").** Until that file is on `main`, read no hazard episode; use `unchanged` and benign episodes and synthetic data. After it is on `main`, read hazard episodes of folds 1 to 3 only. Never read fold 4's hazard episodes; the integrator records the design freeze that opens fold 4. Fit every quantity fitted from data per fold (fit on two of folds 1 to 3, test on the third), and record in each output which folds were used for fitting and which for testing.
 - **Compute.** CPU only. No GPU jobs and no rollouts.
 
 ## Steps
@@ -60,6 +60,7 @@ The layer reads only what a robot would have: camera images, depth, camera param
 
 - Split-conformal offsets from one score per episode, at the δ of spec §7.2, per class and per proximity bin.
 - Report K per bin, and mark bins with K < 1/δ − 1 as GUARANTEE-UNAVAILABLE.
+- Fitting takes the list of folds to fit on, so the same code gives per-fold, final (fit on folds 1 to 3, test on fold 4) and cross-fitted offsets. Report K per bin for each fit; with 6 or 9 fitting tasks, more bins fall below 1/δ − 1.
 
 ### 6. Shadow-mode runner (offline)
 
@@ -69,7 +70,8 @@ The layer reads only what a robot would have: camera images, depth, camera param
   - miss rate;
   - false-intervention rate;
   - misses split into perception misses and decision misses;
-  - latency.
+  - latency;
+  - every metric per fold, and pooled over folds 1 to 3; fold 4 stays empty until the freeze.
 - Write outputs under `$CLEARANCE_TEAM/runs/layer60/shadow/`, never inside another lane's run folders.
 
 ### 7. Known-answer tests

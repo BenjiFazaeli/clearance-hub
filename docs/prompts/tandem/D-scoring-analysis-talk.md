@@ -86,7 +86,7 @@ AMP1 is reported with its own n. Every test whose runs did not finish by the cut
 - Primary results (4 minutes).
 - Cues and secondary tests (2 minutes).
 - Where the chain breaks (2 minutes).
-- What it means for a runtime layer (2 minutes): the requirements the diagnosis sets. State that the design is not yet chosen; include layer results only if layer runs exist.
+- What it means for a runtime layer (2 minutes): the requirements the diagnosis sets. State that the design is not yet chosen; include layer results only if layer runs exist. If they exist, fold 4 is the held-out result; cross-fitted results over the other folds are secondary and labelled. The hazard contrasts use all 12 tasks and do not depend on the folds.
 - Limitations (1 minute). State plainly:
   - 12 tasks;
   - Isaac Sim 6 only;

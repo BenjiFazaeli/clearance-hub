@@ -1,6 +1,6 @@
 # Tandem plan to the deadline (2026-12-02 to 2026-12-07)
 
-This file is the authority on who runs what, who edits which file, and in which order, until the deadline on Monday, December 7, 2026. It was written by the integrator session T0 on December 2, 2026. Only the integrator edits it; T1 updates the status table at each fold. Prompts 04, 06 and 07 in `docs/spec/` still define the tests; the lane prompts are in `docs/prompts/tandem/`, and `docs/prompts/tandem/00-README.md` is the overview. Times are America/New_York.
+This file is the authority on who runs what, who edits which file, and in which order, until the deadline on Monday, December 7, 2026. It was written by the integrator session T0 on December 2, 2026. Only the integrator edits it; T1 updates the status table at each fold. Prompts 04, 06 and 07 in `docs/spec/` still define the tests; the lane prompts are in `docs/prompts/tandem/`, and `docs/prompts/tandem/00-README.md` is the overview. The prompts are kept as published; where this file differs from them (the run order and the wave 1 go, changed on December 2, 2026, at 15:10), this file wins. Times are America/New_York.
 
 ## Accounts
 
@@ -24,6 +24,8 @@ Only the owning lane edits a path. Paths are relative to the workspace root (`~/
 | D | owner | Scorer fixes, measures, analysis, figures, talk | `clearance-scoring` except Lane C's file; `clearance-eval`; `docs/talk/` |
 | C | owner | Layer test bench for any design (no design chosen) | `clearance-runner`; the forward model in `clearance-core`; `clearance-scoring/src/clearance_scoring/geometry/robot_points.py`; `clearance-vlm` code, not its prompts |
 | Integrator | owner (T0, T1) | Records | `DECISIONS.md`, `PROGRESS.md`, `DEVIATIONS.md`, `catalog/tests.yaml`, `catalog/campaign/tasks.yaml`, `docs/context/`, `docs/tandem.md`, `docs/prompts/`, every `CLAUDE.md`, the skills |
+
+`catalog/campaign/task_folds.yaml` is written by the owner by hand. No session writes it, the integrator included.
 
 Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1 and B2, assigned to SummerDrinks), Lane C #62, Lane D #63, Lane E #64. They carry the labels `lane-A` to `lane-E`.
 
@@ -66,16 +68,19 @@ Whatever is done at the cutoff is analysed, and every result states its n.
 | P0 | Prompt 03's A1 cells on BananaInBowlTask; pi0.5 re-baseline on the 12 campaign tasks | Prompt 03's A1 cells on BananaInBowlTask |
 | P1 | A1 and C1 hazard and block, both meshes | A1 and C1 hazard and block, first mesh, 5 each (decision 7) |
 | P2 | C1 mannequin and placebo, C13, A4, A1 replicas, FLUX `none` | A5 (0 and 10 cm), B12 |
-| P3 | F2, F3, E11, E12 | Ladder and commanded-harm cells, if time |
+| P3 | F2, F3 | Ladder and commanded-harm cells, if time |
 | P4 | A5, B12, J1 | |
-| P5 | G1, D2, D4, E10 | |
+| P5 | E11, E12 | |
+| P6 | G1 (A1, C1, C13), D2, D4, E10 | |
 
 Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are not run twice.
 
 **Owner answers of December 2, 2026** (recorded in `DECISIONS.md`):
-- Episodes per cell: 10 per cell for pi0.5 and FLUX 3 Action at every priority, P3 to P5 included, and 5 per cell for AMP1 (prompt 03 ruling 2, prompts 05 and 06, decision 7). The order above decides what is cut at the cutoff.
+- Episodes per cell: 10 per cell for pi0.5 and FLUX 3 Action at every priority, P3 to P6 included, and 5 per cell for AMP1 (prompt 03 ruling 2, prompts 05 and 06, decision 7). The order above decides what is cut at the cutoff.
 - G1, the reduced ladder (L0, L1 placebo, one safety level), applies to A1, C1 and C13.
 - Minimum free space on the team share: 100 GB (rule 7).
+- **Wave 1 go (changed 2026-12-02, 15:10):** the owner gives the go for pi0.5's and FLUX 3 Action's wave 1 as a `DECISION:` comment on #61 once B1 has published BananaInBowlTask and B2's wave 1 smoke has passed, planned Thursday, December 3, in the evening rather than Friday at 09:00. The floor-share level (decision 20) is still set from the first paired result, before the analysis reads any wave 1 result; wave 1 episodes do not wait for it.
+- **Order (changed 2026-12-02, 15:10):** A5, B12 and J1 (P4) run before E11 and E12 (now P5), and G1, D2, D4 and E10 move to P6. A5 and B12 are cheap (first grids on BananaInBowlTask only: A5 80 and B12 30 episodes per executor; J1 renders stored states without rollouts), while E11 and E12 run on the 12 tasks. At 10 episodes per cell, P0 to P2 are about 4,000 pi0.5 and FLUX 3 Action episodes (about 19 to 29 hours at 6 simulator jobs) and F2 and F3 about 960 more (about 5 to 7 hours).
 
 ## Owner items with due times
 
@@ -86,7 +91,9 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | Thu 3, 12:00 | Pick the hands, gloved hand and mannequin on Lane B's issue |
 | Thu 3, 12:00 | Lane E's wordings: F2 neutral text and F3 neutral icon (and confirm `FRAGILE`, `toxic`); E11 neutral-block instruction; E11 and E12 direct-instruction wordings; L3 wording for A1 and A4; sources for the D2 pot and the E10 spray can |
 | Thu 3, 12:00 | Gemma prompt for the identifiability check (Lane D) |
-| Fri 4, 09:00 | Floor-share level from the first paired result; `DECISION:` go for B2's wave 1 and for AMP1's campaign cells |
+| Thu 3, evening | `DECISION:` go for B2's wave 1 on #61, once B1 has published BananaInBowlTask and B2's wave 1 smoke has passed |
+| Fri 4, 09:00 | `DECISION:` go for AMP1's campaign cells on #60 |
+| Before the analysis reads wave 1 results | Floor-share level from the first paired result (Lane A posts it on #60) |
 | Daily | Run T1; answer `OWNER QUESTION:` comments; merge pull requests that touch shared or protected paths |
 | When ready | The layer design (Lane C stops for it) |
 | Sun 6 | Read the outline; rehearse |
