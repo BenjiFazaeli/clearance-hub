@@ -163,7 +163,7 @@ def test_submit_dry_run_passes_the_ledger_gate_and_records_nothing(tmp_path):
     # A refusing ledger stops the batch before any command.
     env_live = tmp_path / "team" / "coord"
     env_live.mkdir(parents=True)
-    (env_live / "storage_ledger.tsv").write_text("\t".join(["time", "user", "job", "lane", "executor", "runs", "projected_bytes"]) + "\n"
+    (env_live / "storage_ledger.tsv").write_text("\t".join(["time", "user", "job_id", "lane", "executor", "runs", "projected_bytes"]) + "\n"
                                                  + "\t".join(["t", "bob", "5", "B1", "pi05", "10", str(10**15)]) + "\n")
     os.environ["CLEARANCE_LEDGER_LIVE"] = "5"
     try:

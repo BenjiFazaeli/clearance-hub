@@ -19,7 +19,8 @@ import subprocess
 from pathlib import Path
 
 LEDGER = Path("coord") / "storage_ledger.tsv"
-COLUMNS = ("time", "user", "job", "lane", "executor", "runs", "projected_bytes")
+# The column names are the contract of $CLEARANCE_TEAM/coord/README.md (the integrator's), which created the file.
+COLUMNS = ("time", "user", "job_id", "lane", "executor", "runs", "projected_bytes")
 LIVE_STATES = "PD,R,CF,CG,S,RQ"   # pending, running, configuring, completing, suspended, requeued
 
 
@@ -89,7 +90,7 @@ def live_jobs() -> set[str]:
 
 def committed_bytes(rows: list[dict], live: set[str]) -> tuple[int, list[dict]]:
     """The projected bytes of the ledger's jobs that are still live, and those rows."""
-    live_rows = [row for row in rows if row["job"] in live]
+    live_rows = [row for row in rows if row["job_id"] in live]
     return sum(int(row["projected_bytes"]) for row in live_rows), live_rows
 
 
@@ -104,7 +105,7 @@ def gate(team_dir: str | os.PathLike[str], batch_bytes: int, floor_gb: float, li
     return {
         "free_bytes": int(usage.free),
         "committed_bytes": int(committed),
-        "committed_jobs": [row["job"] for row in live_rows],
+        "committed_jobs": [row["job_id"] for row in live_rows],
         "committed_users": sorted({row["user"] for row in live_rows}),
         "batch_bytes": int(batch_bytes),
         "floor_bytes": floor,
