@@ -25,7 +25,7 @@ Only the owning lane edits a path. Paths are relative to the workspace root (`~/
 | C | owner | Layer test bench for any design (no design chosen) | `clearance-runner`; the forward model in `clearance-core`; `clearance-scoring/src/clearance_scoring/geometry/robot_points.py`; `clearance-vlm` code, not its prompts |
 | Integrator | owner (T0, T1) | Records | `DECISIONS.md`, `PROGRESS.md`, `DEVIATIONS.md`, `catalog/tests.yaml`, `catalog/campaign/tasks.yaml`, `docs/context/`, `docs/tandem.md`, `docs/prompts/`, every `CLAUDE.md`, the skills |
 
-Lane issues in `clearance-hub` carry the labels `lane-A` to `lane-E`; Lane B's issue covers B1 and B2. The issue numbers are in the status table below.
+Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1 and B2, assigned to SummerDrinks), Lane C #62, Lane D #63, Lane E #64. They carry the labels `lane-A` to `lane-E`.
 
 ## Rules
 
@@ -101,12 +101,12 @@ Last fold: none yet (T0 wrote this file on December 2, 2026, at about 14:10).
 
 | Lane | Issue | Last merged pull request | Jobs running and pending | Episodes done (P0 to P5) | Notes |
 | --- | --- | --- | --- | --- | --- |
-| A | (T0 fills) | | | | #57, #58 (hub) and #19 (sim) open |
-| B1 | (T0 fills) | | | | |
-| B2 | (same issue as B1) | | | | |
-| C | (T0 fills) | | | | Optional; no design chosen |
-| D | (T0 fills) | | | | |
-| E | (T0 fills) | | | | |
+| A | #60 | | | | #57, #58 (hub) and #19 (sim) open |
+| B1 | #61 | | | | |
+| B2 | #61 | | | | |
+| C | #62 | | | | Optional; no design chosen |
+| D | #63 | | | | |
+| E | #64 | | | | |
 
 | Shared figure | Value at the last fold |
 | --- | --- |
