@@ -45,6 +45,7 @@ def test_amp_campaign_round_hands_the_variant_settings_to_the_harness_launcher(t
     assert "CLEARANCE_AMP_CAMERAS=over_shoulder_left_camera over_shoulder_right_camera wrist_cam" in out
     assert "CLEARANCE_AMP_DEPTH_CAMERAS=over_shoulder_left_camera over_shoulder_right_camera wrist_cam" in out
     assert "CLEARANCE_AMP_CHECK_PROFILE=amp1_scene" in out and "CLEARANCE_AMP_LOG=1" in out and "CLEARANCE_AMP_INSTR_LEVEL=L0" in out
+    assert "CLEARANCE_AMP_MEM=128G" in out
     assert "CLEARANCE_AMP_SIM_SRC" not in out
     assert not list((tmp_path / "team" / "cache").rglob("*")) if (tmp_path / "team" / "cache").exists() else True  # a dry run links nothing
 

@@ -88,6 +88,7 @@ export CLEARANCE_AMP_DEPTH_CAMERAS="$CFG_CAMERAS"
 export CLEARANCE_AMP_RESEED=1
 export CLEARANCE_AMP_CHECK_PROFILE=amp1_scene
 export CLEARANCE_AMP_INSTR_LEVEL="$CFG_INSTR_LEVEL"
+export CLEARANCE_AMP_MEM="$CFG_SIM_MEM"   # the episode job's memory, from the run config (ops/submit_amp60.sh passes it)
 # The checkout is named through $CODE (setup/env.sh), the form the Isaac container binds; the resolved
 # /storage/ice1 path of $hub is not visible inside it and Python would fall back to the installed package.
 [ "$source_mode" = checkout ] && export CLEARANCE_AMP_SIM_SRC="${CODE:-$hub/..}/clearance-sim/src"

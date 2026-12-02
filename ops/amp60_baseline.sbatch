@@ -246,6 +246,11 @@ echo "container imports amp from $where"
 if [ "$logging" = 1 ]; then
   has="$(PYTHONPATH="$AMP_PROFILE_SRC/src" "$AMP_ROBOLAB_PYTHON" -c 'import clearance_sim.amp_trace, clearance_sim.adapters.robolab.amp_run as m; print(m.__file__)' 2>&1 | tail -n 1 || true)"
   echo "container imports the AMP1 logger from $has"
+  # A checkout named by CLEARANCE_AMP_SIM_SRC must be the one the container resolves: a path it does not
+  # see (the /storage/ice1 form of the workspace) falls back to the installed package without a word.
+  if [ -n "${CLEARANCE_AMP_SIM_SRC:-}" ]; then
+    case "$has" in "${CLEARANCE_AMP_SIM_SRC%/}"/*) ;; *) echo "CLEARANCE_AMP_SIM_SRC=$CLEARANCE_AMP_SIM_SRC, but the container imports the AMP1 logger from $has: name the checkout by a path the container sees (under \$CODE or team storage)" >&2; GPU_HOLD_OFF=1; exit 1 ;; esac
+  fi
   case "$has" in */amp_run.py) ;; *) echo "the container has no clearance_sim.adapters.robolab.amp_run: reinstall the clearance packages into robolab60 (ops/robolab60_install.sbatch, CLEARANCE_PKGS_ONLY=1) or set CLEARANCE_AMP_SIM_SRC" >&2; exit 1 ;; esac
 fi
 

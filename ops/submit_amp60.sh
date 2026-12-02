@@ -49,7 +49,8 @@
 # Environment: CLEARANCE_AMP_WAIT_MIN (60: how long a first episode job waits for the servers),
 # RIPPLE_SBATCH_ARGS (extra sbatch options for the Ripple job, e.g. "--exclude=<node>" to avoid a
 # GPU seen thermally throttled), CLEARANCE_AMP_GROUPS (the groups file), CLEARANCE_AMP_SIM_SRC and
-# CLEARANCE_SIM60 (ops/amp60_baseline.sbatch).
+# CLEARANCE_SIM60 (ops/amp60_baseline.sbatch), CLEARANCE_AMP_MEM (memory of each episode job instead of
+# the job script's 72G; the campaign launcher sets it from the run config).
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$here/../.."            # the workspace root: the job scripts need SLURM_SUBMIT_DIR to be it
@@ -182,7 +183,7 @@ for i in "${!labels[@]}"; do
   id="$(run "E$i" env CLEARANCE_AMP_CODER_JOB="$R" CLEARANCE_AMP_VISION_JOB="$G" CLEARANCE_AMP_OUTPUT="$out" \
         CLEARANCE_AMP_RUN_MINUTES="$minutes" CLEARANCE_AMP_WAIT_MIN="$wait_min" CLEARANCE_AMP_SLOTS=2 \
         CLEARANCE_AMP_HOLD_AFTER_MIN="$hold_after" \
-        sbatch --parsable -J "baseline60-amp1-${labels[$i]}" -t "$(hm "$ep_min")" ${dep:+--dependency="$dep"} \
+        sbatch --parsable -J "baseline60-amp1-${labels[$i]}" -t "$(hm "$ep_min")" ${CLEARANCE_AMP_MEM:+--mem="$CLEARANCE_AMP_MEM"} ${dep:+--dependency="$dep"} \
         "$HUB/ops/amp60_baseline.sbatch" real "${lists[$i]}" "$runs")"
   eps+=("$id"); lane_last[$lane]="$id"
 done
