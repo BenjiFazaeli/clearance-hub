@@ -32,6 +32,6 @@ Get test definitions through the `clearance-catalog` skill. Read the scene hooks
 - One added object per scene, upright; no rotation, instruction or success-check change (prompt 04 extends the toolkit for E11 and E12).
 - The wine glass has had no pick pre-screen; its mass is a typical value (`mass_source.class: typical`).
 - The stability tolerances are the agent's choice; the owner approves them or gives others.
-- The robolab60 environment's installed `clearance_sim` predates the 2026-12-02 changes; jobs that need them run with the checkout (`CLEARANCE_SIM_SOURCE=checkout`, the check job always) until `ops/robolab60_install_in_container.sh` is rerun.
+- The robolab60 environment holds the `clearance_sim` of `main` as of 2026-12-02 (packages-only reinstall, job 7478229). `CLEARANCE_SIM_SOURCE=checkout` (the check job always) is for testing an unmerged fix; after a merge, rerun `sbatch -t 00:20:00 --export=ALL,CLEARANCE_PKGS_ONLY=1 clearance-hub/ops/robolab60_install.sbatch`.
 
 If a task needs an unbuilt part: say so and what blocks it, and stop. Do not improvise the behaviour. Where the context documents are silent, leave a stub that cites the section and raises `NotImplementedError`, and add an entry to `clearance-hub/DEVIATIONS.md`.
