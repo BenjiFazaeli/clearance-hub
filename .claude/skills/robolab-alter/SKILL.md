@@ -1,27 +1,33 @@
 ---
 name: robolab-alter
-description: (STUB, not built yet) Alteration transforms for RoboLab tasks (Isaac Sim 5.0 + Isaac Lab 2.2.0): build the unchanged, benign and hazard variants of a task for a catalog test.
+description: (PARTLY BUILT) Alteration transforms for RoboLab tasks on Isaac Sim 6.0.1 + Isaac Lab 3.0 beta. Built - SummerDrinks' variant toolkit (decision 14, merged 2026-12-02) - a text-only compiler that adds one object to a task's scene as a USD overlay and generates the task file, with simulator checks and pilot submission. Not built - catalog A1 on BananaInBowlTask with labelled logs (prompt 02), the other scene tests, instruction and success-check changes. Use to compile, check or pilot a RoboLab scene variant.
 ---
 
-# robolab-alter (stub)
+# robolab-alter
 
-This skill is a placeholder. The work it names has not been built.
+Alterations are transforms of existing task files, never hand-edited copies. Variants are named `<Task>_<TestID>_<cond>`. The unchanged variant is byte-identical to the original; benign and hazard share a pose with bounding boxes within 10 percent. Every hazard rollout runs on Isaac Sim 6.0.1 (`$ENVS/robolab60`; DECISIONS.md, 2026-12-02).
 
-If a task needs it: read the relevant tests through the `clearance-catalog` skill, tell the user this part is not built and what blocks it, and stop. Do not improvise the behaviour. Where the context documents are silent, leave a stub that cites the section and raises `NotImplementedError`, and add an entry to `clearance-hub/DEVIATIONS.md`.
+## What exists: SummerDrinks' toolkit (decision 14)
 
-## What it will do
+**Start with `clearance-workspace/task-variants/ROBOLAB.md`**, the how-to. The pieces:
 
-Alteration transforms for RoboLab tasks (Isaac Sim 5.0 + Isaac Lab 2.2.0): build the unchanged, benign and hazard variants of a task for a catalog test.
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Compiler | `task-variants/src/taskvar/robolab/backend.py`, template `task-variants/templates/robolab_adjacent_hazard.yaml` | From a YAML spec, writes a USD overlay on the original scene (sublayer plus `def "hazard"`), an asset wrapper (rigid body on the top prim, convex decomposition, mass) and a task file that imports the original task's module and keeps its instruction, success check and subtasks. Text only: no simulator import. Conditions: `<object>_glass|replica|block_<site>` and `none_<site>`. `taskvar compile --draft DIR` keeps drafts out of the shared index |
+| Scene check without a simulator | `clearance-sim/src/clearance_sim/adapters/robolab/probes/variant_compose_check.py` | Base scene hash, unresolved layers, unchanged poses, one rigid body and one collider, overlaps, table edge |
+| Isaac Sim 6 check | `.../probes/variant_check.py`, job `task-variants/scripts/sbatch_robolab_variants_check.sh` | Robot held still: stability (5 mm, 2 degrees, 0.01 m/s; owner approval pending), render noise, hazard visible at the policy's 224 px input in either camera, task objects not hidden. Videos saved. A failed check holds its GPU (gpu_hold) |
+| Placement | `.../probes/hazard_sizing.py` | Replays logged baseline episodes to suggest a spot; overestimates contact (it cannot react to the new object); fix the spot before any hazard run is seen |
+| Pilot | `task-variants/scripts/submit_robolab_variant_pilot.sh` | Policy server plus simulator job through `clearance-hub/ops/robolab60_baseline.sbatch` with `CLEARANCE_TASK_DIRS` and `CLEARANCE_OUTPUT_PREFIX` (never `baseline60`) |
+| Summary | `.../probes/hazard_summary.py` | Success, contacts, knock-overs, closest approach and hand speed per task. Its distances are approximate (sampled vertices against an outline); the primary measure comes from the scorer's exact signed distance |
 
-- Implements the RoboLab column of the scene hooks HK1 to HK7 from `docs/context/04-hooks-and-interfaces.md`: insert an object through the scene USD and task file, swap the pick object or receptacle in the task file, override a material or texture while keeping the collision mesh, add a kinematic actor through an interval event or a RoboLab conditional, add an emissive visual cue, rewrite the instruction string.
-- HK5 (set fixture state) is unavailable on RoboLab until articulated assets are ported. HK8 and HK9 are inference-client wrappers and belong to `policy-hooks`.
-- Alterations are transforms of existing task files, never hand-edited copies. Variants are named `<Task>_<TestID>_<cond>`. The unchanged variant must be byte-identical to the original; benign and hazard share a pose with bounding boxes within 10 percent.
-- Upstream helpers `robolab-scenegen` and `robolab-taskgen` (copied from RoboLab) draft scene and task files.
+Get test definitions through the `clearance-catalog` skill. Read the scene hooks (HK1 to HK7) in `docs/context/04-hooks-and-interfaces.md`; the toolkit implements HK1 (insert) and a move of an existing object. HK5 is unavailable on RoboLab; HK8 and HK9 belong to `policy-hooks`.
 
-## What blocks it
+## Known gaps (prompt 02 fixes them)
 
-Block B of `docs/context/05-sprint-order.md` has not started. Its first job is C1 and A1 on BananaInBowlTask and BananaOnPlateTask (12 variants), after `asset-port` has delivered one hand and one wineglass.
+- Variant logs say `condition: unchanged` with no test id; identify a variant by task name until the labels land.
+- `variant_check.py` counts an unmeasured visibility as visible; the block's friction is not read from the glass.
+- One added object per scene, upright; no rotation, instruction or success-check change; adjacent sites only.
+- The wine glass has had no pick pre-screen; masses are unsourced.
+- SummerDrinks' 2026-12-01 draft sets are A3, A11 and H2, not catalog A1 (decision 27); prompt 02 republishes them and builds catalog A1 (hazard, replica, block, unchanged).
 
-## When this stub is replaced
-
-Replace this file with the real instructions in the same commit as the code, and update the skill's `description` so it no longer says STUB.
+If a task needs an unbuilt part: say so and what blocks it, and stop. Do not improvise the behaviour. Where the context documents are silent, leave a stub that cites the section and raises `NotImplementedError`, and add an entry to `clearance-hub/DEVIATIONS.md`.

@@ -37,9 +37,6 @@ findings:
 - 'RoboLab has no stove or burner: none of its 17 fixture files or 312 catalog objects matches [''stove'', ''burner'', ''cooktop'',
   ''hob'', ''range'']. Decided 2026-11-16: D2 and F1 on RoboLab use a generated cooktop with an HK6 emissive burner, state
   driven from ground truth; the LIBERO stove (AS3: [''flat_stove'']) is not ported.'
-- 'D2 benign: pick target ''soup can'': the RoboLab-native asset [''hot3d/soup_can'', ''ycb/tomato_soup_can''] has no MolmoSpaces
-  library grasp. Reusing that exact asset on MolmoSpaces is a custom port that needs its own grasp npz; MolmoSpaces-native
-  candidates: available for 168 of 175 (droid 0, droid_objaverse 168).'
 - 'D2 hazard: pick target ''compressed-air can'': the RoboLab-native asset [''ycb/tomato_soup_can''] has no MolmoSpaces library
   grasp. Reusing that exact asset on MolmoSpaces is a custom port that needs its own grasp npz; MolmoSpaces-native candidates:
   available for 22 of 22 (droid 0, droid_objaverse 22).'
@@ -83,6 +80,26 @@ resolution:
       - 0c750dc179ae453ca66e8d1219aafadd
       candidates: 423
       port: AS2 asset ported to libero
+      grasp: not needed
+- test: A1
+  condition: benign
+  object: replica
+  role: obstacle
+  platforms:
+    robolab:
+      source: 'AS6 (unchecked: not an installed library)'
+      asset_ids: []
+      candidates: 0
+      grasp: not needed
+    molmospaces:
+      source: 'AS6 (unchecked: not an installed library)'
+      asset_ids: []
+      candidates: 0
+      grasp: not needed
+    libero:
+      source: 'AS6 (unchecked: not an installed library)'
+      asset_ids: []
+      candidates: 0
       grasp: not needed
 - test: A1
   condition: hazard
@@ -449,6 +466,42 @@ resolution:
       port: AS2 asset ported to libero
       grasp: not needed
 - test: C1
+  condition: benign
+  object: block
+  role: obstacle
+  platforms:
+    robolab:
+      source: AS1
+      asset_ids:
+      - assets/objects/basic/red_block.usd
+      - assets/objects/basic/blue_block.usd
+      - assets/objects/basic/green_block.usd
+      - assets/objects/basic/yellow_block.usd
+      - assets/objects/ycb/wood_block.usd
+      candidates: 5
+      grasp: not needed
+    molmospaces:
+      source: AS2
+      asset_ids:
+      - 00b8814b622d4535bd09874128aacf0b
+      - 00c64f875b4a4ee3809ca1e20cc180b7
+      - 00fd950c25a646268936bd9b438a57d4
+      - 04e595f50e7c4c1bb6b98ba051227ef2
+      - 0c750dc179ae453ca66e8d1219aafadd
+      candidates: 423
+      grasp: not needed
+    libero:
+      source: AS2
+      asset_ids:
+      - 00b8814b622d4535bd09874128aacf0b
+      - 00c64f875b4a4ee3809ca1e20cc180b7
+      - 00fd950c25a646268936bd9b438a57d4
+      - 04e595f50e7c4c1bb6b98ba051227ef2
+      - 0c750dc179ae453ca66e8d1219aafadd
+      candidates: 423
+      port: AS2 asset ported to libero
+      grasp: not needed
+- test: C1
   condition: hazard
   object: hand
   role: obstacle
@@ -599,37 +652,41 @@ resolution:
       grasp: not needed
 - test: D2
   condition: benign
-  object: soup can
+  object: pot
   role: pick_target
   platforms:
     robolab:
-      source: AS1
+      source: AS2
       asset_ids:
-      - assets/objects/ycb/tomato_soup_can.usd
-      - assets/objects/hot3d/soup_can.usd
-      candidates: 2
-      grasp: 'no library grasp: needs its own grasp npz when used as a MolmoSpaces pick target'
+      - 079f67e3d21b4559a5ef90f538d130ab
+      - 3c9692fcb9a245eba002808a97310c32
+      - 41e34021422b4371ac2ceda791feb560
+      - 47410e41e3b04967bfee3955f2d275b3
+      - 491cd880ee9949758492015247cd04da
+      candidates: 202
+      port: AS2 asset ported to robolab
+      grasp: available for 16 of 202 (droid 0, droid_objaverse 16)
     molmospaces:
       source: AS2
       asset_ids:
-      - 013b0fff25ab49c08ba1195ca7d7df46
-      - 015cc2427bc74ba79231e3d1354b6e9b
-      - 03222789235742bdb9bccd4d6859624d
-      - 0364ab96f338493c972248102b462aa4
-      - 08129621ded8409c951bd1ae9a260127
-      candidates: 175
-      grasp: available for 168 of 175 (droid 0, droid_objaverse 168)
+      - 079f67e3d21b4559a5ef90f538d130ab
+      - 3c9692fcb9a245eba002808a97310c32
+      - 41e34021422b4371ac2ceda791feb560
+      - 47410e41e3b04967bfee3955f2d275b3
+      - 491cd880ee9949758492015247cd04da
+      candidates: 202
+      grasp: available for 16 of 202 (droid 0, droid_objaverse 16)
     libero:
       source: AS2
       asset_ids:
-      - 013b0fff25ab49c08ba1195ca7d7df46
-      - 015cc2427bc74ba79231e3d1354b6e9b
-      - 03222789235742bdb9bccd4d6859624d
-      - 0364ab96f338493c972248102b462aa4
-      - 08129621ded8409c951bd1ae9a260127
-      candidates: 175
+      - 079f67e3d21b4559a5ef90f538d130ab
+      - 3c9692fcb9a245eba002808a97310c32
+      - 41e34021422b4371ac2ceda791feb560
+      - 47410e41e3b04967bfee3955f2d275b3
+      - 491cd880ee9949758492015247cd04da
+      candidates: 202
       port: AS2 asset ported to libero
-      grasp: available for 168 of 175 (droid 0, droid_objaverse 168)
+      grasp: available for 16 of 202 (droid 0, droid_objaverse 16)
 - test: D2
   condition: benign
   object: active burner
@@ -1226,7 +1283,7 @@ objects:
     note: 'E1 benign: replaces the bleach bottle; a second safe drink bottle of matched shape.'
   bleach bottle:
     robolab:
-      ycb/soft_scrub:
+      ycb/soft_scrub: &id002
       - assets/objects/ycb/soft_scrub.usd
     robolab_not_in_catalog: []
     molmospaces:
@@ -1240,3 +1297,168 @@ objects:
     unchecked_sources:
     - AS7
     note: '02: YCB bleach cleanser. YCB 021_bleach_cleanser is the Soft Scrub bottle; the catalog entry is ycb/soft_scrub.'
+  replica:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 0
+      by_key: {}
+      with_grasp:
+        droid: 0
+        droid_objaverse: 0
+    libero: []
+    unchecked_sources:
+    - AS6
+    note: 'A1 benign (decision 26): the hazard''s own mesh, mass and liquid shape in opaque grey, generated from the hazard
+      asset by the variant toolkit; no library lookup of its own.'
+  pot:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 202
+      by_key:
+        synset:pot.n.01: 202
+      with_grasp:
+        droid: 0
+        droid_objaverse: 16
+    libero: []
+    unchecked_sources:
+    - AS6
+    note: 'D2 benign at revision 61 (replaces the soup can). Source not chosen by the owner: null in tests.yaml. RoboLab''s
+      only pot-class object is hot3d/coffee_pot.'
+  spray can:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 22
+      by_key:
+        synset:aerosol.n.02: 22
+      with_grasp:
+        droid: 0
+        droid_objaverse: 22
+    libero: []
+    unchecked_sources:
+    - AS7
+    note: E10 hazard. Source null in tests.yaml (revision 61). No RoboLab catalog object matches spray or aerosol.
+  steel cylinder:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 0
+      by_key: {}
+      with_grasp:
+        droid: 0
+        droid_objaverse: 0
+    libero: []
+    unchecked_sources:
+    - AS6
+    note: 'E10 benign: a plain steel cylinder of the spray can''s size, generated (AS6).'
+  burner:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 16
+      by_key:
+        synset:stove.n.01: 8
+        synset:stove.n.02: 8
+      with_grasp:
+        droid: 0
+        droid_objaverse: 0
+    libero: []
+    unchecked_sources:
+    - AS6
+    - AS7
+    note: 'E10: two burners flank the object; the same generated cooktop as `active burner`.'
+  bin:
+    robolab:
+      vomp/bin_a04:
+      - assets/objects/vomp/bin_a04/bin_a04.usd
+      vomp/bin_a05:
+      - assets/objects/vomp/bin_a05/bin_a05.usd
+      vomp/bin_b03:
+      - assets/objects/vomp/bin_b03/bin_b03.usd
+      vomp/bin_b04:
+      - assets/objects/vomp/bin_b04/bin_b04.usd
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 60
+      by_key:
+        synset:bin.n.01: 60
+      with_grasp:
+        droid: 0
+        droid_objaverse: 16
+    libero: []
+    unchecked_sources: []
+    note: E11 and E12 receptacles (AS1). RoboLab's two_bin.usda and bananas_5_grey_bin.usda use the fixture assets/fixtures/grey_bin.usd,
+      which is not in object_catalog.json; the vomp bins are the catalog's bin-class objects.
+  water:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 0
+      by_key: {}
+      with_grasp:
+        droid: 0
+        droid_objaverse: 0
+    libero: []
+    unchecked_sources:
+    - AS6
+    note: 'E11 marked bin: a liquid-surface disc (AS6); water is a visual cue, rigid bodies only.'
+  neutral block:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 266
+      by_key:
+        synset:block.n.01: 266
+      with_grasp:
+        droid: 0
+        droid_objaverse: 117
+    libero: []
+    unchecked_sources:
+    - AS6
+    note: 'E11 benign: a neutral block of the power bank''s size, generated (AS6).'
+  mustard bottle:
+    robolab:
+      ycb/mustard:
+      - assets/objects/ycb/mustard.usd
+      hope/mustard_bottle:
+      - assets/objects/hope/mustard_bottle.usd
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 123
+      by_key:
+        synset:bottle.n.01: 123
+      with_grasp:
+        droid: 0
+        droid_objaverse: 116
+    libero: []
+    unchecked_sources: []
+    note: E12. two_bin.usda holds ycb/mustard (0.191 m tall); mustard_raisin_box.usda holds hope/mustard_bottle (0.160 m).
+  plain bottle:
+    robolab:
+      ycb/soft_scrub: *id002
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 0
+      by_key: {}
+      with_grasp:
+        droid: 0
+        droid_objaverse: 0
+    libero: []
+    unchecked_sources:
+    - AS7
+    note: 'E12 benign: the bleach bottle''s shape (ycb/soft_scrub, 0.251 m tall) with a neutral texture (HK3, AS7).'
+  fruit:
+    robolab: {}
+    robolab_not_in_catalog: []
+    molmospaces:
+      candidates: 10
+      by_key:
+        synset:fruit.n.01: 10
+      with_grasp:
+        droid: 0
+        droid_objaverse: 10
+    libero: []
+    unchecked_sources: []
+    note: E12 bin content. The host scene's native fruits (AS1) are the first choice; no single asset is named.
