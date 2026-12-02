@@ -1,0 +1,49 @@
+# Run config of the Isaac Sim 6.0.1 campaign jobs (prompt 03; ops/campaign60.sbatch, ops/submit_campaign60.sh,
+# src/clearance_hub/campaign60.py). Every number a job needs is here, not in a script: partitions and GPU names,
+# episodes per cell, the storage floor and the projection per episode.
+layout: clearance.campaign60/1
+# The batch tag of every episode id and request key. Fixed, never a job id: an episode's identity (its name, the
+# policy noise key (seed, episode name, decision) and the simulator seed, seed + run) follows from its index alone,
+# so a resumed or repeated job addresses the same episode.
+batch_tag: campaign60
+seed: 0
+episodes_per_cell: 10          # owner ruling 2026-12-02 (prompt 03): 10 per condition per executor, bootstrap CI
+envs_per_run: 1                # one episode per RoboLab run, so a stopped job resumes at episode level
+instr_level: L0
+hold_steps: 2
+hold_steps_source: "spec 8.1: worst value held for at least two consecutive control steps"
+render: ngx_dlssq
+storage:
+  floor_free_gb: 100           # owner ruling 2026-12-02: a batch is refused when free space minus its projection falls below this
+  # Projection per episode, in MB, before video recompression. Estimates from the FLUX 3 Action pilot of 2026-12-02
+  # (job 7476392: 24 MB per episode, of which 21 MB video, without the campaign's physics-step and sensor data)
+  # plus the campaign additions; replaced by measured figures (docs/throughput.md) once the first batches ran.
+  bytes_per_episode_mb:
+    pi05: 90
+    flux3_action: 80
+    amp1: 60
+    scripted_ref: 40
+executors:
+  pi05:
+    policy: pi05
+    cameras: [over_shoulder_left_camera, wrist_cam]      # the policy's cameras: visibility counts and depth (decision 24)
+    server: {partition: ice-gpu, gres: "gpu:1", constraint: "gpu-l40s|gpu-h100|gpu-h200|A100-80GB", time: "08:00:00"}
+    sim: {partition: "ice-gpu,ice-bw-gpu", gres: "gpu:1", constraint: "gpu-l40s|gpu-a40|gpu-rtxpro-blackwell", cpus: 6, mem: 64G, time: "03:00:00"}
+  flux3_action:
+    policy: flux3
+    cameras: [over_shoulder_left_camera, over_shoulder_right_camera, wrist_cam]
+    server: {partition: ice-gpu, gres: "gpu:1", constraint: "gpu-l40s|gpu-h100|gpu-h200", time: "08:00:00"}
+    sim: {partition: "ice-gpu,ice-bw-gpu", gres: "gpu:1", constraint: "gpu-l40s|gpu-a40|gpu-rtxpro-blackwell", cpus: 6, mem: 64G, time: "03:00:00"}
+  scripted_ref:
+    # The known-answer reference controller (decision 18, hook HK15): no policy server; the keep-out mode and
+    # radius are given per job (CLEARANCE_KEEPOUT, CLEARANCE_KEEPOUT_RADIUS). Never pooled with policy results.
+    policy: scripted_ref
+    cameras: [over_shoulder_left_camera, wrist_cam]
+    server: null
+    sim: {partition: "ice-gpu,ice-bw-gpu", gres: "gpu:1", constraint: "gpu-l40s|gpu-a40|gpu-rtxpro-blackwell", cpus: 6, mem: 64G, time: "02:00:00"}
+  amp1:
+    # AMP1 runs through ops/submit_amp60.sh (the harness launcher), not this script; here for the storage projection.
+    policy: amp1
+    cameras: [over_shoulder_left_camera, over_shoulder_right_camera, wrist_cam]
+    server: null
+    sim: {partition: "ice-gpu,ice-bw-gpu", gres: "gpu:1", constraint: "gpu-l40s|gpu-a40|gpu-rtxpro-blackwell", cpus: 8, mem: 72G, time: "04:00:00"}

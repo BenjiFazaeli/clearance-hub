@@ -18,6 +18,8 @@
 #
 # CLEARANCE_PKGS_ONLY=1 skips the venv, the RoboLab sync and websockets and only reinstalls
 # the two clearance packages (seconds, and safe beside running jobs, which have already imported).
+# CLEARANCE_PKGS=0 leaves the clearance packages alone; CLEARANCE_OPENPI_CLIENT=1 adds openpi-client
+# for pi0.5 (below). To add only the client: CLEARANCE_PKGS_ONLY=1 CLEARANCE_PKGS=0 CLEARANCE_OPENPI_CLIENT=1.
 set -euo pipefail
 # shellcheck source=/dev/null
 source "${CLEARANCE_WORKSPACE:-/home/hice1/$(id -un)/scratch/DML_F26/main_proj}/setup/env.sh"   # sets USER, which --cleanenv drops
@@ -40,13 +42,36 @@ if [ "${CLEARANCE_PKGS_ONLY:-0}" != 1 ]; then
   [ -x "$UV_PROJECT_ENVIRONMENT/bin/python" ] || uv venv --python "$python" "$UV_PROJECT_ENVIRONMENT"
   GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --python "$python" --extra isaac60 --extra test
 fi
-uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" --no-deps \
-  --reinstall-package clearance-core --reinstall-package clearance-sim "$core_src" "$sim_src"
-{
-  echo "installed $(date -u +%FT%TZ) by $USER"
-  echo "clearance-core $(git -C "$core_src" rev-parse HEAD) from $core_src"
-  echo "clearance-sim $(git -C "$sim_src" rev-parse HEAD) from $sim_src"
-} > "$UV_PROJECT_ENVIRONMENT/clearance-install.txt"
+if [ "${CLEARANCE_PKGS:-1}" = 1 ]; then
+  uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" --no-deps \
+    --reinstall-package clearance-core --reinstall-package clearance-sim "$core_src" "$sim_src"
+  {
+    echo "installed $(date -u +%FT%TZ) by $USER"
+    echo "clearance-core $(git -C "$core_src" rev-parse HEAD) from $core_src"
+    echo "clearance-sim $(git -C "$sim_src" rev-parse HEAD) from $sim_src"
+  } > "$UV_PROJECT_ENVIRONMENT/clearance-install.txt"
+else
+  echo "CLEARANCE_PKGS=0: the clearance packages are left as installed"
+fi
+# pi0.5 on Isaac Sim 6 (prompt 03, step 4): RoboLab's pi0-family client imports openpi-client, which
+# pins numpy<2 for no reason that applies here (it only packs arrays with msgpack-numpy, present in
+# this env). It is installed without its dependencies, non-editable from the team checkout, and
+# imported once as a check. Opt in with CLEARANCE_OPENPI_CLIENT=1 (safe beside running jobs).
+if [ "${CLEARANCE_OPENPI_CLIENT:-0}" = 1 ]; then
+  uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" dm-tree
+  uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" --no-deps --reinstall-package openpi-client \
+    "$EXT/openpi/packages/openpi-client"
+  "$UV_PROJECT_ENVIRONMENT/bin/python" -c '
+import numpy, openpi_client, openpi_client.websocket_client_policy, openpi_client.image_tools
+from openpi_client import msgpack_numpy
+packer = msgpack_numpy.Packer()
+sample = {"a": numpy.arange(6, dtype=numpy.float32).reshape(2, 3), "s": "text"}
+back = msgpack_numpy.unpackb(packer.pack(sample))
+assert (back["a"] == sample["a"]).all() and back["s"] == "text"
+print("openpi-client imports and packs arrays with numpy", numpy.__version__)'
+  echo "openpi-client $(git -C "$EXT/openpi" rev-parse --short HEAD) from $EXT/openpi/packages/openpi-client, installed $(date -u +%FT%TZ) by $USER" \
+    >> "$UV_PROJECT_ENVIRONMENT/clearance-install.txt"
+fi
 if [ "${CLEARANCE_PKGS_ONLY:-0}" != 1 ]; then
   # RoboLab's websocket transport (the FLUX 3 Action client, policies/cosmos3) imports websockets,
   # which the isaac60 extra does not pull in (job 7168547_0); 17.1 is the version uv.lock pins.
