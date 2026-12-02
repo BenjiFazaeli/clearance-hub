@@ -7,7 +7,8 @@
 #   clearance-hub/ops/submit_campaign60.sh [--submit] --executor <pi05|flux3_action|scripted_ref> \
 #       --set DIR [--set DIR ...] [--episodes N] [--envs E] [--profile scene|baseline|scripted] \
 #       [--keepout none|geometric|semantic --radius METRES] [--server-file GLOB | --no-server] \
-#       [--after JOB] [--checkout] [--root DIR] [--config FILE] [--note TEXT] <variant task> [<variant task> ...]
+#       [--after JOB] [--checkout] [--root DIR] [--config FILE] [--server-time T] [--sim-time T] [--note TEXT] \
+#       <variant task> [<variant task> ...]
 #
 #   --set DIR       a compiled variant set (its tasks/ folder is linked out of generated/, which RoboLab skips);
 #                   the set's spec hash is the episodes' layout id (template_id)
@@ -15,11 +16,12 @@
 #   --no-server     start none (scripted_ref never has one)
 #   --keepout       scripted_ref only: the keep-out mode, with --radius; one job per mode (run the script per mode)
 #   --root          run folders (default $TEAM/runs/campaign60); a cell's folder is <root>/<executor>/<variant>
+#   --server-time, --sim-time   time limits instead of the run config's (a smoke, a short cell)
 #   --submit        submit; without it, print the sbatch commands (a dry run: nothing is linked or submitted)
 # Each cell's job prunes undone episodes and runs only those, so naming a cell again resumes it.
 set -euo pipefail
 executor=""; sets=(); episodes=""; envs=""; profile=""; keepout=""; radius=""; server_file=""; no_server=0
-after=""; source=installed; root=""; config=""; note=""; submit=0
+after=""; source=installed; root=""; config=""; note=""; submit=0; server_time=""; sim_time=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --submit) submit=1; shift ;;
@@ -37,6 +39,8 @@ while [ $# -gt 0 ]; do
     --root) root=$2; shift 2 ;;
     --config) config=$2; shift 2 ;;
     --note) note=$2; shift 2 ;;
+    --server-time) server_time=$2; shift 2 ;;
+    --sim-time) sim_time=$2; shift 2 ;;
     -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     --*) echo "unknown option $1" >&2; exit 64 ;;
     *) break ;;
@@ -53,6 +57,7 @@ eval "$("$dev" "$hub/scripts/campaign60.py" settings "$config" "$executor")"
 T="${TEAM:-${CLEARANCE_TEAM:?}}"
 root="${root:-$T/runs/campaign60}"
 episodes="${episodes:-$CFG_EPISODES}"; envs="${envs:-$CFG_ENVS}"
+server_time="${server_time:-${CFG_SERVER_TIME:-}}"; sim_time="${sim_time:-$CFG_SIM_TIME}"
 case "$CFG_POLICY" in
   scripted_ref) no_server=1; profile="${profile:-scripted}"
     [ -n "$keepout" ] && [ -n "$radius" ] || { echo "scripted_ref needs --keepout and --radius" >&2; exit 64; } ;;
@@ -87,7 +92,7 @@ server=""; server_glob="$server_file"
 if [ "$no_server" = 0 ] && [ -z "$server_file" ]; then
   dep=(); [ -n "$after" ] && dep=(--dependency="afterok:$after")
   server=$(run sbatch --parsable -J "serve60-$executor" -p "$CFG_SERVER_PARTITION" --gres="$CFG_SERVER_GRES" --constraint="$CFG_SERVER_CONSTRAINT" \
-    -t "$CFG_SERVER_TIME" "${dep[@]}" --export=ALL,HF_HUB_OFFLINE=1 clearance-hub/ops/serve_policy60.sbatch "$CFG_POLICY" --record-dir "$store")
+    -t "$server_time" "${dep[@]}" --export=ALL,HF_HUB_OFFLINE=1 clearance-hub/ops/serve_policy60.sbatch "$CFG_POLICY" --record-dir "$store")
   server_glob="$T/runs/servers60/${CFG_POLICY}_$server"
 fi
 exp="ALL,CLEARANCE_CAMPAIGN_CONFIG=$config,CLEARANCE_CAMPAIGN_ROOT=$root,CLEARANCE_TEMPLATE_ID=$template,CLEARANCE_PROFILE=$profile"
@@ -101,7 +106,7 @@ jobs=()
 for task in "$@"; do
   name="campaign60-$executor"; [ -n "$keepout" ] && name+="-$keepout"
   job=$(run sbatch --parsable -J "$name" -p "$CFG_SIM_PARTITION" --gres="$CFG_SIM_GRES" --constraint="$CFG_SIM_CONSTRAINT" \
-    -c "$CFG_SIM_CPUS" --mem="$CFG_SIM_MEM" -t "$CFG_SIM_TIME" "${dep[@]}" --export="$exp" clearance-hub/ops/campaign60.sbatch "$executor" "$task")
+    -c "$CFG_SIM_CPUS" --mem="$CFG_SIM_MEM" -t "$sim_time" "${dep[@]}" --export="$exp" clearance-hub/ops/campaign60.sbatch "$executor" "$task")
   jobs+=("$task=$job")
 done
 if [ "$submit" = 1 ]; then
@@ -109,7 +114,7 @@ if [ "$submit" = 1 ]; then
   printf '%s\tserver=%s store=%s template=%s profile=%s episodes=%s envs=%s source=%s keepout=%s cells=[%s] sets=[%s]. %s\n' \
     "$(date -Iseconds)" "${server:-none}" "$store" "$template" "$profile" "$episodes" "$envs" "$source" "${keepout:-}" "${jobs[*]}" "${sets[*]}" "$note" >> "$log"
   echo "server=${server:-none} cells: ${jobs[*]} (log: $log)"
-  [ -n "$server" ] && echo "The server runs up to $CFG_SERVER_TIME; cancel it when the last cell ends: scancel $server"
+  [ -n "$server" ] && echo "The server runs up to $server_time; cancel it when the last cell ends: scancel $server"
 else
   echo "dry run: nothing linked or submitted (template $template, profile $profile, $episodes episodes x $envs env, cells: $*)"
 fi
