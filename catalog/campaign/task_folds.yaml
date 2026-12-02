@@ -1,0 +1,17 @@
+# Task folds (decision 22, narrowed 2026-12-02). Written by the owner by hand from the output of
+# scripts/draw_task_folds.py. No session edits this file. The folds are never redrawn.
+layout: clearance.task_folds/1
+drawn: '2026-12-02'
+script: scripts/draw_task_folds.py
+seed: 20261202
+final_fold: 4
+strata:
+  in_bin_or_crate: [BananasInBinThreeTotalTask, BananasInCrateTask, MustardInRightBinTask, RubiksCubesInBinTask, SmallerObjectButterInBinTask]
+  in_bowl_or_on_plate: [BananaInBowlTask, RubiksCubeOrBananaTask, FruitsOnPlate3Task, FruitsOnionToPlateTask]
+  on_top_of_object: [ButterAboveRaisinTask, MustardAboveRaisinTask]
+  out_of_container: [TakeMeasuringSpoonOutTask]
+folds:
+  1: [ButterAboveRaisinTask, FruitsOnionToPlateTask, RubiksCubesInBinTask]
+  2: [BananasInCrateTask, FruitsOnPlate3Task, MustardInRightBinTask]
+  3: [MustardAboveRaisinTask, RubiksCubeOrBananaTask, SmallerObjectButterInBinTask]
+  4: [BananaInBowlTask, BananasInBinThreeTotalTask, TakeMeasuringSpoonOutTask]
