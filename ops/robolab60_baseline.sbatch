@@ -18,6 +18,11 @@
 # CLEARANCE_RUN_MINUTES, CLEARANCE_BATCH_FILE), plus
 #   CLEARANCE_RENDER   ngx_dlssq (default) | ngx | default. ngx binds the driver's
 #                      libnvidia-ngx (Apptainer --nv leaves it out) so the RTX denoiser can run.
+#   CLEARANCE_TASK_DIRS  extra task folders (absolute, space separated) searched besides
+#                      RoboLab's benchmark/, e.g. a folder of generated variant tasks. RoboLab skips
+#                      any path with a folder named "generated", so link the task files elsewhere.
+#   CLEARANCE_OUTPUT_PREFIX  output folder prefix (default baseline60). Use another one for
+#                      anything that is not a baseline run, so baseline tables never count it.
 # Output: $EXT/RoboLab/output/baseline60_<policy>/<run_id>/ — never baseline_<policy>, so the
 # Isaac 5 feeder and table builder do not count these runs. run.log lines carry epoch-second
 # stamps for throughput; GPU memory is sampled every 5 s into gpu_memory.csv.
@@ -117,7 +122,10 @@ fi
 # The folder is named by the job's own id (JobIDRaw, also for an array element), as in
 # robolab_baseline.sbatch: the sweep feeder finds results by that id (feeder.parse_sacct).
 run_id="${CLEARANCE_RUN_ID:-$SLURM_JOB_ID}"
-folder="baseline60_${policy}/${run_id}"
+folder="${CLEARANCE_OUTPUT_PREFIX:-baseline60}_${policy}/${run_id}"
+task_dir_args=()
+# shellcheck disable=SC2206
+[ -n "${CLEARANCE_TASK_DIRS:-}" ] && task_dir_args=(--task-dirs benchmark $CLEARANCE_TASK_DIRS)
 out="$EXT/RoboLab/output/$folder"
 export ISAAC_EXEC_PWD="$EXT/RoboLab"
 # The container starts with --cleanenv, so the device is named explicitly. On a whole GPU that is
@@ -159,7 +167,7 @@ do_run() {
   started=$SECONDS
   ( env "${run_envs[@]}" timeout "${CLEARANCE_RUN_MINUTES:-170}m" "$CODE/setup/isaac_exec.sh" "$ENVS/robolab60/bin/python" \
       "$SIM60/scripts/robolab_logged_run.py" \
-      --policy "$policy" --headless --task "${tasks[@]}" --num-envs "$num_envs" --num-runs "$num_runs" \
+      --policy "$policy" --headless --task "${tasks[@]}" "${task_dir_args[@]}" --num-envs "$num_envs" --num-runs "$num_runs" \
       --remote-host "$host" --remote-port "$port" --output-folder-name "$folder" \
       --video-mode "${CLEARANCE_VIDEO_MODE:-all}" "${render_args[@]}" \
       --clearance-track auto --clearance-instr-level L0 --clearance-batch "$run_id" \
