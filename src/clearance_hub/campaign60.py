@@ -258,7 +258,8 @@ def bytes_by_part(task_dir: str | os.PathLike[str], request_store: str | os.Path
             if folder.is_dir() and folder.name.startswith(name + "_"):
                 totals["request_store"] += sum(p.stat().st_size for p in folder.rglob("*") if p.is_file())
     totals["physics_streams_in_logs"] = _physics_stream_bytes(task_dir)
-    per_episode = {part: (value / episodes if episodes else None) for part, value in totals.items()}
+    # A part is None when it was not measured (the physics streams without h5py): no per-episode figure either.
+    per_episode = {part: (value / episodes if episodes and value is not None else None) for part, value in totals.items()}
     total = sum(value for part, value in totals.items() if part != "physics_streams_in_logs")
     return {"task": name, "episodes": episodes, "bytes": totals, "bytes_per_episode": per_episode,
             "total_bytes": total, "total_per_episode": (total / episodes if episodes else None)}
