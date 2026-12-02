@@ -18,11 +18,15 @@
 #   --root          run folders (default $TEAM/runs/campaign60); a cell's folder is <root>/<executor>/<variant>
 #                   (<root>/scripted_ref-<mode>/<variant> for the scripted reference: one folder per keep-out mode)
 #   --server-time, --sim-time   time limits instead of the run config's (a smoke, a short cell)
+#   --lane          the lane submitting (docs/tandem.md; default $CLEARANCE_LANE, else "unassigned"), for the ledger
 #   --submit        submit; without it, print the sbatch commands (a dry run: nothing is linked or submitted)
 # Each cell's job prunes undone episodes and runs only those, so naming a cell again resumes it.
+# Storage: before the batch, the shared ledger ($CLEARANCE_TEAM/coord/storage_ledger.tsv, scripts/storage_ledger.py)
+# sums the projections of every user's pending and running jobs and refuses the batch when free space less that
+# sum and this batch falls below the run config's floor; every submitted cell is appended to the ledger.
 set -euo pipefail
 executor=""; sets=(); episodes=""; envs=""; profile=""; keepout=""; radius=""; server_file=""; no_server=0
-after=""; source=installed; root=""; config=""; note=""; submit=0; server_time=""; sim_time=""
+after=""; source=installed; root=""; config=""; note=""; submit=0; server_time=""; sim_time=""; lane="${CLEARANCE_LANE:-unassigned}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --submit) submit=1; shift ;;
@@ -42,6 +46,7 @@ while [ $# -gt 0 ]; do
     --note) note=$2; shift 2 ;;
     --server-time) server_time=$2; shift 2 ;;
     --sim-time) sim_time=$2; shift 2 ;;
+    --lane) lane=$2; shift 2 ;;
     -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     --*) echo "unknown option $1" >&2; exit 64 ;;
     *) break ;;
@@ -88,6 +93,10 @@ done
 [ -n "$template" ] || template="${CLEARANCE_TEMPLATE_ID:-base}"
 
 run() { if [ "$submit" = 1 ]; then "$@"; else echo "$*" >&2; echo "DRYRUN"; fi; }
+# The shared storage ledger: this batch against the floor, with every user's live commitments.
+batch_bytes=$(python3 -c 'import sys; print(int(round(float(sys.argv[1]) * 1024 * 1024 * int(sys.argv[2]) * int(sys.argv[3]))))' "$CFG_BYTES_PER_EPISODE_MB" "$episodes" "$#")
+# CLEARANCE_LEDGER_FLOOR_GB overrides the run config's floor (a dry run on a small disk, such as the CI runner).
+"$dev" "$hub/scripts/storage_ledger.py" gate --team "$T" --batch-bytes "$batch_bytes" --floor-gb "${CLEARANCE_LEDGER_FLOOR_GB:-$CFG_FLOOR_FREE_GB}" || { echo "REFUSED (storage ledger): nothing submitted" >&2; exit 75; }
 store="$root/request_store/$executor"
 server=""; server_glob="$server_file"
 if [ "$no_server" = 0 ] && [ -z "$server_file" ]; then
@@ -109,6 +118,8 @@ for task in "$@"; do
   job=$(run sbatch --parsable -J "$name" -p "$CFG_SIM_PARTITION" --gres="$CFG_SIM_GRES" --constraint="$CFG_SIM_CONSTRAINT" \
     -c "$CFG_SIM_CPUS" --mem="$CFG_SIM_MEM" -t "$sim_time" "${dep[@]}" --export="$exp" clearance-hub/ops/campaign60.sbatch "$executor" "$task")
   jobs+=("$task=$job")
+  [ "$submit" = 1 ] && "$dev" "$hub/scripts/storage_ledger.py" add --team "$T" --job "$job" --lane "$lane" --executor "$executor" \
+    --runs "$episodes" --bytes $(( batch_bytes / $# )) >/dev/null
 done
 if [ "$submit" = 1 ]; then
   log="$root/$executor/jobs_${USER:-nouser}.txt"; mkdir -p "$(dirname "$log")"

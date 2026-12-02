@@ -51,6 +51,10 @@
 # GPU seen thermally throttled), CLEARANCE_AMP_GROUPS (the groups file), CLEARANCE_AMP_SIM_SRC and
 # CLEARANCE_SIM60 (ops/amp60_baseline.sbatch), CLEARANCE_AMP_MEM (memory of each episode job instead of
 # the job script's 72G; the campaign launcher sets it from the run config).
+# Storage: the shared ledger ($CLEARANCE_TEAM/coord/storage_ledger.tsv, scripts/storage_ledger.py) gates the
+# round against the floor with every user's live commitments, at CLEARANCE_LEDGER_MB_PER_EPISODE (60, the
+# run config's AMP1 projection) and CLEARANCE_LEDGER_FLOOR_GB (100) per episode, and every episode job is
+# appended under CLEARANCE_LANE (default "unassigned").
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$here/../.."            # the workspace root: the job scripts need SLURM_SUBMIT_DIR to be it
@@ -153,6 +157,11 @@ start_cost=$(( lanes * ep_min )); [ -n "$servers" ] || start_cost=$(( start_cost
 [ "$ripple_min" -le "$job_cap" ] && [ "$gemma_min" -le "$job_cap" ] || { echo "a server limit above $job_cap min exceeds the QOS limit of one job: nothing submitted" >&2; exit 64; }
 [ "$start_cost" -le "$cap" ] || { echo "this round would hold $start_cost GPU-minutes of time limits at its start, above the cap of $cap: lower --minutes or --server-minutes; nothing submitted" >&2; exit 64; }
 [ "$ripple_min" -ge $(( minutes + 30 )) ] || { echo "servers of $ripple_min min cannot carry one group of $minutes min: nothing submitted" >&2; exit 64; }
+ledger_mb="${CLEARANCE_LEDGER_MB_PER_EPISODE:-60}"; ledger_floor="${CLEARANCE_LEDGER_FLOOR_GB:-100}"; ledger_lane="${CLEARANCE_LANE:-unassigned}"
+round_episodes=0; for list in "${lists[@]}"; do round_episodes=$(( round_episodes + runs * $(tr ',' '\n' <<<"$list" | wc -l) )); done
+round_bytes=$(python3 -c 'import sys; print(int(round(float(sys.argv[1]) * 1024 * 1024 * int(sys.argv[2]))))' "$ledger_mb" "$round_episodes")
+python3 "$HUB/scripts/storage_ledger.py" gate --team "$TEAM" --batch-bytes "$round_bytes" --floor-gb "$ledger_floor" >&2 \
+  || { echo "REFUSED (storage ledger): nothing submitted" >&2; exit 75; }
 if [ "$submit" = 1 ]; then mkdir -p "$TEAM/logs/slurm" "$AMP60_SERVERS" "$AMP60_PROFILE_DIR/$root"; fi
 
 held=""
@@ -186,6 +195,11 @@ for i in "${!labels[@]}"; do
         sbatch --parsable -J "baseline60-amp1-${labels[$i]}" -t "$(hm "$ep_min")" ${CLEARANCE_AMP_MEM:+--mem="$CLEARANCE_AMP_MEM"} ${dep:+--dependency="$dep"} \
         "$HUB/ops/amp60_baseline.sbatch" real "${lists[$i]}" "$runs")"
   eps+=("$id"); lane_last[$lane]="$id"
+  if [ "$submit" = 1 ]; then
+    group_runs=$(( runs * $(tr ',' '\n' <<<"${lists[$i]}" | wc -l) ))
+    python3 "$HUB/scripts/storage_ledger.py" add --team "$TEAM" --job "$id" --lane "$ledger_lane" --executor amp1 --runs "$group_runs" \
+      --bytes "$(python3 -c 'import sys; print(int(round(float(sys.argv[1]) * 1024 * 1024 * int(sys.argv[2]))))' "$ledger_mb" "$group_runs")" >/dev/null
+  fi
 done
 if [ -n "$held" ]; then
   [ -n "$after" ] || run - scontrol update JobId="$R" Dependency="after:${eps[0]}" >/dev/null

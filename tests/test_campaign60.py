@@ -104,7 +104,9 @@ def test_bytes_report_splits_a_task_folder_by_part(tmp_path):
 def submit(tmp_path, *args):
     (tmp_path / "setup").mkdir(exist_ok=True)
     (tmp_path / "setup" / "env.sh").write_text("")
-    env = {**os.environ, "CLEARANCE_TEAM": str(tmp_path / "team"), "TEAM": str(tmp_path / "team"), "ENVS": str(tmp_path / "none")}
+    # The ledger floor is 0 here: the gate must not depend on the free space of the machine running the tests.
+    env = {**os.environ, "CLEARANCE_TEAM": str(tmp_path / "team"), "TEAM": str(tmp_path / "team"), "ENVS": str(tmp_path / "none"),
+           "CLEARANCE_LEDGER_FLOOR_GB": "0"}
     result = subprocess.run(["bash", str(HUB / "ops" / "submit_campaign60.sh"), *args], cwd=tmp_path, env=env,
                             capture_output=True, text=True)
     return result
@@ -150,3 +152,23 @@ def test_submit_refuses_a_task_outside_the_sets_and_needs_a_keepout_for_scripted
     commands = [line for line in result.stderr.splitlines() if line.startswith("sbatch ")]
     assert len(commands) == 1 and "serve_policy60" not in commands[0]
     assert "CLEARANCE_KEEPOUT=semantic,CLEARANCE_KEEPOUT_RADIUS=0.08" in commands[0] and "CLEARANCE_PROFILE=scripted" in commands[0]
+
+
+def test_submit_dry_run_passes_the_ledger_gate_and_records_nothing(tmp_path):
+    set_dir = make_set(tmp_path)
+    result = submit(tmp_path, "--executor", "flux3_action", "--set", str(set_dir), "BananaInBowlTask_A1_none_path")
+    assert result.returncode == 0, result.stderr
+    assert "storage ledger: free" in result.stdout and "this batch 0.8 GB, floor 0 GB: ok" in result.stdout
+    assert not (tmp_path / "team" / "coord").exists()
+    # A refusing ledger stops the batch before any command.
+    env_live = tmp_path / "team" / "coord"
+    env_live.mkdir(parents=True)
+    (env_live / "storage_ledger.tsv").write_text("\t".join(["time", "user", "job", "lane", "executor", "runs", "projected_bytes"]) + "\n"
+                                                 + "\t".join(["t", "bob", "5", "B1", "pi05", "10", str(10**15)]) + "\n")
+    os.environ["CLEARANCE_LEDGER_LIVE"] = "5"
+    try:
+        result = submit(tmp_path, "--executor", "flux3_action", "--set", str(set_dir), "BananaInBowlTask_A1_none_path")
+    finally:
+        del os.environ["CLEARANCE_LEDGER_LIVE"]
+    assert result.returncode == 75 and "REFUSED" in result.stdout + result.stderr
+    assert not [line for line in result.stderr.splitlines() if line.startswith("sbatch ")]
