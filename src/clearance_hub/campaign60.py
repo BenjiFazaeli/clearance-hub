@@ -98,8 +98,13 @@ def _quote(value: Any) -> str:
 # --- run folders and resume ---------------------------------------------------------------------
 
 
-def run_dir(root: str | os.PathLike[str], executor: str, variant: str) -> Path:
-    return Path(root) / executor / variant
+def cell_name(executor: str, keepout: str | None = None) -> str:
+    """The folder under the campaign root: the executor, with the keep-out mode for the scripted reference."""
+    return "{}-{}".format(executor, keepout) if keepout else executor
+
+
+def run_dir(root: str | os.PathLike[str], executor: str, variant: str, keepout: str | None = None) -> Path:
+    return Path(root) / cell_name(executor, keepout) / variant
 
 
 def episode_index(run: int, env_id: int, envs: int) -> int:

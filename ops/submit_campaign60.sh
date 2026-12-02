@@ -16,6 +16,7 @@
 #   --no-server     start none (scripted_ref never has one)
 #   --keepout       scripted_ref only: the keep-out mode, with --radius; one job per mode (run the script per mode)
 #   --root          run folders (default $TEAM/runs/campaign60); a cell's folder is <root>/<executor>/<variant>
+#                   (<root>/scripted_ref-<mode>/<variant> for the scripted reference: one folder per keep-out mode)
 #   --server-time, --sim-time   time limits instead of the run config's (a smoke, a short cell)
 #   --submit        submit; without it, print the sbatch commands (a dry run: nothing is linked or submitted)
 # Each cell's job prunes undone episodes and runs only those, so naming a cell again resumes it.

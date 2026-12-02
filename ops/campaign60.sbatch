@@ -45,7 +45,10 @@ eval "$("$dev" "$helper" settings "$config" "$executor")" || { GPU_HOLD_OFF=1; e
 episodes="${CLEARANCE_EPISODES:-$CFG_EPISODES}"
 envs="${CLEARANCE_NUM_ENVS:-$CFG_ENVS}"
 root="${CLEARANCE_CAMPAIGN_ROOT:-$TEAM/runs/campaign60}"
-out="$root/$executor/$variant"
+# The cell's folder: <root>/<executor>/<variant>; the scripted reference runs one folder per keep-out mode.
+cell="$executor"
+[ "$CFG_POLICY" = scripted_ref ] && cell="$executor-${CLEARANCE_KEEPOUT:?scripted_ref needs CLEARANCE_KEEPOUT}"
+out="$root/$cell/$variant"
 profile="${CLEARANCE_PROFILE:-scene}"
 mkdir -p "$out"
 SIM60="${CLEARANCE_SIM60:-$CODE/clearance-sim}"
