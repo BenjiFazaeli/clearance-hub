@@ -204,6 +204,12 @@ export TMPDIR="$tmp_in/amp"
 amp="$AMP_PROFILE_ENV/bin/amp"
 gateway=$((20000 + job % 10000))        # two jobs on one node must not share the harness's ports
 servers=$((30000 + (job % 5000) * 2))   # slot i uses servers + i: two per job, so jobs J and J+1 do not meet
+# A shared node may already have a listener on a computed port (another user's process held 35345 on
+# atl1-1-02-003-31-0, job 7487672, 2026-12-02; the harness refuses to start): move past any port in use.
+port_busy() { ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE ":$1\$"; }
+while port_busy "$gateway"; do gateway=$((gateway + 1)); done
+while port_busy "$servers" || port_busy "$((servers + 1))"; do servers=$((servers + 2)); done
+echo "harness ports: gateway $gateway, robot servers $servers and $((servers + 1))"
 
 # Clearance state logging in the simulator process (clearance_sim.adapters.robolab.amp_run): the
 # same settings as ops/robolab60_baseline.sbatch.
