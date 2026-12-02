@@ -296,11 +296,15 @@ if [ "$logging" = 1 ]; then
   PYTHONPATH="$SIM/src${PYTHONPATH:+:$PYTHONPATH}" "$AMP60_DEV_PY" "$SIM/scripts/amp_motion_index.py" "$out" || logs=1
   shopt -s nullglob
   found=0
+  # Campaign variants: the profile with depth frames (amp1_scene) and the episode label of each task.
+  label_args=()
+  # shellcheck disable=SC2206
+  [ -n "${CLEARANCE_AMP_TASK_DIRS:-}" ] && label_args=(--task-dirs $CLEARANCE_AMP_TASK_DIRS)
   for log in "$out"/robolab/slot*/*/*/clearance_run*_env0.h5; do
     found=$(( found + 1 ))
     run="${log##*clearance_run}"; run="${run%%_env0.h5}"
     PYTHONPATH="$SIM/src${PYTHONPATH:+:$PYTHONPATH}" "$AMP60_DEV_PY" "$SIM/scripts/check_robolab_log.py" "$(dirname "$log")" \
-      --run "$run" --profile amp1 --batch auto || logs=1
+      --run "$run" --profile "${CLEARANCE_AMP_CHECK_PROFILE:-amp1}" --batch auto "${label_args[@]}" || logs=1
   done
   shopt -u nullglob
   echo "state logs checked: $found"

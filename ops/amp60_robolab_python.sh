@@ -49,6 +49,16 @@ for arg in "$@"; do
   esac
   prev="$arg"
 done
+# Campaign variants (CLEARANCE_AMP_TASK_DIRS, set by ops/submit_amp60_campaign.sh): the harness builds
+# the simulator's argv without --task-dirs, so the folders of the compiled variant tasks are appended
+# here and amp.robots.robolab.run (or its logged replacement) registers them beside the benchmark.
+if [ -n "${CLEARANCE_AMP_TASK_DIRS:-}" ]; then
+  case " ${args[*]} " in
+    *" amp.robots.robolab.run "*|*" clearance_sim.adapters.robolab.amp_run "*)
+      # shellcheck disable=SC2206
+      args+=(--task-dirs benchmark $CLEARANCE_AMP_TASK_DIRS) ;;
+  esac
+fi
 
 # DLSS needs the driver's NGX library, which Apptainer's --nv leaves out; bound into /opt/nvextra
 # as ops/robolab60_baseline.sbatch does. A Blackwell MIG slice reaches the container through
