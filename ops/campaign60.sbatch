@@ -99,6 +99,16 @@ task_dir_args=()
 # shellcheck disable=SC2206
 [ -n "${CLEARANCE_TASK_DIRS:-}" ] && task_dir_args=(--task-dirs benchmark $CLEARANCE_TASK_DIRS)
 export ISAAC_EXEC_PWD="$EXT/RoboLab"
+# Warp's kernel cache, one per Kit process (as ops/amp60_robolab_python.sh): several cells on one node
+# compiling into the per-node cache at once raced on the .ptx files ("CUDA kernel build failed", jobs
+# 7485265-68, 2026-12-02). Each Kit gets its own directory under the job's container /tmp, seeded from
+# the node's cache when it exists, so it compiles only what is missing.
+tmp_in="${TMPDIR:-/tmp}/$USER/isaac-tmp-${SLURM_JOB_ID}"
+warp_dir="$tmp_in/warp-$$"
+node_warp="$TEAM/cache/$USER/isaac-sim/$(hostname -s)/home/.cache/warp"
+mkdir -p "$warp_dir"
+[ -d "$node_warp" ] && cp -r "$node_warp"/. "$warp_dir"/ 2>/dev/null
+export APPTAINERENV_WARP_CACHE_PATH="/tmp/warp-$$"
 mig_uuid=""
 case "${CUDA_VISIBLE_DEVICES:-}" in MIG-*) mig_uuid="${CUDA_VISIBLE_DEVICES%%,*}" ;; esac
 [ -n "$mig_uuid" ] || mig_uuid=$(nvidia-smi -L 2>/dev/null | grep -oE "MIG-[0-9a-f-]+" | head -n 1 || true)
