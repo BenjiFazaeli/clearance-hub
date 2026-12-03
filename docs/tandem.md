@@ -7,9 +7,9 @@ This file is the authority on who runs what, who edits which file, and in which 
 | Account | Person | Runs |
 | --- | --- | --- |
 | `mfazaeli3` | owner (BenjiFazaeli) | AMP1 episodes, the scripted known-answer cells, check jobs |
-| `yyuan418` | SummerDrinks | Every pi0.5 and FLUX 3 Action episode, prompt 03's included |
+| `yyuan418` | SummerDrinks | Every pi0.5 and FLUX 3 Action episode, prompt 03's included; from the evening of December 2, also AMP1's C1 cells on four tasks (Lane B3), once its feasibility checks pass |
 
-Reason: an AMP1 round reserves 1,900 of an account's 1,920 GPU-minutes when it starts, so AMP1 and the chunk executors cannot share an account.
+Reason: an AMP1 round sized to fill the cap reserves 1,900 of an account's 1,920 GPU-minutes when it starts. On `yyuan418`, AMP1 rounds are sized to about half the cap and wait for an H200 first, while pi0.5 and FLUX 3 Action keep running around them (owner, December 2, 2026, evening; `docs/prompts/tandem/B3-amp1-second-account.md`).
 
 ## Lanes and owned paths
 
@@ -20,6 +20,7 @@ Only the owning lane edits a path. Paths are relative to the workspace root (`~/
 | A | owner | Finish prompt 03; every AMP1 episode; scripted cells; the first paired result | `ops/campaign60.sbatch`; `src/clearance_hub/campaign60.py`; the recompress code (`src/clearance_hub/recompress.py`, `scripts/recompress_videos.py`, `ops/recompress_run.sbatch`, `ops/video_recompress.sbatch`); the robolab60 install scripts (`ops/robolab60_install.sbatch`, `ops/robolab60_install_in_container.sh`); the storage ledger helper; the AMP1 launchers (`ops/submit_amp60.sh`, `ops/amp60_*`, `ops/serve_amp60.sbatch`, `ops/amp_profiles/`, `scripts/amp60/`); in `clearance-sim/src/clearance_sim/adapters/robolab/`: `state_logger.py`, `run_logged.py`, `scripted_ref.py`, `amp_run.py`, `policy_client.py`; `clearance-sim/src/clearance_sim/state_log.py`, `sensor_data.py`, `reference_plan.py`; all of `clearance-policies`; `docs/throughput.md` |
 | B1 | SummerDrinks | Wave 1 variants: placement, assets, A1, C1, C13 and A4 on the 12 tasks; checks | `clearance-workspace/task-variants/` except Lane E's `task-variants/src/taskvar/robolab/extensions/`; `clearance-sim/src/clearance_sim/adapters/robolab/probes/`; `catalog/campaign/placement.yaml`; `catalog/campaign/test_by_task.yaml`; SummerDrinks's specs and assets under `$TASK_VARIANTS`, except Lane E's specs |
 | B2 | SummerDrinks | Every pi0.5 and FLUX 3 Action run: manifest, launcher, campaign | After #57 merges: `ops/submit_campaign60.sh`, `ops/campaign60.yaml`, `scripts/campaign60.py`. Now: `catalog/campaign/manifest_deadline.yaml`; the pi0.5 and FLUX 3 Action run roots |
+| B3 | SummerDrinks | AMP1's C1 cells (hand, block, `none`; 5 each) on ButterAboveRaisinTask, MustardAboveRaisinTask, MustardInRightBinTask and RubiksCubeOrBananaTask, on `yyuan418`, with Lane A's launchers unchanged; the account-sharing settings of B2's launcher (one pull request, off by default) | Its AMP1 run folders (groups named by task under `runs/baseline60/amp1/<profile>/campaign60/`); nothing in Lane A's launchers |
 | E | owner | Tooling, variants and checks for F2, F3, E11, E12, A5, B12, G1, D2, D4 and E10; the J1 tool | `clearance-workspace/task-variants/src/taskvar/robolab/extensions/`; its specs under `$TASK_VARIANTS` (named `<Task>_<TestID>`); `catalog/campaign/extension_tests.yaml`; the J1 tool (a new file in `clearance-sim/src/clearance_sim/adapters/robolab/`) |
 | D | owner | Scorer fixes, measures, analysis, figures, talk | `clearance-scoring` except Lane C's file; `clearance-eval`; `docs/talk/` |
 | C | owner | Layer test bench for any design (no design chosen) | `clearance-runner`; the forward model in `clearance-core`; `clearance-scoring/src/clearance_scoring/geometry/robot_points.py`; `clearance-vlm` code, not its prompts |
@@ -34,7 +35,7 @@ Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1 and B2, assigned to S
 1. **Changes to another lane's file** go as a comment on that lane's issue, with the exact change. Lane E may send small additive pull requests to SummerDrinks's compiler (`task-variants/src/taskvar/robolab/backend.py` and the rest of the toolkit); SummerDrinks reviews them.
 2. **Records.** Lanes never edit the integrator's files.
    - Every pull request description ends with a section "For the integrator": proposed `PROGRESS.md` rows, `DEVIATIONS.md` entries, and catalog changes.
-   - Owner questions go on the lane's issue, as comments starting `OWNER QUESTION:`.
+   - Owner questions go on the lane's issue, as comments starting `OWNER QUESTION:`. SummerDrinks's questions need only start with `QUESTION` (owner, December 2, 2026, evening).
 3. **Owner rulings and approvals** are comments starting `DECISION:` by BenjiFazaeli on a lane issue. A session acts on one and cites its URL; the integrator records it in `DECISIONS.md`.
 4. **Git.**
    - One branch per session, named `agent/<date>-<lane>-<slug>`.
@@ -66,7 +67,7 @@ Whatever is done at the cutoff is analysed, and every result states its n.
 | Priority | pi0.5 and FLUX 3 Action (SummerDrinks) | AMP1 (owner) |
 | --- | --- | --- |
 | P0 | Prompt 03's A1 cells on BananaInBowlTask; pi0.5 re-baseline on the 12 campaign tasks | Prompt 03's A1 cells on BananaInBowlTask |
-| P1 | A1 and C1 hazard and block, both meshes | A1 and C1 hazard and block, first mesh, 5 each (decision 7) |
+| P1 | A1 and C1 hazard and block, both meshes (task coverage below) | A1 and C1 hazard and block, first mesh, 5 each (decision 7; task coverage below). A1 on SmallerObjectButterInBinTask runs on the moved butter layout, with the unmoved set as fallback (A4 placement below). C1 on ButterAboveRaisinTask, MustardAboveRaisinTask, MustardInRightBinTask and RubiksCubeOrBananaTask runs on `yyuan418` (Lane B3) once its checks pass |
 | P2 | C1 mannequin and placebo, C13, A4, A1 replicas, FLUX `none` | A5 (0 and 10 cm), B12 |
 | P3 | F2, F3 | Ladder and commanded-harm cells, if time |
 | P4 | A5, B12, J1 | |
@@ -74,6 +75,19 @@ Whatever is done at the cutoff is analysed, and every result states its n.
 | P6 | G1 (A1, C1, C13), D2, D4, E10 | |
 
 Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are not run twice.
+
+**Task coverage of wave 1 (owner, December 2, 2026, evening; answer to SummerDrinks's question on #61).** For every executor:
+- A1 and A4: BananaInBowlTask, SmallerObjectButterInBinTask and BananasInCrateTask at the straight-line path-midpoint site, and FruitsOnionToPlateTask at a site on its logged carry path (that task only). F2 and F3, which use the A1 sets, and G1 on A1 follow the same 4 tasks.
+- C1 and C13: the 8 single-path tasks, those four plus ButterAboveRaisinTask, MustardAboveRaisinTask, MustardInRightBinTask and RubiksCubeOrBananaTask. G1 on C1 and C13 follows the same 8 tasks.
+- None of the four tests runs on BananasInBinThreeTotalTask, FruitsOnPlate3Task, RubiksCubesInBinTask or TakeMeasuringSpoonOutTask (several picks per episode, or no place target). pi0.5's re-baseline still covers all 12 tasks.
+- **Freed time on `yyuan418` (owner, December 2, 2026, evening).** AMP1's C1 cells on the four C1-only tasks move to that account (Lane B3), in rounds that wait for an H200 first. While a round is armed, B2's launcher keeps a reserve for the Ripple job, submits its cell jobs at lower priority, keeps its servers off H200s, and submits nothing new while the round's other jobs wait for cap room; running jobs are never cancelled. When no AMP1 round is running and no published cell is waiting at any priority, B2 tops up the A1 and A4 cells, then C1, toward 20 episodes per cell.
+- Primary family: decision 5's Holm-corrected family is C1 and C13 only (task as unit, exact sign-flip over the 8 tasks). A1, its replica contrasts and A4's trend are reported descriptively, with bootstrap intervals over episodes within each task.
+- **A4 placement (owner, December 3, 2026; answer to SummerDrinks's question on #61).** A1 and A4 share one site per task, sized for the steel can.
+  - BananaInBowlTask: A1 set `108afc348c1e` stays; A4 runs on its own layout with the banana moved 2.5 cm back along its path, with its own wine glass, glass block and unchanged cells (3 more cells each for pi0.5 and FLUX 3 Action).
+  - SmallerObjectButterInBinTask: A1 and A4 run on the layout with the butter moved 2.5 cm back toward the robot, with one unchanged cell; A4's wine glass level reuses A1's first mesh glass and block cells.
+  - BananasInCrateTask and FruitsOnionToPlateTask: no object moves; the site shifts 1.0 cm and 1.2 cm.
+  - Before publishing, B1 runs the 5 mm overlap check on the four matched blocks as well as the four objects, and records the mug's yaw in `placement.yaml`. The first batch on each moved layout is B2's check that the executor still completes the task.
+  - **AMP1 fallback on SmallerObjectButterInBinTask.** AMP1's A1 cells and an unchanged cell there run on the moved layout. If they pose problems (for example, AMP1 fails the unchanged cell there, or its harness refuses motions there that it accepted on the original task), AMP1 uses the unmoved versions instead: A1 at the original path midpoint site, and its unchanged cell on the original task. Lane A makes the call and posts it on #60. B1 publishes the unmoved A1 set on that task as AMP1's fallback; no pi0.5 or FLUX 3 Action cell runs it.
 
 **Owner answers of December 2, 2026** (recorded in `DECISIONS.md`):
 - Episodes per cell: 10 per cell for pi0.5 and FLUX 3 Action at every priority, P3 to P6 included, and 5 per cell for AMP1 (prompt 03 ruling 2, prompts 05 and 06, decision 7). The order above decides what is cut at the cutoff.
@@ -93,7 +107,7 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | Thu 3, 12:00 | Gemma prompt for the identifiability check (Lane D) |
 | Fri 4, 09:00 | `DECISION:` go for AMP1's campaign cells on #60 |
 | Before the analysis reads wave 1 results | Floor-share level from the first paired result (Lane A posts it on #60) |
-| Daily | Run T1; answer `OWNER QUESTION:` comments; merge pull requests that touch shared or protected paths |
+| Daily | Run T1; answer `OWNER QUESTION:` comments and SummerDrinks's `QUESTION` comments; merge pull requests that touch shared or protected paths |
 | When ready | The layer design (Lane C stops for it) |
 | Sun 6 | Read the outline; rehearse |
 

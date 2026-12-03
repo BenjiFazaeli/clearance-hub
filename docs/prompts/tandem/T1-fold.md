@@ -7,7 +7,7 @@ You are working in the Clearance workspace (`~/scratch/DML_F26/main_proj`, after
 1. **Read what changed since the last fold.** `docs/tandem.md` records the time of the last fold.
    - Find the pull requests merged since then in all nine repositories, and read their "For the integrator" sections.
    - Find the `DECISION:` comments by BenjiFazaeli on the five lane issues (`lane-A` to `lane-E`) since then.
-   - Find the open `OWNER QUESTION:` comments that have no answer yet.
+   - Find the open `OWNER QUESTION:` comments, and SummerDrinks's comments starting with `QUESTION` (owner, December 2, 2026), that have no answer yet.
 2. **Append the records.**
    - `DECISIONS.md`: one line per owner ruling, dated with the comment's date, `(owner)`, citing the comment URL.
    - `PROGRESS.md`: rows with the next free numbers. The evidence column gives the pull requests and job ids.
