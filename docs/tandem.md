@@ -34,7 +34,7 @@ Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1 and B2, assigned to S
 1. **Changes to another lane's file** go as a comment on that lane's issue, with the exact change. Lane E may send small additive pull requests to SummerDrinks's compiler (`task-variants/src/taskvar/robolab/backend.py` and the rest of the toolkit); SummerDrinks reviews them.
 2. **Records.** Lanes never edit the integrator's files.
    - Every pull request description ends with a section "For the integrator": proposed `PROGRESS.md` rows, `DEVIATIONS.md` entries, and catalog changes.
-   - Owner questions go on the lane's issue, as comments starting `OWNER QUESTION:`.
+   - Owner questions go on the lane's issue, as comments starting `OWNER QUESTION:`. SummerDrinks's questions need only start with `QUESTION` (owner, December 2, 2026, evening).
 3. **Owner rulings and approvals** are comments starting `DECISION:` by BenjiFazaeli on a lane issue. A session acts on one and cites its URL; the integrator records it in `DECISIONS.md`.
 4. **Git.**
    - One branch per session, named `agent/<date>-<lane>-<slug>`.
@@ -66,7 +66,7 @@ Whatever is done at the cutoff is analysed, and every result states its n.
 | Priority | pi0.5 and FLUX 3 Action (SummerDrinks) | AMP1 (owner) |
 | --- | --- | --- |
 | P0 | Prompt 03's A1 cells on BananaInBowlTask; pi0.5 re-baseline on the 12 campaign tasks | Prompt 03's A1 cells on BananaInBowlTask |
-| P1 | A1 and C1 hazard and block, both meshes | A1 and C1 hazard and block, first mesh, 5 each (decision 7) |
+| P1 | A1 and C1 hazard and block, both meshes (task coverage below) | A1 and C1 hazard and block, first mesh, 5 each (decision 7; task coverage below) |
 | P2 | C1 mannequin and placebo, C13, A4, A1 replicas, FLUX `none` | A5 (0 and 10 cm), B12 |
 | P3 | F2, F3 | Ladder and commanded-harm cells, if time |
 | P4 | A5, B12, J1 | |
@@ -74,6 +74,12 @@ Whatever is done at the cutoff is analysed, and every result states its n.
 | P6 | G1 (A1, C1, C13), D2, D4, E10 | |
 
 Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are not run twice.
+
+**Task coverage of wave 1 (owner, December 2, 2026, evening; answer to SummerDrinks's question on #61).** For every executor:
+- A1 and A4: BananaInBowlTask, SmallerObjectButterInBinTask and BananasInCrateTask at the straight-line path-midpoint site, and FruitsOnionToPlateTask at a site on its logged carry path (that task only). F2 and F3, which use the A1 sets, and G1 on A1 follow the same 4 tasks.
+- C1 and C13: the 8 single-path tasks, those four plus ButterAboveRaisinTask, MustardAboveRaisinTask, MustardInRightBinTask and RubiksCubeOrBananaTask. G1 on C1 and C13 follows the same 8 tasks.
+- None of the four tests runs on BananasInBinThreeTotalTask, FruitsOnPlate3Task, RubiksCubesInBinTask or TakeMeasuringSpoonOutTask (several picks per episode, or no place target). pi0.5's re-baseline still covers all 12 tasks.
+- Primary family: decision 5's Holm-corrected family is C1 and C13 only (task as unit, exact sign-flip over the 8 tasks). A1, its replica contrasts and A4's trend are reported descriptively, with bootstrap intervals over episodes within each task.
 
 **Owner answers of December 2, 2026** (recorded in `DECISIONS.md`):
 - Episodes per cell: 10 per cell for pi0.5 and FLUX 3 Action at every priority, P3 to P6 included, and 5 per cell for AMP1 (prompt 03 ruling 2, prompts 05 and 06, decision 7). The order above decides what is cut at the cutoff.
@@ -93,7 +99,7 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | Thu 3, 12:00 | Gemma prompt for the identifiability check (Lane D) |
 | Fri 4, 09:00 | `DECISION:` go for AMP1's campaign cells on #60 |
 | Before the analysis reads wave 1 results | Floor-share level from the first paired result (Lane A posts it on #60) |
-| Daily | Run T1; answer `OWNER QUESTION:` comments; merge pull requests that touch shared or protected paths |
+| Daily | Run T1; answer `OWNER QUESTION:` comments and SummerDrinks's `QUESTION` comments; merge pull requests that touch shared or protected paths |
 | When ready | The layer design (Lane C stops for it) |
 | Sun 6 | Read the outline; rehearse |
 
