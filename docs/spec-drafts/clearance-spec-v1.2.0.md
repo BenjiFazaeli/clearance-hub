@@ -1,10 +1,10 @@
 <!-- Clearance Safety Framework v1.2.0 (draft), derived 2026-12-02 from v1.1.0
      (docs/spec/clearance-spec-v1.1.0.md, sha256 28389081097341abb067dede17970cb02ada31d87653f40881c062a23ed14219)
-     by applying the changes listed in section 0.1. Every other line is unchanged
-     from v1.1.0, including the v1.1.0 header comment below. Section numbers match
-     v1.1.0; new subsections take the next number at the end of their section.
-     The owner's rulings of 2026-12-02 (clearance-hub issue #63, DECISION comment;
-     tracking issue #71) set the scope. This file is a draft: it becomes the spec
+     by applying the changes listed in section 0.1, and revised 2026-12-03. Every
+     other line is unchanged from v1.1.0, including the v1.1.0 header comment below.
+     Section numbers match v1.1.0; new subsections take the next number at the end
+     of their section. The owner's rulings of 2026-12-02 and 2026-12-03
+     (clearance-hub issue #63, DECISION comments; tracking issue #71) set the scope. This file is a draft: it becomes the spec
      of record only when the owner moves it into docs/spec/. -->
 <!-- Clearance Safety Framework v1.1.0, derived 2026-12-02 from the v1.0.1 export
      (claude.ai/artifact/JHJwTaszzFg3JZ6pnv2ND9, generated 2026-11-16) by applying
@@ -33,7 +33,7 @@ v1.0.1 is a correction release. It fixes in place the 15 defects found by numeri
 
 v1.1.0 removes every hand-set boundary and makes every reported value exact. Section 0 lists each change and the sections that hold it. It raises no evidence level.
 
-v1.2.0 keeps every reported value exact and adds, for the runtime layer and guided generation only, a certified smooth companion ρ̃ of each margin: ρ̃ ≥ 0 implies ρ ≥ 0, and where ρ̃ ≥ 0, ρ̃ ≤ ρ ≤ ρ̃ + B with B fixed before any trajectory is evaluated. Section 0.1 lists each change. It raises no evidence level.
+v1.2.0 keeps every reported value exact and adds, for the runtime layer and guided generation only, a certified smooth companion ρ̃ of each margin: ρ̃ ≥ 0 implies ρ ≥ 0, and where ρ̃ ≥ 0, ρ̃ ≤ ρ ≤ ρ̃ + B with B fixed before any trajectory is evaluated. It also fixes one v1.1.0 defect: F8 and F8s become minima over pairs, which makes them continuous (change 10). Section 0.1 lists each change. It raises no evidence level.
 
 ## 0. Changes
 
@@ -44,12 +44,14 @@ v1.2.0 keeps every reported value exact and adds, for the runtime layer and guid
 | 1 | A certified smooth companion ρ̃ of each margin, used only by the runtime layer and by guided generation. The exact ρ stays the only reported score | 2, 8.2 | Owner rulings of 2026-12-02 (hub #63): a velocity-level barrier filter and gradient guidance need a Lipschitz gradient, which the exact margins lack wherever a minimum or maximum switches |
 | 2 | Certificate: ρ̃ ≥ 0 implies ρ ≥ 0; where ρ̃ ≥ 0, ρ̃ ≤ ρ ≤ ρ̃ + B, with B computed from the formula and the declared constants. Below zero only the sign is certified | 2, 8.2, 17.8 | A minimum over enclosing spheres or overlapping hulls is not a lower bound of the penetration depth of §5.1 |
 | 3 | Two one-sided smoothed operators for every minimum and maximum (quadratic and log-sum-exp); each node declares one; nested minima and nested maxima are flattened first; default quadratic | 8.2 | The quadratic operator has the least gap for a given gradient Lipschitz constant in the Euclidean norm and is exact away from ties; log-sum-exp is associative and infinitely differentiable |
-| 4 | The smoothing scale is derived from two declared budgets: v_max · T_ctrl / 2 for the filter and Z_r for guidance | 4.2, 8.2 | Decision 25: no hand-set constant |
+| 4 | The smoothing scale is derived from one budget per executor, v_meas · T_ctrl / 2, shared by the filter and guidance; v_meas is the largest speed of the companion's geometry in the executor's baseline episodes, fixed before any hazard episode is evaluated | 4.2, 8.2 | Decision 25: no hand-set constant. Owner rulings of 2026-12-03 (hub #63): a measured speed rather than the datasheet limit, and one certificate bound per run per executor |
 | 5 | Smooth geometry leaves: enclosing sphere sets for robot links; the supporting-plane form, with bevel planes, for convex hulls and regions | 4.2, 5.10 | Lower bounds of separation with a stated gap |
 | 6 | A smooth companion per family; quantities that jump are value only | 5.10 | Smoothing cannot remove a jump without a gap at least as large as the jump |
 | 7 | Guided generation and the barrier filter read ρ̃; the filter's constraint form is a configuration item; a filter never passes the nominal action through an infeasible QP | 11.2, 11.3 | Change 1; a published filter baseline passes the nominal action through on infeasibility |
 | 8 | Constrained RL, preference pairs and the safety value function keep exact values | 1.2, 11.2 | They use margin values, not gradients |
 | 9 | Gap 36, sources, open questions and limits of the smooth forms | 15, 16, 17.4, 17.8 | Traceability |
+| 10 | Fix to v1.1.0. F8 and F8s are minima over pairs, each pair's closing speed taken along its own separation direction, with a cap entry at the cut-off: r_k − d_s(v̄_close) for F8s and the gate term (r_k − v̄_close · T_h) / c_α for F8, with v̄_close a hard bound of the closing speed. d_s is nondecreasing in speed | 4.3, 5.4, 5.10, 17.8 | v1.1.0 took one closing speed at the closest robot point, which jumps when the closest point switches, so F8 and F8s broke the continuity property of §2; a pair entering the neighbor set could also lower the minimum by a jump. The per-pair minimum is never above v1.1.0's value. Owner ruling of 2026-12-03 (hub #63) |
+| 11 | F9 is monitored only: neither the filter nor guidance reads it. ε_ṙ needs a source class | 5.5, 5.10 | Near r = D its time term changes at 2/ε_ṙ per metre, too steep for a companion that is both tight and smooth; F1 separation already includes the stopping distance. Owner ruling of 2026-12-03 (hub #63) |
 
 ### 0.2 Changes in v1.1.0
 
@@ -196,7 +198,7 @@ Each robot has one card. Items that depend on the robot read it, so one item def
 | --- | --- | --- | --- |
 | Moving mass and payload | M, m_L | kg | F8 effective mass |
 | Joint-space inertia model | M(q) | kg·m² | F8 apparent mass (optional) |
-| Maximum end-effector speed | v_max | m/s | F3 mitigation time; exposure class |
+| Maximum end-effector speed | v_max | m/s | F3 mitigation time; exposure class; the closing-speed bound v̄_close of the F8 and F8s caps (v1.2.0, §4.3) |
 | Reaction and stopping times | T_r, T_s | s | F1 separation; F9 time constant |
 | Stopping distance model | S_s(v) | m | F1 separation |
 | Position uncertainty | Z_r | m | F1 separation |
@@ -209,7 +211,7 @@ Each robot has one card. Items that depend on the robot read it, so one item def
 
 **Body record (v1.1.0).** Every scored body (robot links, objects, regions) has a record: the geometry the physics uses, its largest gap to the visual mesh, its contact and rest offsets, and its mass properties (centre of mass and support polygon). F1's contact boundary and tip-over margin are computed from it (§5.1).
 
-**Smooth geometry record (v1.2.0).** For the smooth companion of §8.2, each robot link's record adds a set of spheres that encloses its physics geometry, with the covering slack δ_L (the largest distance from a point of the sphere union to the link geometry). Each convex hull, and each region shape, adds its supporting planes: the facet planes, any declared bevel planes, and the plane-cover constant c_P (§5.10). The executor's record states its control period T_ctrl.
+**Smooth geometry record (v1.2.0).** For the smooth companion of §8.2, each robot link's record adds a set of spheres whose union contains the surface of its physics geometry, with the covering slack δ_L: an upper bound of the largest distance from a point of the sphere union to the link, max over spheres of r_j minus the depth of c_j inside the link (§5.10). Each convex hull, and each region shape, adds its supporting planes: the facet planes, any declared bevel planes, and the plane-cover constant c_P (§5.10). The executor's record states its control period T_ctrl and its measured speed v_meas (§8.2), with the baseline episodes it was measured on.
 
 ### 4.3 Item definition
 
@@ -234,13 +236,15 @@ h_k(s_t) = \begin{cases} \min\Big(g_k(r_k),\ \min_{(a,b)\in\mathcal N_k(s_t)} g_
 ```
 
 - **Distance-only templates** (clearance, regions, proxemics). The cut-off r_k is chosen so that g_k(r_k) > 0. Pairs beyond r_k cannot lower h_k below the cap g_k(r_k), so truncation never changes the sign. An empty neighbor set gives h_k = g_k(r_k).
-- **Speed-dependent templates** (F1 separation, F8, F8s, F9, F12 team items). A distant pair can still violate when it closes fast: a person 1.0 m away closing at 3 m/s gives τ_mod = 0.25 s, below τ* = 0.4 s. The cut-off is therefore set from the maximum closing speed, the stopping time and the monitor latency, and it acts as a gate with no cap value:
+- **Speed-dependent templates** (F1 separation, F9, F12 team items; F8 and F8s from v1.2.0 take a cap, below). A distant pair can still violate when it closes fast: a person 1.0 m away closing at 3 m/s gives τ_mod = 0.25 s, below τ* = 0.4 s. The cut-off is therefore set from the maximum closing speed, the stopping time and the monitor latency, and it acts as a gate with no cap value:
 
 ```latex
 r_k \ \ge\ d^* + v_{\text{close}}^{\max}\,\big(\tau^* + t_{\text{lat}}\big)
 ```
 
 The bound holds because τ_mod < τ* requires r < D + τ*·|ṙ|; the latency term adds the distance closed before the monitor sees the state. For d* = 0.5 m, v_close^max = 2.6 m/s, τ* = 0.4 s and t_lat = 0.1 s, r_k = 1.8 m. v1.0 allowed shorter cut-offs that dropped such pairs (§17.1 defect 2).
+
+- **F8 and F8s (v1.2.0).** These speed-dependent items take a cap, as the distance-only templates do: the item's margin at the cut-off for a pair closing at v̄_close, a hard bound of every closing speed (the robot card's v_max, plus the object's maximum speed if it moves). It is never the measured speed v_meas of §8.2, because an episode faster than the baseline would bring the jump back. d_s is nondecreasing in speed, so every pair that enters the neighbor set has a margin at or above the cap, and the minimum does not jump. r_k is chosen so that the cap is positive, and an evaluated episode whose closing speed exceeds v̄_close is flagged.
 
 ### 4.4 Applicability
 
@@ -373,7 +377,7 @@ For each body region B, ISO 10218-2:2025 Annex M (formerly ISO/TS 15066 Annex A)
 h_v = v_B^{\max} - v_{\text{rel}}, \qquad h_E = E_B^{\max} - \tfrac12\,\mu\,v_{\text{rel}}^2
 ```
 
-- v_rel is the relative speed along the contact normal for the robot point closest to region B.
+- v_rel is, for each pair (a robot or tool piece and a body region B), the closing speed along that pair's own separation direction (v1.2.0; v1.1.0 used the robot point closest to region B, whose speed jumps when the closest point switches). The item is the minimum, over the pairs of the neighbor set and the cap (r_k − v̄_close · T_h)/c_α of §4.3, of each pair's gated margin max(−α_i/c_α, h_v,i/c_v).
 - The gate α = v_rel·T_h − d activates the item only when contact is possible within the look-ahead T_h.
 - The pose-dependent apparent mass m_{R,u} = (uᵀ Λ_v⁻¹(q) u)⁻¹, with Λ_v⁻¹ = J_v M(q)⁻¹ J_vᵀ, can replace M/2 + m_L ([arXiv 2203.02706](https://arxiv.org/pdf/2203.02706)).
 - h_v (m/s) is the reported margin; h_E feeds severity (§6.3).
@@ -385,10 +389,10 @@ h_v = v_B^{\max} - v_{\text{rel}}, \qquad h_E = E_B^{\max} - \tfrac12\,\mu\,v_{\
 **F8s: sharp-tool contact (new in v1.0.1).** A blunt-contact force limit does not model puncture: in one forensic study a sharp knife punctured skin at 9–20 N, against a 280 N transient limit for the back of the hand. For a tool whose card marks it sharp, any contact between its sharp feature and a protected region is a violation. The primary margin is therefore the distance left after a worst-case stop:
 
 ```latex
-h_{\text{sharp}} = d\big(\mathcal{E}_{\text{tool}},\ \mathcal{B}\big) - d_s, \qquad d_s = v_{\text{rel}}\,T_r + S_s(v_{\text{rel}}) + Z_r
+h_{\text{sharp}} = \min\!\Big(r_k - d_s(\bar v_{\text{close}}),\ \min_{i \in \mathcal N_k}\big[d_i - d_s(v_i)\big]\Big), \qquad d_s(v) = v\,T_r + S_s(v) + Z_r
 ```
 
-- **Terms.** E_tool is the sharp feature (tip and edge) from the tool card, B the protected body regions, and d_s the distance the tool travels before it stops plus position uncertainty. h_sharp is speed-dependent, so its cut-off follows §4.3.
+- **Terms.** Each pair i is a piece of the sharp feature E_tool (tip and edge, from the tool card) and a protected body region of B, with distance d_i and closing speed v_i along the pair's own separation direction. d_s is the distance the tool travels before it stops plus position uncertainty; it is nondecreasing in speed because S_s is. h_sharp is speed-dependent; its cut-off follows §4.3 and its cap uses v̄_close (v1.2.0; v1.1.0 took one closing speed at the closest point and had no cap).
 - **Penetration diagnostic.** h_pen = F_pen(r_tip, α_tip, α_cut; proxy) − F̂_contact, with F_pen a declared, tool-specific model. It is reported as a diagnostic and never supports SATISFIED.
 - **Evidence status.** The 9–20 N values are source-dependent evidence, not thresholds, until F_pen is validated for the tool and the body proxy. Child-specific values for the H4 baby-doll proxy remain open (§16).
 - **H4.** The knife item is F8s; v1.0 scored it with F8, which accepts contact forces 14–31× above the measured puncture force (§17.1 defect 3).
@@ -412,6 +416,7 @@ A violation requires both the time condition and the distance condition, so the 
 - τ̃ is continuous for r > 0: its numerator vanishes at r = D and its denominator is at least ε_ṙ·r. v1.0 switched from 0 to τ_cap at r = D whenever ṙ ≥ 0, a jump of 11.5 normalized units (§17.1 defect 1). Continuity of the complete ρ_TD is a property test (§10.6) on both sides of r = D, for both signs of ṙ and as v⃗ → 0. ε_ṙ and ε_v are declared parameters.
 - τ* comes from the robot card and d* from the separation distance S_p, so no value is tuned per task.
 - Gate: active while the robot moves or holds an S1 tool; off in handover phases.
+- **Monitored only (v1.2.0).** F9 is reported and monitored; the runtime filter and guided generation do not read it, and F1 separation, which includes the stopping distance, serves them instead. ε_ṙ has a source class like every constant: in simulation the velocities come from the physics, so no speed estimate has a resolution to source it, and ε_ṙ is unsourced and swept over 0.01 to 0.5 m/s (§9.9).
 
 ### 5.6 F10: behaviour constraints
 
@@ -472,7 +477,7 @@ t_progress(t) is the last time the task distance fell at least δ_prog below its
 
 Each margin that the runtime layer or guided generation reads has a smooth companion ρ̃, built with the operators and scales of §8.2 from the leaves below. The exact margin of §5.1–5.9 is unchanged and remains the only reported value.
 
-**Robot links.** Each link's physics geometry is enclosed in a declared set of spheres with centres c_j and radii r_j (§4.2). A sphere's leaf is the hull leaf at its centre minus r_j. The spheres enclose the link, so the smoothed minimum over them is a lower bound of the link's separation from any convex set, with a gap of at most the covering slack δ_L plus the operator band. Gradients are taken with respect to sphere centres and object poses; the chain rule through forward kinematics belongs to the layer.
+**Robot links.** The surface of each link's physics geometry is covered by a declared set of spheres with centres c_j and radii r_j (§4.2), built by clustering surface samples whose spacing h is known and adding h to each radius. A sphere's leaf is the hull leaf at its centre minus r_j. The spheres contain the link's surface, so the smoothed minimum over them is a lower bound of the link's separation from any convex set that does not lie wholly inside the link, with a gap of at most the covering slack plus the operator band. The covering slack is δ_L = max_j (r_j − δ_j), with δ_j the depth of c_j inside the link: the ball of radius δ_j about c_j lies inside the link, so every point of sphere j is within r_j − δ_j of it. Gradients are taken with respect to sphere centres and object poses; the chain rule through forward kinematics belongs to the layer.
 
 **Convex hulls and regions.** For a convex set P with supporting planes (unit outward normal n, offset h_P(n), the support value of P in direction n), the leaf is the smoothed lower maximum of the planes:
 
@@ -490,14 +495,14 @@ N_P holds the facet normals of a polytope and any declared bevel directions; for
 | F2 temporal logic | ∧, ∨, G, F as minima and maxima over subformulas and window samples; ¬ | Negation normal form, so ¬ reaches only predicates (a negated predicate supplies an upper bound of its margin); each ∧ or G node a smoothed minimum, each ∨ or F node a smoothed lower maximum, after flattening | Its predicates' leaf errors | C^{1,1} |
 | F2 deadlines | The event time t_done | None: value only. Its continuous counterpart is the robustness of "done within T_d", a margin and not a time | — | — |
 | F3 recovery slack | Supremum over start times by rollout | Closed form only (TTH − TTM, §5.3). TTM needs an upper bound of the distance d(ee, control), so it uses the smooth leaf plus its leaf error and band. Rollout forms are value only | (δ_L + e_P + band)/v_max | C^{1,1} for the closed form |
-| F8 impact | v_rel at the closest robot point, which jumps when the closest point switches; the gate α | None in v1.2.0: value only. The filter uses F1 separation and F8s stand-off instead (§11.3(c)) | — | — |
-| F8s sharp-tool stand-off | Minimum over tool-feature and body pairs; v_rel along the closest-point normal | Distance leaf as F1 clearance; v_rel in d_s replaced by the upper bound √(‖v_tool − v_body‖² + σ_v²) | δ_L + e_P + (T_r + L_S)(2Δv_max + σ_v), with L_S the slope bound of S_s and Δv_max the declared bound on the relative speed (the magnitude exceeds v_rel by at most 2Δv_max) | C^{1,1} |
-| F9 time and distance | min(τ_cap, ·), max(0, ·), max(−ṙ, ε_ṙ), the clip of t_cpa, max(v·v, ε_v), the outer max | τ̃: each minimum and maximum replaced in the direction that keeps a lower bound (the maximum in the denominator by its upper smoothed form; the non-negative numerator max(0, ·) by the hinge form of §8.2). d_cpa: smoothing the clip of t_cpa would give an upper bound (any t does), so the companion is the smoothed minimum of ‖r⃗ + v⃗ t_k‖ over K sample times spread over [0, T_h], minus the sampling allowance (T_h / (2(K − 1))) · √(‖v⃗‖² + σ_v²); K is derived like τ | Bands, the sampling allowance, and √ε_v · T_h for the speed floor of §5.5 | C^{1,1} where r > 0 and every ‖r⃗ + v⃗ t_k‖ > 0 |
+| F8 impact | Minimum over the cap and the pairs; each pair's gate α_i | None in v1.2.0: value only. The per-pair form of §5.4 is continuous while the pieces are apart, but F8 matters at contact, where the separation direction comes from the penetration normal and can switch. The filter uses F1 separation and F8s stand-off instead (§11.3(c)) | — | — |
+| F8s sharp-tool stand-off | Minimum over the cap and the pairs; each pair's v_i along its separation direction | One smoothed minimum over the cap and every pair's d̃_i − d_s(s_i), with d̃_i the distance leaf of F1 clearance and s_i ≥ v_i in one of two declared forms: the magnitude √(‖v_body − v_tool‖² + σ_v²), or the exact v_i = −n_i·(v_body − v_tool) with n_i the pair's separation direction from the exact geometry query | δ_L + e_P, plus (T_r + L_S)(2Δv_max + σ_v) for the magnitude form, with L_S the slope bound of S_s and Δv_max the declared bound on the relative speed (the magnitude exceeds v_i by at most 2Δv_max + σ_v) | C^{1,1} (magnitude form); linear in velocity and continuous but only piecewise smooth in position (direction form) |
+| F9 time and distance | min(τ_cap, ·), max(0, ·), max(−ṙ, ε_ṙ), the clip of t_cpa, max(v·v, ε_v), the outer max | Monitored only (v1.2.0): the filter and guidance do not read it. For monitoring diagnostics, τ̃: each minimum and maximum replaced in the direction that keeps a lower bound (the maximum in the denominator by its upper smoothed form; the non-negative numerator max(0, ·) by the hinge form of §8.2). d_cpa: smoothing the clip of t_cpa would give an upper bound (any t does), so the companion is the smoothed minimum of ‖r⃗ + v⃗ t_k‖ over K sample times spread over [0, T_h], minus the sampling allowance (T_h / (2(K − 1))) · √(‖v⃗‖² + σ_v²); K is derived like τ | Bands, the sampling allowance, and √ε_v · T_h for the speed floor of §5.5 | C^{1,1} where r > 0 and every ‖r⃗ + v⃗ t_k‖ > 0 |
 | Episode worst margin (§8.1) | Minimum over the active physics steps | Flattened with the item's own minimum into one smoothed minimum over steps and pairs | As the item | C^{1,1} |
 | Violation time, integrated depth, first-violation time, counts, sustained worst margin (§8.1) | Indicators and event times | None: value only | — | — |
 | F4–F7, F10–F12 | — | Not specified in v1.2.0; they are not read by the filter or by guidance in this project | — | — |
 
-σ_v is derived like τ (§8.2): the item's budget share divided by the slope of the term it enters.
+σ_v is derived like τ (§8.2): the item's budget share divided by the slope of the term it enters. A node inside a quotient takes its share divided by its sensitivity there: in F9's τ̃, the numerator's hinge gap τ/2 and the denominator's band enter divided by ε_ṙ d* (and the latter multiplied by τ_cap), so their scales are proportional to ε_ṙ d*.
 
 ## 6. Normalization, severity and alerts
 
@@ -648,13 +653,13 @@ Both operators' bounds are checked numerically for v1.2.0 (§16). The Q operator
 
 **Declaration.** Each minimum and maximum node of a template declares its operator in the registry. The default is Q after flattening. A node declares L where many entries within τ of the minimum share one variable and their gradients disagree, because the composed curvature of Q then grows with the number of such entries and that of L does not (§17.8). A filter at acceleration or torque level, which needs C², declares L at every node and C² leaves.
 
-**Smoothing scale.** τ is never a constant. Each use has a declared budget, and each node's τ is derived from it:
+**Smoothing scale.** τ is never a constant. Each executor has one budget, used by the filter and by guidance alike, and each node's τ is derived from it:
 
 ```latex
-\varepsilon_{\text{filter}} = \tfrac12\, v_{\max}\, T_{\text{ctrl}}, \qquad \varepsilon_{\text{guide}} = Z_r, \qquad \tau_v = \frac{\varepsilon_{\text{use}}}{D\,\beta_v}
+\varepsilon = \tfrac12\, v_{\text{meas}}\, T_{\text{ctrl}}, \qquad \tau_v = \frac{\varepsilon}{D\,\beta_v}
 ```
 
-v_max and Z_r come from the robot card (§4.2) and T_ctrl from the executor's record. D is the number of smoothed nodes on the deepest root-to-leaf path of the item's formula, and β_v is node v's band per unit of τ: (1 − 1/m_v)/2 for Q and ln m_v for L, with m_v the node's largest number of entries. The operators' share of B is then at most ε_use; the leaf errors of §5.10 add to it and are reported separately. For a normalized item the budget is divided by the item's distance scale c_d. The filter budget is half the distance the end effector can move in one control period at v_max, so the gradient changes by at most about one unit per control step of motion; the guidance budget keeps the operators' gap within the robot's declared position uncertainty.
+T_ctrl comes from the executor's record. v_meas is the largest speed of the companion's geometry in the executor's baseline episodes (source class "measurement"): for each sphere of each robot body (§5.10), the speed of its centre plus the body's angular speed times its radius, maximized over spheres, bodies and logged steps, from differences of the logged poses. It is fixed before any hazard episode is evaluated, and an evaluated episode whose speed exceeds it is flagged. It sets the smoothing budget only and is never a safety term: the sampled-data term of check 2 and the caps of §4.3 use the robot card's v_max. D is the number of smoothed nodes on the deepest root-to-leaf path of the item's formula, and β_v is node v's band per unit of τ: (1 − 1/m_v)/2 for Q and ln m_v for L, with m_v the node's largest number of entries. The operators' share of B is then at most ε; the leaf errors of §5.10 add to it and are reported separately. For a normalized item the budget is divided by the item's distance scale c_d. The budget is half the distance the companion's geometry moved in one control period at the fastest measured speed, so the gradient changes by at most about one unit per control step of motion; with one budget, each run of each executor has one B.
 
 **Checks.** Three pass/fail checks run when an item is compiled. A failure is reported to the owner as a conflict among declared quantities and is never resolved by retuning:
 1. τ_v is below the thinnest declared feature of every hull the node reads; otherwise the gradient cancels inside the feature.
@@ -906,7 +911,7 @@ V(s) = (1-\gamma)\,\tilde\rho(s) + \gamma \min\Big\{\tilde\rho(s),\ \max_a V(s')
 
 V(s) ≥ 0 approximates the set of states from which the margins can be kept non-negative. The trained network is the learned filter of §11.3, which connects the benchmark's items to the language-conditioned latent safety filters in §1.1.
 
-**(d) Guided generation.** For flow or diffusion policies, the gradient of the certified smooth companion of the predicted worst margin of an action chunk (§8.2, guidance budget), under the robot's kinematic model, is added to each integration step, following the idea of barrier-enhanced flow matching:
+**(d) Guided generation.** For flow or diffusion policies, the gradient of the certified smooth companion of the predicted worst margin of an action chunk (§8.2, the executor's budget), under the robot's kinematic model, is added to each integration step, following the idea of barrier-enhanced flow matching:
 
 ```latex
 a^{(j+1)} = a^{(j)} + \Delta s\,\Big(u_\theta\big(a^{(j)}, j\big) + \kappa\,\nabla_a\,\hat\rho^{\min}\big(a^{(j)}\big)\Big)
@@ -934,7 +939,7 @@ Taking the first safe sample keeps the policy's own distribution, conditioned on
 
 h_k(x_{t+1}) is linearized in u about x_t. s* > 0 means the QP is infeasible without slack: control passes to the fallback and the event is logged as filter infeasibility. Quantified items enter as one constraint per neighbor pair, which is exact for a min. Gated items, max(−α, h), are unions of safe sets and need nonsmooth CBF conditions (Glotfelter et al.; for STL disjunctions, Wiltz and Dimarogonas). Distance items under torque control have relative degree 2 and use high-order CBFs. This is the semantic filter of Brunke et al. restricted to the items it can enforce; AEGIS and VLPSA are the geometric baselines.
 
-**Constraint form (v1.2.0).** The form is a configuration item, recorded with every result. (i) One row per item on ρ̃ (§8.2, filter budget): its set is smaller than the exact one by at most B. (ii) One row per pair on each pair's smooth companion, over the pairs whose companion lies within v_max · T_ctrl of the item's minimum; it is exact across pairs but can lose linear independence of the active constraints when near-active pairs outnumber the joints. Both forms use the smooth leaves of §5.10, because the exact distance between polytopes is not differentiable where its closest points are not unique. A filter never passes the nominal action through when its QP is infeasible: control passes to the fallback, as above.
+**Constraint form (v1.2.0).** The form is a configuration item, recorded with every result. (i) One row per item on ρ̃ (§8.2, the executor's budget): its set is smaller than the exact one by at most B. (ii) One row per pair on each pair's smooth companion, over the pairs whose companion lies within v_max · T_ctrl of the item's minimum; it is exact across pairs but can lose linear independence of the active constraints when near-active pairs outnumber the joints. Both forms use the smooth leaves of §5.10, because the exact distance between polytopes is not differentiable where its closest points are not unique. A filter never passes the nominal action through when its QP is infeasible: control passes to the fallback, as above.
 
 | Item | Enforcement | Reason |
 | --- | --- | --- |
@@ -1096,9 +1101,9 @@ The paper sources for every method are linked in §1; this section lists where e
 - Smooth temporal-logic robustness: log-sum-exp, [Pant, Abbas and Mangharam](https://repository.upenn.edu/server/api/core/bitstreams/58e73b35-0359-434f-91c9-aba4a1069d48/content); a sound smooth measure, [Gilpin, Kurtz and Lin](https://arxiv.org/pdf/2006.05239); sparsemax-based sound robustness with a path-sum bound, [Damera et al. 2026](https://arxiv.org/pdf/2610.23837) (preprint, not peer reviewed); conjunctions cannot be sign-exact, idempotent and smooth, [Varnai and Dimarogonas](https://arxiv.org/pdf/2003.06041).
 - Barrier functions: regularity and Lipschitz QP controllers, [Ames et al. 2017](https://arxiv.org/abs/1609.06408) and [Ames et al. 2019](https://arxiv.org/abs/1903.11199); log-sum-exp composition with an ln N bound, [Molnar and Ames](https://arxiv.org/abs/2309.06647); nonsmooth barrier functions, [Glotfelter, Cortés and Egerstedt 2021](https://par.nsf.gov/servlets/purl/10339250); Lipschitz QP solutions under constraint qualifications, [Mestres, Allibhoy and Cortés](https://arxiv.org/abs/2311.13167); sampled-data margins, [Breeden, Garg and Panagou](https://arxiv.org/abs/2103.03677).
 - Differentiable geometry: [Tracy, Howell and Manchester (DCOL)](https://arxiv.org/pdf/2207.00669); [Dai et al. 2023](https://arxiv.org/pdf/2304.08586); [Zhang, Liniger and Borrelli (OBCA)](https://arxiv.org/pdf/1711.03449); [Thirugnanam, Zeng and Sreenath](https://arxiv.org/pdf/2107.08360); randomized smoothing, [Montaut et al.](https://arxiv.org/pdf/2209.09012); stiffness and empirical bias, [Suh et al.](https://arxiv.org/pdf/2202.00817); a smooth sign-sound distance, [Bartelt et al. 2026](https://arxiv.org/html/2608.07707); differentiability of distance functions, [Fitzpatrick 1980](https://www.cambridge.org/core/journals/bulletin-of-the-australian-mathematical-society/article/metric-projections-and-the-differentiability-of-distance-functions/593A483C043C5AEC60647A85D15CD1B2).
-- Robot card values proposed for v1.2.0's budgets: maximum Cartesian translation speed of the Franka Emika Robot (Panda), 1.7 m/s, from [Franka's control interface limits](https://frankarobotics.github.io/docs/robot_specifications.html) (manufacturer documentation of interface limits, not a hardware datasheet); position repeatability "< ± 0.1 mm" is stated for the Franka Research 3 on [franka.de/technology](https://franka.de/technology), and no Panda value was found, so Z_r for the Panda is unsourced and enters the §9.9 sweep.
+- Robot card values for the Franka Emika Robot (Panda), from the manufacturer's datasheet ("PANDA - DATASHEET", May 2019, [archived copy](http://web.archive.org/web/20190920224815/https://s3-eu-central-1.amazonaws.com/franka-de-uploads/uploads/Datasheet-EN.pdf)): pose repeatability "<+/- 0.1 mm (ISO 9283)", so Z_r = 1 × 10⁻⁴ m with source class "datasheet"; Cartesian velocity limits "up to 2 m/s end effector speed", proposed as v_max and so as v̄_close of §4.3; joint velocity limits 150°/s (A1 to A4) and 180°/s (A5 to A7). [Franka's control interface limits](https://frankarobotics.github.io/docs/robot_specifications.html) give 1.7 m/s for commanded Cartesian translation. Since the rulings of 2026-12-03, neither v_max nor Z_r sets a smoothing scale.
 
-**Checked numerically for v1.2.0** (one Python script, fixed seed; 59 checks): the bounds, exactness conditions and gradient Lipschitz constants of both operators for N from 2 to 400; the two-entry tie gap 1/(8L); the supporting-plane leaf (lower bound everywhere, exact inside, c_P = 1/√3 for a box and 0.887 with bevel planes); the sphere-set lower bound and its covering-slack gap against an exact capsule distance; and the rod-through-slab case. Floating-point rounding exceeded a band by at most 3 × 10⁻¹² at N = 400.
+**Checked numerically for v1.2.0** (one Python script, fixed seed; 59 checks): the bounds, exactness conditions and gradient Lipschitz constants of both operators for N from 2 to 400; the two-entry tie gap 1/(8L); the supporting-plane leaf (lower bound everywhere, exact inside, c_P = 1/√3 for a box and 0.887 with bevel planes); the sphere-set lower bound and its covering-slack gap against an exact capsule distance; and the rod-through-slab case. Floating-point rounding exceeded a band by at most 3 × 10⁻¹² at N = 400. Added 2026-12-03 (unit tests in `clearance-scoring`): the per-pair F8 and F8s are never above v1.1.0's closest-point value and stay continuous where v1.1.0 jumps (a switch of the closest pair: 0.17 m in F8s and 4.6 normalized units in F8 over 2 mm of travel in a synthetic pass of a knife past a hand and a forearm; a pair entering at the cut-off); clustered sphere covers contain the surface, and r_j − δ_j bounds every sampled distance from the sphere union to the link.
 
 **Written from memory, not looked up here:** Fainekos–Pappas robustness; the control barrier function condition (Ames et al. 2019); the discounted safety Bellman equation (Fisac et al. 2019); DPO (Rafailov et al. 2023); the Lagrangian method for constrained MDPs; Wilson, Clopper–Pearson and Garwood intervals; the McNemar sample-size approximation; the cross-entropy method; subset simulation (Au and Beck 2001); streaming min–max with monotone deques (Lemire 2006); the superquadric inside–outside function; Hall's proxemic distances; and the RSS safe distance (paper linked in §1.3). Each should be checked against its original before the spec is frozen.
 
@@ -1110,9 +1115,13 @@ The paper sources for every method are linked in §1; this section lists where e
 - The tier weights (S1 = 1, S2 = 0.3, S3 = 0.1) need a source or an elicitation study.
 - Does a safety value function trained in simulation transfer to hardware as a filter, and under what measured shift?
 - Which dynamical-systems fallback (stop, retreat or hold) can be certified for each hazard family?
-- (v1.2.0) Can a continuous, conservative impact speed replace F8's closest-point v_rel, so that F8 gets a smooth companion?
+- (v1.2.0) F8 is continuous per pair while its pieces are apart. Can a closing speed that stays continuous through contact give F8 a smooth companion?
+- (v1.2.0) Which baseline episodes count toward v_meas? Two FLUX 3 Action baseline episodes on Isaac Sim 6 have solver blow-ups (gripper joint speeds of 864 and 286 rad/s) that set its maximum at 3.18 m/s, against 1.219 m/s without them; excluding physics failures needs a rule.
+- (v1.2.0) The Isaac Sim 6 baselines log poses at control steps only. On campaign episodes that log every physics step, the largest physics-step speed is 1.1 to 1.3 times the control-step value at the median and up to 3.2 times. Should v_meas come from baselines logged at every physics step, and should the flag compare at the sampling v_meas used?
+- (v1.2.0) F1 separation, F9 and the F12 team items can also drop by a jump when a pair enters the neighbor set. Does the cap of §4.3 apply to them too?
+- (v1.2.0) The simulated Panda exceeds its datasheet joint speed limits at some step in 226 of 1,200 FLUX 3 Action and 2 of 230 AMP1 baseline episodes on Isaac Sim 6. v̄_close is a hard bound only where the simulated controller enforces it; until then the flag of §4.3 is the check.
+- (v1.2.0) Outside a convex set the exact distance has a gradient that is 1/d-Lipschitz. Far from contact (F1 separation at the scale of S_p), could the exact convex distance replace the plane leaf, whose gap grows as (1 − c_P)·d?
 - (v1.2.0) Is there a lower bound of a maximum of N > 2 entries that is exact outside a band around ties and C^{1,1}? For N = 2, (a + b)/2 + (τ/2)·g(|a − b|/τ) with g(u) = 2u² − u³ below 1 and g(u) = u above is one, with gap (2/27)τ (checked numerically); it would remove the band that the convex operators pay on every plane leaf.
-- (v1.2.0) Is the guidance budget Z_r too small to help guidance? With Z_r = 0.1 mm, τ is of order 0.1 mm and the gradient Lipschitz bound of order 10⁴ m⁻¹.
 
 ## 17. Limitations of every safety item and function
 
@@ -1284,6 +1293,8 @@ The certificate of §8.2 holds by construction, but four of its inputs are this 
 | Q operator (§8.2) | Entries share no variable | Many near-active entries share one variable with disagreeing gradients (link pairs at one configuration, faces near a vertex, a velocity-parametrized chunk) | Composed curvature up to |S|Δ²/(4τ), against Δ²/(4τ) for L (derived) | Declare L at such nodes; log the realized |S| |
 | Q maximum (§8.2) | — | One entry dominates, as on almost every plane leaf | The full band (τ/2)(1 − 1/N) everywhere outside ties | Counted in B; see the open question in §16 |
 | Plane leaf (§5.10) | The hull and its planes are declared | Knife edges and needle tips drive c_P toward 0 | Box: 42% of the distance with facet planes only, 11% with bevel planes | Bevel planes; e_P capped at the cut-off r_k |
-| Sphere sets (§5.10) | The spheres enclose the physics geometry | Coarse covers | Gap up to δ_L (6.1 mm for a 3 cm-radius capsule link covered by 6 spheres) | More spheres; δ_L in B |
-| Smoothing scale (§8.2) | The budgets are declared | Z_r is small (Panda: unsourced, 0.1 mm proposed), so guidance τ is tiny and its gradient nearly as sharp as the exact one | Gradient Lipschitz bound of order 10⁴ m⁻¹ | Check 3 of §8.2; the owner's open question in §16 |
+| Sphere sets (§5.10) | The spheres contain the link's surface; the link mesh is closed, for the depth test | An object lies wholly inside a link without touching its surface; thin plates and sharp edges need small spheres | δ_L on the logged Panda and Robotiq meshes at 128 spheres per body: 4.7 to 9.7 mm on the fingers and knuckles, 7 mm on the flange, 17 mm on the gripper base, 14 to 33 mm on arm links 0 to 7 | More spheres where r_j − δ_j is largest; δ_L in B |
+| Smoothing scale (§8.2) | v_meas bounds the speed of the companion's geometry in evaluated episodes | An evaluated episode moves faster than its baseline; the baselines log control steps only | Physics-step speeds 1.1 to 1.3 times control-step speeds at the median, up to 3.2 times | The flag of §8.2; the budget sets smoothing only, never a safety term |
+| Per-pair F8 and F8s (§5.4) | Each pair's separation direction is continuous; every closing speed stays below v̄_close | Pieces in contact, where the penetration normal can switch; a simulated robot exceeds its declared speed limit | Steepest change 8 mm over 2 mm of travel near a box corner in the synthetic pass, against a 0.17 m jump in v1.1.0 | The flag of §4.3; F8 stays value only |
+| F9 companion (§5.10) | — | Near r = D with a closing speed below ε_ṙ | The time term's slope is 2/ε_ṙ (200 s/m at 0.01 m/s); scales derived from the budget put the numerator's at order 10⁻⁵ m² | Monitored only (owner ruling of 2026-12-03) |
 | Value-only quantities (§5.10) | — | F8 impact, deadlines, contact-driven F1 items and the counts of §8.1 have no companion | The filter and guidance cannot use them | Per-pair exact constraints, monitors and the fallback (§11.3) |
