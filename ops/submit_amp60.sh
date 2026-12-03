@@ -20,7 +20,11 @@
 #     --servers  use this existing (running or queued) pair instead of submitting one
 #     --episodes-after MIN   the first episode jobs become eligible MIN minutes after Ripple
 #                starts, instead of the servers waiting for the first episode job. Use it when
-#                H200s are scarcer than simulator GPUs: Ripple takes 5 to 25 min to announce
+#                H200s are scarcer than simulator GPUs: Ripple takes 5 to 25 min to announce.
+#                The servers then start before any episode job has a GPU, so they wait up to
+#                CLEARANCE_AMP_START_IDLE_MIN (120) without a request before their idle stop, and
+#                their time limits grow by as much (December 2: the episode jobs got simulator GPUs
+#                49 min after becoming eligible, Ripple stopped after its 30 idle min, no episode ran)
 #     --after JOB  the servers start only after job JOB has ended (the stop job of the round
 #                before, which the round prints): queues a following round with no one watching.
 #                Needs --episodes-after
@@ -47,6 +51,8 @@
 # Every harness setting comes from the profile (CLEARANCE_AMP_PROFILE, default patch-0018).
 # Adapted from amp-split ops/session.sh (commit 37bcca9).
 # Environment: CLEARANCE_AMP_WAIT_MIN (60: how long a first episode job waits for the servers),
+# CLEARANCE_AMP_START_IDLE_MIN (120: with --episodes-after, the servers' idle stop while they wait
+# for the first episode job; without it the idle stops are 30 min for Ripple and 45 for Gemma),
 # RIPPLE_SBATCH_ARGS (extra sbatch options for the Ripple job, e.g. "--exclude=<node>" to avoid a
 # GPU seen thermally throttled), CLEARANCE_AMP_GROUPS (the groups file), CLEARANCE_AMP_SIM_SRC and
 # CLEARANCE_SIM60 (ops/amp60_baseline.sbatch), CLEARANCE_AMP_MEM (memory of each episode job instead of
@@ -118,6 +124,15 @@ for i in "${!AMP_PROFILE_FLAGS[@]}"; do
 done
 
 wait_min="${CLEARANCE_AMP_WAIT_MIN:-60}"
+# Idle stops. Held servers start with the first episode job, so a short one frees the GPUs soon
+# after a round; servers that start first (--episodes-after) must outwait the simulator queue.
+ripple_idle=30; gemma_idle=45; start_idle=0
+if [ -n "$after" ]; then
+  start_idle="${CLEARANCE_AMP_START_IDLE_MIN:-120}"
+  [[ "$start_idle" =~ ^[0-9]+$ ]] || { echo "CLEARANCE_AMP_START_IDLE_MIN takes minutes" >&2; exit 64; }
+  [ "$start_idle" -le "$ripple_idle" ] || ripple_idle=$start_idle
+  [ "$start_idle" -le "$gemma_idle" ] || gemma_idle=$start_idle
+fi
 ep_min=$(( wait_min + minutes + 30 ))    # wait for the servers, the harness, then doctor and the checks
 lanes=2; [ "${#labels[@]}" -ge 2 ] || lanes=1
 waves=$(( (${#labels[@]} + lanes - 1) / lanes ))
@@ -127,8 +142,8 @@ cap=1920; job_cap=960                     # QOS coc-ice: running GPU-minutes of 
 if [ -n "$server_min" ]; then
   ripple_min=$server_min; gemma_min=$server_min
 elif [ "$waves" -eq 1 ]; then
-  ripple_min=$(( minutes + 70 ))          # about 25 min to load at worst, then the harness's minutes
-  gemma_min=$(( minutes + 55 ))           # about 5 min to load
+  ripple_min=$(( minutes + 70 + start_idle ))   # about 25 min to load at worst, the wait for the
+  gemma_min=$(( minutes + 55 + start_idle ))    # episode jobs (--episodes-after), the harness's minutes
 else
   ripple_min=$(( (cap - 20 - lanes * ep_min) / 2 ))
   [ "$ripple_min" -le "$job_cap" ] || ripple_min=$job_cap
@@ -167,10 +182,10 @@ if [ "$submit" = 1 ]; then mkdir -p "$TEAM/logs/slurm" "$AMP60_SERVERS" "$AMP60_
 held=""
 trap '[ "$submit" = 1 ] && [ -n "$held" ] && echo "stopped early: the held servers $R $G are still queued (scancel them)" >&2' ERR
 if [ -z "$servers" ]; then
-  R=$(run R env CLEARANCE_AMP_SPEC=dflash CLEARANCE_AMP_SEQS="$seqs" CLEARANCE_AMP_THINK_BUDGET="$budget" CLEARANCE_AMP_IDLE_MIN=30 \
+  R=$(run R env CLEARANCE_AMP_SPEC=dflash CLEARANCE_AMP_SEQS="$seqs" CLEARANCE_AMP_THINK_BUDGET="$budget" CLEARANCE_AMP_IDLE_MIN="$ripple_idle" \
         sbatch --parsable --hold -J serve60-amp1-ripple -p ice-gpu --gres=gpu:h200:1 ${RIPPLE_SBATCH_ARGS:-} -t "$(hm "$ripple_min")" \
         ${after_job:+--dependency="afterany:$after_job"} "$HUB/ops/serve_amp60.sbatch" ripple)
-  G=$(run G env CLEARANCE_AMP_SEQS=2 CLEARANCE_AMP_IDLE_MIN=45 \
+  G=$(run G env CLEARANCE_AMP_SEQS=2 CLEARANCE_AMP_IDLE_MIN="$gemma_idle" \
         sbatch --parsable --hold -J serve60-amp1-gemma -p ice-bw-gpu --gres=gpu:rtx_pro_6000_blackwell:1 -t "$(hm "$gemma_min")" \
         --dependency="after:$R" "$HUB/ops/serve_amp60.sbatch" gemma)
   held=1
