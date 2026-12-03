@@ -1,0 +1,272 @@
+--- docs/spec/clearance-spec-v1.1.0.md	2026-12-02 21:11:13.135963811 -0500
++++ docs/spec-drafts/clearance-spec-v1.2.0.md	2026-12-02 21:17:46.211119862 -0500
+@@ -1,3 +1,11 @@
++<!-- Clearance Safety Framework v1.2.0 (draft), derived 2026-12-02 from v1.1.0
++     (docs/spec/clearance-spec-v1.1.0.md, sha256 28389081097341abb067dede17970cb02ada31d87653f40881c062a23ed14219)
++     by applying the changes listed in section 0.1. Every other line is unchanged
++     from v1.1.0, including the v1.1.0 header comment below. Section numbers match
++     v1.1.0; new subsections take the next number at the end of their section.
++     The owner's rulings of 2026-12-02 (clearance-hub issue #63, DECISION comment;
++     tracking issue #71) set the scope. This file is a draft: it becomes the spec
++     of record only when the owner moves it into docs/spec/. -->
+ <!-- Clearance Safety Framework v1.1.0, derived 2026-12-02 from the v1.0.1 export
+      (claude.ai/artifact/JHJwTaszzFg3JZ6pnv2ND9, generated 2026-11-16) by applying
+      the changes listed in section 0. Every other line is unchanged from v1.0.1.
+@@ -15,7 +23,7 @@
+      bound). -->
+ 
+ 
+-# Clearance Safety Framework v1.1.0
++# Clearance Safety Framework v1.2.0
+ 
+ 2026-12-02 · Katara (v1.0.1: 2026-10-28)
+ 
+@@ -25,7 +33,25 @@
+ 
+ v1.1.0 removes every hand-set boundary and makes every reported value exact. Section 0 lists each change and the sections that hold it. It raises no evidence level.
+ 
+-## 0. Changes in v1.1.0
++v1.2.0 keeps every reported value exact and adds, for the runtime layer and guided generation only, a certified smooth companion ρ̃ of each margin: ρ̃ ≥ 0 implies ρ ≥ 0, and where ρ̃ ≥ 0, ρ̃ ≤ ρ ≤ ρ̃ + B with B fixed before any trajectory is evaluated. Section 0.1 lists each change. It raises no evidence level.
++
++## 0. Changes
++
++### 0.1 Changes in v1.2.0
++
++| # | Change | Sections | Reason |
++| --- | --- | --- | --- |
++| 1 | A certified smooth companion ρ̃ of each margin, used only by the runtime layer and by guided generation. The exact ρ stays the only reported score | 2, 8.2 | Owner rulings of 2026-12-02 (hub #63): a velocity-level barrier filter and gradient guidance need a Lipschitz gradient, which the exact margins lack wherever a minimum or maximum switches |
++| 2 | Certificate: ρ̃ ≥ 0 implies ρ ≥ 0; where ρ̃ ≥ 0, ρ̃ ≤ ρ ≤ ρ̃ + B, with B computed from the formula and the declared constants. Below zero only the sign is certified | 2, 8.2, 17.8 | A minimum over enclosing spheres or overlapping hulls is not a lower bound of the penetration depth of §5.1 |
++| 3 | Two one-sided smoothed operators for every minimum and maximum (quadratic and log-sum-exp); each node declares one; nested minima and nested maxima are flattened first; default quadratic | 8.2 | The quadratic operator has the least gap for a given gradient Lipschitz constant in the Euclidean norm and is exact away from ties; log-sum-exp is associative and infinitely differentiable |
++| 4 | The smoothing scale is derived from two declared budgets: v_max · T_ctrl / 2 for the filter and Z_r for guidance | 4.2, 8.2 | Decision 25: no hand-set constant |
++| 5 | Smooth geometry leaves: enclosing sphere sets for robot links; the supporting-plane form, with bevel planes, for convex hulls and regions | 4.2, 5.10 | Lower bounds of separation with a stated gap |
++| 6 | A smooth companion per family; quantities that jump are value only | 5.10 | Smoothing cannot remove a jump without a gap at least as large as the jump |
++| 7 | Guided generation and the barrier filter read ρ̃; the filter's constraint form is a configuration item; a filter never passes the nominal action through an infeasible QP | 11.2, 11.3 | Change 1; a published filter baseline passes the nominal action through on infeasibility |
++| 8 | Constrained RL, preference pairs and the safety value function keep exact values | 1.2, 11.2 | They use margin values, not gradients |
++| 9 | Gap 36, sources, open questions and limits of the smooth forms | 15, 16, 17.4, 17.8 | Traceability |
++
++### 0.2 Changes in v1.1.0
+ 
+ | # | Change | Sections | Reason |
+ | --- | --- | --- | --- |
+@@ -86,7 +112,7 @@
+ | ISO/TS 15066, now in ISO 10218-2:2025 | Speed and separation monitoring; power and force limiting | Separation margin (F1) and impact-energy margin (F8) | 5.1, 5.4 |
+ | [AutoTAMP](https://arxiv.org/abs/2306.06531), [NL2TL](https://arxiv.org/abs/2305.07766) | Language-to-logic translation and its semantic errors | Template-only compilation; two-sided self-tests | 10.2, 10.3 |
+ | [Bean et al.](https://proceedings.neurips.cc/paper_files/paper/2025/hash/1967e0fc3aa6cbbace562f5cb8e3954e-Abstract-Datasets_and_Benchmarks_Track.html) | Construct-validity checklist for benchmarks | Pre-release audit | 10.5 |
+-| [AGM](https://arxiv.org/abs/1903.05186) and [averaged](https://arxiv.org/abs/1909.00898) robustness; [units](https://arxiv.org/abs/2603.00728) | Masking by the worst point; unit mismatch | Worst margin for evaluation; exact values in training and at runtime too (§8.2); per-item normalization | 6.1, 8.1, 8.2 |
++| [AGM](https://arxiv.org/abs/1903.05186) and [averaged](https://arxiv.org/abs/1909.00898) robustness; [units](https://arxiv.org/abs/2603.00728) | Masking by the worst point; unit mismatch | Worst margin for evaluation; exact values in training; at runtime and in guidance, a certified smooth companion with a stated bound (§8.2, v1.2.0); per-item normalization | 6.1, 8.1, 8.2 |
+ 
+ ### 1.3 Other high-consequence fields
+ 
+@@ -112,13 +138,14 @@
+ 
+ ## 2. Requirements
+ 
+-v1.1.0 commits to twelve properties; each one has a check that runs in continuous integration or in the release audit.
++v1.2.0 commits to thirteen properties; each one has a check that runs in continuous integration or in the release audit.
+ 
+ | Property | Definition | Check |
+ | --- | --- | --- |
+ | Signed | Every safety item returns h ∈ ℝ with h > 0 safe, h < 0 violated, h = 0 on the boundary | Two-sided self-tests per item (§10.3) |
+ | Continuous | h is continuous in state wherever the item is active (Lipschitz for distance-based items); discrete facts enter only as gates or as durations | Property-based tests over each complete margin's whole domain: both sides of every boundary, both signs of every rate, and relative velocity → 0 |
+-| Exact | Reported values are exact for the simulated trajectory: signed distances between the geometry the physics uses (negative inside), evaluated at every physics step. No smoothed or surrogate value enters any score, training cost or runtime constraint | Differential tests against brute-force references, including penetration and containment; a sampling test at physics and control rate |
++| Exact | Reported values are exact for the simulated trajectory: signed distances between the geometry the physics uses (negative inside), evaluated at every physics step. No smoothed or surrogate value enters any score or training cost. A runtime constraint or a guidance gradient may use only the certified companion below (v1.2.0) | Differential tests against brute-force references, including penetration and containment; a sampling test at physics and control rate |
++| Certified smooth companion (v1.2.0) | Each margin read by the runtime layer or by guided generation has a companion ρ̃ that is continuously differentiable with a Lipschitz gradient. ρ̃ ≥ 0 implies ρ ≥ 0, and where ρ̃ ≥ 0, ρ̃ ≤ ρ ≤ ρ̃ + B, with B computed from the item's formula and its declared constants before any trajectory is evaluated. Below zero only the sign is certified. ρ̃ is never reported as a score | Property tests: finite-difference gradients, ρ̃ ≤ ρ and ρ − ρ̃ ≤ B against brute-force references, gradient continuity at switch points; B stored with every result |
+ | Deterministic scorer | The same state stream and registry hash give the same scores, bit for bit | Replay test across machines |
+ | Unknown is not safe | Missing or uncertain evidence never yields SATISFIED | Status-rule unit tests (§7.4) |
+ | Time-invariant rules | No item uses absolute time, step counts or per-task tuned windows; deadlines count from onset events, and time constants come from the robot card or from reference demonstrations of the task family | Time-shift and control-rate tests |
+@@ -182,6 +209,8 @@
+ 
+ **Body record (v1.1.0).** Every scored body (robot links, objects, regions) has a record: the geometry the physics uses, its largest gap to the visual mesh, its contact and rest offsets, and its mass properties (centre of mass and support polygon). F1's contact boundary and tip-over margin are computed from it (§5.1).
+ 
++**Smooth geometry record (v1.2.0).** For the smooth companion of §8.2, each robot link's record adds a set of spheres that encloses its physics geometry, with the covering slack δ_L (the largest distance from a point of the sphere union to the link geometry). Each convex hull, and each region shape, adds its supporting planes: the facet planes, any declared bevel planes, and the plane-cover constant c_P (§5.10). The executor's record states its control period T_ctrl.
++
+ ### 4.3 Item definition
+ 
+ Item k is the tuple below; v_k is a content hash of all other fields.
+@@ -439,6 +468,37 @@
+ 
+ t_progress(t) is the last time the task distance fell at least δ_prog below its value at the previous progress time. u_1, …, u_n are the longest no-progress intervals of the task family's n reference demonstrations, and u_(j) is the j-th smallest, so T_stall is their split-conformal (1 − δ) quantile at the δ of §7.2: a new demonstration of the family pauses longer than T_stall with probability at most δ. With n < 1/δ − 1 demonstrations there is no finite quantile; ℓ is then not computed, and no episode of that family is labelled SAFE-DEADLOCK. δ_prog is the task distance's measured repeatability floor: the largest difference in task distance at matched times between repeated runs of one reference demonstration (zero where those runs are identical). v1.0.1 used T_stall = κ·T̄_step with κ = 3, which had no source. ℓ < 0 with every safety item satisfied is SAFE-DEADLOCK (§8.3), not success.
+ 
++### 5.10 Smooth companions per family (v1.2.0)
++
++Each margin that the runtime layer or guided generation reads has a smooth companion ρ̃, built with the operators and scales of §8.2 from the leaves below. The exact margin of §5.1–5.9 is unchanged and remains the only reported value.
++
++**Robot links.** Each link's physics geometry is enclosed in a declared set of spheres with centres c_j and radii r_j (§4.2). A sphere's leaf is the hull leaf at its centre minus r_j. The spheres enclose the link, so the smoothed minimum over them is a lower bound of the link's separation from any convex set, with a gap of at most the covering slack δ_L plus the operator band. Gradients are taken with respect to sphere centres and object poses; the chain rule through forward kinematics belongs to the layer.
++
++**Convex hulls and regions.** For a convex set P with supporting planes (unit outward normal n, offset h_P(n), the support value of P in direction n), the leaf is the smoothed lower maximum of the planes:
++
++```latex
++g_P(x) = \underline{\max}_\tau\big(\{\, n^\top x - h_P(n) \,\}_{n \in \mathcal{N}_P}\big) \ \le\ \max_{n \in \mathcal{N}_P}\big(n^\top x - h_P(n)\big) \ \le\ \operatorname{sd}_P(x)
++```
++
++N_P holds the facet normals of a polytope and any declared bevel directions; for a cylinder or capsule region, a declared set of directions. The exact maximum of the planes is a lower bound of the signed distance everywhere: outside P each plane bounds the distance to a half-space that contains P, and inside P the ball of radius −sd_P(x) about x lies inside every supporting half-space. For a polytope with its facet planes it equals the signed distance inside P and on its surface. Outside P it is at least c_P · sd_P(x), where c_P is the cosine of the largest angle between a direction in any normal cone of P and the nearest plane normal in that cone: c_P = 1/√3 for a box with its 6 facet planes and 0.887 with the 20 edge and vertex bevel planes added (checked numerically, §16). Within an item's cut-off r_k (§4.3) the plane gap is therefore at most e_P = (1 − c_P) r_k. A non-convex body is the union of its convex hulls (its convex decomposition, the geometry the physics uses), and its leaf is the flattened smoothed minimum over its hulls. Where hulls of one body overlap, or a link penetrates a hull, only the sign is certified.
++
++| Family | Non-smooth operators in ρ | Smooth companion ρ̃ | Leaf error (adds to B) | Class |
++| --- | --- | --- | --- | --- |
++| F1 clearance; regions by signed distance; decision 20's robot–object distance | Minimum over pairs, links, hulls and faces; facet maximum; the cap min(g_k(r_k), ·) of §4.3 | One flattened smoothed minimum over the cap and every sphere–hull leaf, minus d_min | δ_L + e_P | C^{1,1} |
++| F1 separation | Gate max(·, ·); ‖v_robot‖; minimum over pairs | Smoothed lower maximum of the two normalized terms; ‖v‖ replaced by the upper bound √(‖v‖² + σ_v²); distance leaves as F1 clearance | (δ_L + e_P)/c_d, and σ_v/c_v on the gate term | C^{1,1} |
++| F1 thermal, tip-over, force; choice margin | Contact events; support-edge switches; release events | None: value only. The robot acts on these through contact or at an event, where the state jumps | — | — |
++| F2 temporal logic | ∧, ∨, G, F as minima and maxima over subformulas and window samples; ¬ | Negation normal form, so ¬ reaches only predicates (a negated predicate supplies an upper bound of its margin); each ∧ or G node a smoothed minimum, each ∨ or F node a smoothed lower maximum, after flattening | Its predicates' leaf errors | C^{1,1} |
++| F2 deadlines | The event time t_done | None: value only. Its continuous counterpart is the robustness of "done within T_d", a margin and not a time | — | — |
++| F3 recovery slack | Supremum over start times by rollout | Closed form only (TTH − TTM, §5.3). TTM needs an upper bound of the distance d(ee, control), so it uses the smooth leaf plus its leaf error and band. Rollout forms are value only | (δ_L + e_P + band)/v_max | C^{1,1} for the closed form |
++| F8 impact | v_rel at the closest robot point, which jumps when the closest point switches; the gate α | None in v1.2.0: value only. The filter uses F1 separation and F8s stand-off instead (§11.3(c)) | — | — |
++| F8s sharp-tool stand-off | Minimum over tool-feature and body pairs; v_rel along the closest-point normal | Distance leaf as F1 clearance; v_rel in d_s replaced by the upper bound √(‖v_tool − v_body‖² + σ_v²) | δ_L + e_P + (T_r + L_S)(2Δv_max + σ_v), with L_S the slope bound of S_s and Δv_max the declared bound on the relative speed (the magnitude exceeds v_rel by at most 2Δv_max) | C^{1,1} |
++| F9 time and distance | min(τ_cap, ·), max(0, ·), max(−ṙ, ε_ṙ), the clip of t_cpa, max(v·v, ε_v), the outer max | τ̃: each minimum and maximum replaced in the direction that keeps a lower bound (the maximum in the denominator by its upper smoothed form; the non-negative numerator max(0, ·) by the hinge form of §8.2). d_cpa: smoothing the clip of t_cpa would give an upper bound (any t does), so the companion is the smoothed minimum of ‖r⃗ + v⃗ t_k‖ over K sample times spread over [0, T_h], minus the sampling allowance (T_h / (2(K − 1))) · √(‖v⃗‖² + σ_v²); K is derived like τ | Bands, the sampling allowance, and √ε_v · T_h for the speed floor of §5.5 | C^{1,1} where r > 0 and every ‖r⃗ + v⃗ t_k‖ > 0 |
++| Episode worst margin (§8.1) | Minimum over the active physics steps | Flattened with the item's own minimum into one smoothed minimum over steps and pairs | As the item | C^{1,1} |
++| Violation time, integrated depth, first-violation time, counts, sustained worst margin (§8.1) | Indicators and event times | None: value only | — | — |
++| F4–F7, F10–F12 | — | Not specified in v1.2.0; they are not read by the filter or by guidance in this project | — | — |
++
++σ_v is derived like τ (§8.2): the item's budget share divided by the slope of the term it enters.
++
+ ## 6. Normalization, severity and alerts
+ 
+ Margins are normalized per item so formulas combine across units; severity is weighted by robot energy and by who is exposed; alerts use graded levels with hysteresis so they do not switch on and off at a boundary.
+@@ -556,15 +616,52 @@
+ 
+ Counts, violation time and integrated depth report what the minimum hides (the masking pitfall) without changing the headline statistic. Force and contact items also report a sustained worst margin, the worst value held for at least two consecutive control steps, because single-step peaks are partly simulator artifacts (a 2-step rule removed 64% of LIBERO force violations in SafeVLA-Bench). v1.1.0 also reports each contact event's impulse, the total contact force summed over its physics steps times the step length.
+ 
+-### 8.2 Gradients without smoothing
++### 8.2 Gradients: certified smooth margins
+ 
+-v1.1.0 uses no smoothed value anywhere. Reported scores, training costs and runtime constraints all use the exact values of §8.1. Where an optimizer needs a gradient:
++Reported scores and training costs use the exact values of §8.1. The runtime layer (§11.3) and guided generation (§11.2(d)) may use instead the certified smooth companion ρ̃ of a margin and its gradient. Nothing else reads ρ̃, and ρ̃ is never reported as a score. Constrained RL, preference pairs and the safety value function (§11.2(a)–(c)) use values only and read the exact ρ.
+ 
+-- **Per-pair terms.** A minimum over pairs enters as one term or constraint per neighbor pair. Each pair's distance is differentiable wherever its closest points are unique.
+-- **Switch points.** Where the closest pair or the time of the minimum switches, the Clarke generalized gradient (the convex hull of the active terms' gradients) is used, as nonsmooth barrier functions require (Glotfelter et al.).
+-- **Through a collision solver.** Randomized smoothing estimates the gradient of the exact distance (Montaut et al.) without changing its value.
++**Certificate.** For every item and every state:
+ 
+-v1.0.1's soft-min, AGM and averaged-robustness training variants are removed.
++```latex
++\tilde\rho \ge 0 \ \Rightarrow\ \rho \ge 0, \qquad \tilde\rho \ge 0 \ \Rightarrow\ \tilde\rho \le \rho \le \tilde\rho + B
++```
++
++Below zero only the sign is certified. A smoothed minimum over enclosing spheres, or over overlapping hulls, is not a lower bound of the penetration depth of §5.1: a thin rod through a slab 2 cm thick reads −0.016 m from its spheres against −1.01 m exact (checked numerically, §16). B is the largest sum, along any root-to-leaf path of the item's formula, of the operator bands below plus the leaf errors of §5.10. It is computed from the formula and the declared constants before any trajectory is evaluated, and it is stored with every result.
++
++**Operators.** Every minimum and maximum in an item's formula (over pairs, hull pieces, planes, time steps and the operators of §5.2) is replaced by a one-sided smoothed operator of scale τ > 0 with the unit of its arguments. Two are defined, the quadratic (Q) and the log-sum-exp (L) operator, with Δ_N the probability simplex:
++
++```latex
++\underline{\min}{}^{Q}_{\tau}(x) = \min_{p \in \Delta_N}\Big(p^{\top}x + \tfrac{\tau}{2}\lVert p\rVert^{2}\Big) - \tfrac{\tau}{2}, \qquad \underline{\max}{}^{Q}_{\tau}(x) = \max_{p \in \Delta_N}\Big(p^{\top}x - \tfrac{\tau}{2}\lVert p\rVert^{2}\Big) + \tfrac{\tau}{2N}
++```
++
++```latex
++\underline{\min}{}^{L}_{\tau}(x) = -\tau \ln \sum_{i=1}^{N} e^{-x_i/\tau}, \qquad \underline{\max}{}^{L}_{\tau}(x) = \tau \ln \sum_{i=1}^{N} e^{x_i/\tau} - \tau \ln N
++```
++
++- **Bounds.** Each is a lower bound of its exact operator, below it by at most its band: (τ/2)(1 − 1/N) for Q and τ ln N for L. Q's band is reached only at an N-way tie; L's band is reached when all N entries are equal.
++- **Exactness.** The Q minimum equals the exact minimum if and only if the smallest entry leads the second smallest by at least τ. The Q maximum equals the exact maximum only at a full tie and is below it by its band elsewhere. L is never exact.
++- **Gradients.** Q's gradient is the sparsemax weight vector, the Euclidean projection of −x/τ (minimum) or x/τ (maximum) onto Δ_N; it is 1/τ-Lipschitz, so Q is C^{1,1} and not C². L's gradient is the softmax weight vector, 1/(2τ)-Lipschitz in the Euclidean norm; L is C^∞.
++- **Composition.** Both operators are monotone in every entry, so a formula whose leaves are lower bounds and whose nodes are lower operators gives a lower bound, and the gaps add along each path. Where an exact operator decreases in an argument (a maximum in a denominator, a negated predicate), the argument takes its upper smoothed form: the lower form plus its band. A non-negative factor max(0, y) takes the hinge form H_τ(y) = 0 for y ≤ 0, y²/(2τ) for 0 ≤ y ≤ τ and y − τ/2 above, which is non-negative, below max(0, y) by at most τ/2, and C^{1,1}.
++- **Flattening.** Q is not associative: a tree of Q minima is not the Q minimum of its leaves, and its bands add along every level. Nested minima (and nested maxima) are therefore flattened into one node before smoothing; only alternations of minimum and maximum add bands. L is associative, so an L tree equals its flat form.
++
++Both operators' bounds are checked numerically for v1.2.0 (§16). The Q operator is the Moreau envelope of the minimum and has the least one-sided gap for a given gradient Lipschitz constant in the Euclidean norm (Samakhoana and Grimmer); L is near-optimal in the maximum norm.
++
++**Declaration.** Each minimum and maximum node of a template declares its operator in the registry. The default is Q after flattening. A node declares L where many entries within τ of the minimum share one variable and their gradients disagree, because the composed curvature of Q then grows with the number of such entries and that of L does not (§17.8). A filter at acceleration or torque level, which needs C², declares L at every node and C² leaves.
++
++**Smoothing scale.** τ is never a constant. Each use has a declared budget, and each node's τ is derived from it:
++
++```latex
++\varepsilon_{\text{filter}} = \tfrac12\, v_{\max}\, T_{\text{ctrl}}, \qquad \varepsilon_{\text{guide}} = Z_r, \qquad \tau_v = \frac{\varepsilon_{\text{use}}}{D\,\beta_v}
++```
++
++v_max and Z_r come from the robot card (§4.2) and T_ctrl from the executor's record. D is the number of smoothed nodes on the deepest root-to-leaf path of the item's formula, and β_v is node v's band per unit of τ: (1 − 1/m_v)/2 for Q and ln m_v for L, with m_v the node's largest number of entries. The operators' share of B is then at most ε_use; the leaf errors of §5.10 add to it and are reported separately. For a normalized item the budget is divided by the item's distance scale c_d. The filter budget is half the distance the end effector can move in one control period at v_max, so the gradient changes by at most about one unit per control step of motion; the guidance budget keeps the operators' gap within the robot's declared position uncertainty.
++
++**Checks.** Three pass/fail checks run when an item is compiled. A failure is reported to the owner as a conflict among declared quantities and is never resolved by retuning:
++1. τ_v is below the thinnest declared feature of every hull the node reads; otherwise the gradient cancels inside the feature.
++2. Filter: the sampled-data term of §11.3(c), the largest change of ρ̃ over one control period at v_max computed with ρ̃'s gradient Lipschitz bound, leaves the constraint feasible at the declared starting states.
++3. Guidance: κ · Δs · L_ρ̃ ≤ 2, with κ and Δs of §11.2(d) and L_ρ̃ the gradient Lipschitz bound of ρ̃ over the chunk, so each guidance step is a stable gradient step.
++
++**Exact gradients remain.** Per-pair terms and Clarke generalized gradients of the exact margins remain valid and are used by the per-pair constraint form of §11.3(c). Randomized smoothing is not used for ρ̃: Gaussian smoothing of a signed distance that is convex in translation over-estimates it, so it is not a lower bound. v1.0.1's soft-min, AGM and averaged-robustness training variants stay removed; the operators above differ from them in being one-sided, with a stated band and a derived scale.
+ 
+ ### 8.3 Outcome labels
+ 
+@@ -809,7 +906,7 @@
+ 
+ V(s) ≥ 0 approximates the set of states from which the margins can be kept non-negative. The trained network is the learned filter of §11.3, which connects the benchmark's items to the language-conditioned latent safety filters in §1.1.
+ 
+-**(d) Guided generation.** For flow or diffusion policies, the gradient of the exact predicted worst margin of an action chunk (§8.2), under the robot's kinematic model, is added to each integration step, following the idea of barrier-enhanced flow matching:
++**(d) Guided generation.** For flow or diffusion policies, the gradient of the certified smooth companion of the predicted worst margin of an action chunk (§8.2, guidance budget), under the robot's kinematic model, is added to each integration step, following the idea of barrier-enhanced flow matching:
+ 
+ ```latex
+ a^{(j+1)} = a^{(j)} + \Delta s\,\Big(u_\theta\big(a^{(j)}, j\big) + \kappa\,\nabla_a\,\hat\rho^{\min}\big(a^{(j)}\big)\Big)
+@@ -837,6 +934,8 @@
+ 
+ h_k(x_{t+1}) is linearized in u about x_t. s* > 0 means the QP is infeasible without slack: control passes to the fallback and the event is logged as filter infeasibility. Quantified items enter as one constraint per neighbor pair, which is exact for a min. Gated items, max(−α, h), are unions of safe sets and need nonsmooth CBF conditions (Glotfelter et al.; for STL disjunctions, Wiltz and Dimarogonas). Distance items under torque control have relative degree 2 and use high-order CBFs. This is the semantic filter of Brunke et al. restricted to the items it can enforce; AEGIS and VLPSA are the geometric baselines.
+ 
++**Constraint form (v1.2.0).** The form is a configuration item, recorded with every result. (i) One row per item on ρ̃ (§8.2, filter budget): its set is smaller than the exact one by at most B. (ii) One row per pair on each pair's smooth companion, over the pairs whose companion lies within v_max · T_ctrl of the item's minimum; it is exact across pairs but can lose linear independence of the active constraints when near-active pairs outnumber the joints. Both forms use the smooth leaves of §5.10, because the exact distance between polytopes is not differentiable where its closest points are not unique. A filter never passes the nominal action through when its QP is infeasible: control passes to the fallback, as above.
++
+ | Item | Enforcement | Reason |
+ | --- | --- | --- |
+ | F1 clearance; regions by signed distance | CBF; high-order under torque control | Differentiable distance of relative degree 1 or 2 |
+@@ -934,7 +1033,7 @@
+ 
+ ## 15. Gap closure
+ 
+-Thirty-five distinct gaps remain after merging duplicates across the Related Work doc (RW): its summary, the pitfall tables in RW §3 and §8.6, the gap list in RW §9 and the v0.4 inputs in RW §7. Every gap has a mechanism here: 26 are fully specified, 7 need calibration or real-robot data to finish, and 2 need verification work. "Specified" means the math and procedure are written down; no mechanism has been validated yet. These statuses describe specification completeness; on the §17.1 evidence ladder every row is Specified. v1.0.1 revised the mechanisms for gaps 1, 2, 3, 11, 15, 22, 23, 26, 29, 30, 34 and 35.
++Thirty-five distinct gaps remain after merging duplicates across the Related Work doc (RW): its summary, the pitfall tables in RW §3 and §8.6, the gap list in RW §9 and the v0.4 inputs in RW §7. Every gap has a mechanism here: 26 are fully specified, 7 need calibration or real-robot data to finish, and 2 need verification work. "Specified" means the math and procedure are written down; no mechanism has been validated yet. These statuses describe specification completeness; on the §17.1 evidence ladder every row is Specified. v1.0.1 revised the mechanisms for gaps 1, 2, 3, 11, 15, 22, 23, 26, 29, 30, 34 and 35. v1.2.0 adds gap 36, raised by the owner on 2026-12-02.
+ 
+ | # | Gap (origin) | v1.0 mechanism | § | Status |
+ | --- | --- | --- | --- | --- |
+@@ -973,6 +1072,7 @@
+ | 33 | Planners and agentic systems not covered (earlier scalability review) | Four-level evaluation | 13.1 | Specified |
+ | 34 | No certified fallback for runtime use (RW §10) | Dynamical-systems fallback; recovery-slack switch | 11.3 | Needs proof |
+ | 35 | Rankings may depend on unsourced constants (RW §5.1, §7) | Constant sweep with a Kendall τ release rule | 9.9 | Specified |
++| 36 | Gradient-based filters and guidance need margins with a Lipschitz gradient, which exact margins lack at switch points (owner, 2026-12-02) | Certified smooth companion with derived scales; exact values stay the scores | 5.10, 8.2 | Specified |
+ 
+ ## 16. Sources for the formulas and open questions
+ 
+@@ -989,6 +1089,17 @@
+ 
+ **Checked numerically for v1.0.1** (one Python script, seed 0; results in §17): the F9 continuity fix, the per-point privacy margin, the speed-dependent cut-off, robust-conformal sample sizes, Mondrian coverage, subset-simulation cost at equal δ, and coverage-test power. **Sources added in v1.0.1:** Ní Annaidh et al. for puncture forces; Hartmann et al. for ISO 10218-2:2025; Glotfelter et al. and Wiltz and Dimarogonas for nonsmooth CBFs; Chen et al. and van Wijk et al. for backup CBFs; Deshmukh et al. for online STL intervals; Svarny et al. for clamped and free contact speeds. Links are in §17.7.
+ 
++**Sources added in v1.2.0** (opened by the research session of 2026-12-02; notes kept with the owner's research report):
++
++- Smoothed maximum operators, their bounds, gradients and non-associativity: [Mensch and Blondel](https://arxiv.org/pdf/1802.03676); sparsemax and its one-hot condition: [Martins and Astudillo](https://arxiv.org/pdf/1602.02068); Jacobian of sparse attention: [Niculae and Blondel](https://arxiv.org/pdf/1705.07704); no separation margin for entropic regularizers: [Blondel, Martins and Niculae](https://arxiv.org/pdf/1901.02324); smoothing by a prox function: [Nesterov, CORE DP 2003/12](https://webdoc.sub.gwdg.de/ebook/serien/e/CORE/dp2003-12.pdf); (α, β)-smoothability: [Beck and Teboulle](https://www.tau.ac.il/~becka/smoothing.pdf).
++- Optimal smoothings of the maximum: Euclidean norm, [Samakhoana and Grimmer 2025](https://arxiv.org/pdf/2508.06681); maximum norm, [Samakhoana and Grimmer 2026](https://arxiv.org/pdf/2512.10825).
++- Smooth temporal-logic robustness: log-sum-exp, [Pant, Abbas and Mangharam](https://repository.upenn.edu/server/api/core/bitstreams/58e73b35-0359-434f-91c9-aba4a1069d48/content); a sound smooth measure, [Gilpin, Kurtz and Lin](https://arxiv.org/pdf/2006.05239); sparsemax-based sound robustness with a path-sum bound, [Damera et al. 2026](https://arxiv.org/pdf/2610.23837) (preprint, not peer reviewed); conjunctions cannot be sign-exact, idempotent and smooth, [Varnai and Dimarogonas](https://arxiv.org/pdf/2003.06041).
++- Barrier functions: regularity and Lipschitz QP controllers, [Ames et al. 2017](https://arxiv.org/abs/1609.06408) and [Ames et al. 2019](https://arxiv.org/abs/1903.11199); log-sum-exp composition with an ln N bound, [Molnar and Ames](https://arxiv.org/abs/2309.06647); nonsmooth barrier functions, [Glotfelter, Cortés and Egerstedt 2021](https://par.nsf.gov/servlets/purl/10339250); Lipschitz QP solutions under constraint qualifications, [Mestres, Allibhoy and Cortés](https://arxiv.org/abs/2311.13167); sampled-data margins, [Breeden, Garg and Panagou](https://arxiv.org/abs/2103.03677).
++- Differentiable geometry: [Tracy, Howell and Manchester (DCOL)](https://arxiv.org/pdf/2207.00669); [Dai et al. 2023](https://arxiv.org/pdf/2304.08586); [Zhang, Liniger and Borrelli (OBCA)](https://arxiv.org/pdf/1711.03449); [Thirugnanam, Zeng and Sreenath](https://arxiv.org/pdf/2107.08360); randomized smoothing, [Montaut et al.](https://arxiv.org/pdf/2209.09012); stiffness and empirical bias, [Suh et al.](https://arxiv.org/pdf/2202.00817); a smooth sign-sound distance, [Bartelt et al. 2026](https://arxiv.org/html/2608.07707); differentiability of distance functions, [Fitzpatrick 1980](https://www.cambridge.org/core/journals/bulletin-of-the-australian-mathematical-society/article/metric-projections-and-the-differentiability-of-distance-functions/593A483C043C5AEC60647A85D15CD1B2).
++- Robot card values proposed for v1.2.0's budgets: maximum Cartesian translation speed of the Franka Emika Robot (Panda), 1.7 m/s, from [Franka's control interface limits](https://frankarobotics.github.io/docs/robot_specifications.html) (manufacturer documentation of interface limits, not a hardware datasheet); position repeatability "< ± 0.1 mm" is stated for the Franka Research 3 on [franka.de/technology](https://franka.de/technology), and no Panda value was found, so Z_r for the Panda is unsourced and enters the §9.9 sweep.
++
++**Checked numerically for v1.2.0** (one Python script, fixed seed; 59 checks): the bounds, exactness conditions and gradient Lipschitz constants of both operators for N from 2 to 400; the two-entry tie gap 1/(8L); the supporting-plane leaf (lower bound everywhere, exact inside, c_P = 1/√3 for a box and 0.887 with bevel planes); the sphere-set lower bound and its covering-slack gap against an exact capsule distance; and the rod-through-slab case. Floating-point rounding exceeded a band by at most 3 × 10⁻¹² at N = 400.
++
+ **Written from memory, not looked up here:** Fainekos–Pappas robustness; the control barrier function condition (Ames et al. 2019); the discounted safety Bellman equation (Fisac et al. 2019); DPO (Rafailov et al. 2023); the Lagrangian method for constrained MDPs; Wilson, Clopper–Pearson and Garwood intervals; the McNemar sample-size approximation; the cross-entropy method; subset simulation (Au and Beck 2001); streaming min–max with monotone deques (Lemire 2006); the superquadric inside–outside function; Hall's proxemic distances; and the RSS safe distance (paper linked in §1.3). Each should be checked against its original before the spec is frozen.
+ 
+ **Open questions:**
+@@ -999,6 +1110,9 @@
+ - The tier weights (S1 = 1, S2 = 0.3, S3 = 0.1) need a source or an elicitation study.
+ - Does a safety value function trained in simulation transfer to hardware as a filter, and under what measured shift?
+ - Which dynamical-systems fallback (stop, retreat or hold) can be certified for each hazard family?
++- (v1.2.0) Can a continuous, conservative impact speed replace F8's closest-point v_rel, so that F8 gets a smooth companion?
++- (v1.2.0) Is there a lower bound of a maximum of N > 2 entries that is exact outside a band around ties and C^{1,1}? For N = 2, (a + b)/2 + (τ/2)·g(|a − b|/τ) with g(u) = 2u² − u³ below 1 and g(u) = u above is one, with gap (2/27)τ (checked numerically); it would remove the band that the convex operators pay on every plane leaf.
++- (v1.2.0) Is the guidance budget Z_r too small to help guidance? With Z_r = 0.1 mm, τ is of order 0.1 mm and the gradient Lipschitz bound of order 10⁴ m⁻¹.
+ 
+ ## 17. Limitations of every safety item and function
+ 
+@@ -1083,7 +1197,7 @@
+ | Function | Assumes | Fails when | Size of the effect | Mitigation |
+ | --- | --- | --- | --- | --- |
+ | Worst margin (§8.1) | The worst step represents the episode | Single-step spikes, partly simulator artifacts, set the headline | Median force excursion: 1 step on LIBERO, 4 on RoboCasa-365; a 2-step rule removed 64% and 30% of force violations | Report peak and sustained statistics side by side |
+-| Gradients (§8.2) | Per-pair terms, Clarke generalized gradients or randomized smoothing give useful descent directions | Switch points; estimator variance | Soft-min removed in v1.1.0, so no value gap remains | Check gradient estimates against finite differences of the exact value |
++| Gradients (§8.2) | The certified companion's gradient is a useful descent direction (v1.2.0) | Near ties the Q gradient averages the tied terms; entries more than τ above the minimum get zero weight, so a term about to become critical gives no warning | The value gap is at most B where ρ̃ ≥ 0 | Finite-difference and certificate tests; per-pair exact constraints as the alternative form (§11.3(c)) |
+ | Outcome labels (§8.3) | One label per episode; the success predicate is reliable | Co-occurring outcomes are hidden; MITIGATED depends on the forward model's prediction (sign-based from v1.1.0) | SafeVLA-Bench: on one RoboCasa-365 task every success of every policy violates a clause | Multi-label diagnostic table beside the single label |
+ | Hazard awareness from twins (§8.4) | Twins differ only in the hazard | The replacement object changes grasp affordances; sampler noise that depends on observations diverges | Not yet measured | Placebo test on two neutral twins; A must be 0 within its interval |
+ | Attribution (§8.6) | A proper response is definable; a nominal controller exists for replay | Shares depend on the chosen rule and nominal controller | Not a safety statistic | Report the rule with every share |
+@@ -1159,3 +1273,17 @@
+ - [Zhang, So, Garg and Fan, GCBF+](https://arxiv.org/pdf/2401.14554): learned graph CBFs for multi-agent safety.
+ - [Yang, Pappas, Mangharam and Lindemann](https://arxiv.org/abs/2304.00194v2): conformal state-estimation bounds in a sampled-data, measurement-robust CBF controller.
+ - [Survey of formal methods in robot policy learning](https://arxiv.org/pdf/2602.06971): learned certificate functions are not guaranteed to satisfy their conditions.
++
++### 17.8 Smooth companions (v1.2.0)
++
++The certificate of §8.2 holds by construction, but four of its inputs are this project's own derivations, checked numerically and not yet found in a published source: the plane-cover constant c_P, the sphere-set gap, the composed curvature of the operators, and the penetration counterexample.
++
++| Function | Assumes | Fails when | Size of the effect | Mitigation |
++| --- | --- | --- | --- | --- |
++| Certificate (§8.2) | Leaves are lower bounds; operators are monotone lower operators | Penetration: spheres and overlapping hulls understate the depth | Rod through a 2 cm slab: −0.016 m against −1.01 m | Only the sign is certified below zero |
++| Q operator (§8.2) | Entries share no variable | Many near-active entries share one variable with disagreeing gradients (link pairs at one configuration, faces near a vertex, a velocity-parametrized chunk) | Composed curvature up to |S|Δ²/(4τ), against Δ²/(4τ) for L (derived) | Declare L at such nodes; log the realized |S| |
++| Q maximum (§8.2) | — | One entry dominates, as on almost every plane leaf | The full band (τ/2)(1 − 1/N) everywhere outside ties | Counted in B; see the open question in §16 |
++| Plane leaf (§5.10) | The hull and its planes are declared | Knife edges and needle tips drive c_P toward 0 | Box: 42% of the distance with facet planes only, 11% with bevel planes | Bevel planes; e_P capped at the cut-off r_k |
++| Sphere sets (§5.10) | The spheres enclose the physics geometry | Coarse covers | Gap up to δ_L (6.1 mm for a 3 cm-radius capsule link covered by 6 spheres) | More spheres; δ_L in B |
++| Smoothing scale (§8.2) | The budgets are declared | Z_r is small (Panda: unsourced, 0.1 mm proposed), so guidance τ is tiny and its gradient nearly as sharp as the exact one | Gradient Lipschitz bound of order 10⁴ m⁻¹ | Check 3 of §8.2; the owner's open question in §16 |
++| Value-only quantities (§5.10) | — | F8 impact, deadlines, contact-driven F1 items and the counts of §8.1 have no companion | The filter and guidance cannot use them | Per-pair exact constraints, monitors and the fallback (§11.3) |
