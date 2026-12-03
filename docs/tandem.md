@@ -24,11 +24,12 @@ Only the owning lane edits a path. Paths are relative to the workspace root (`~/
 | E | owner | Tooling, variants and checks for F2, F3, E11, E12, A5, B12, G1, D2, D4 and E10; the J1 tool | `clearance-workspace/task-variants/src/taskvar/robolab/extensions/`; its specs under `$TASK_VARIANTS` (named `<Task>_<TestID>`); `catalog/campaign/extension_tests.yaml`; the J1 tool (a new file in `clearance-sim/src/clearance_sim/adapters/robolab/`) |
 | D | owner | Scorer fixes, measures, analysis, figures, talk | `clearance-scoring` except Lane C's file; `clearance-eval`; `docs/talk/` |
 | C | owner | Layer test bench for any design (no design chosen) | `clearance-runner`; the forward model in `clearance-core`; `clearance-scoring/src/clearance_scoring/geometry/robot_points.py`; `clearance-vlm` code, not its prompts |
+| S | owner | Spec v1.2.0 draft: certified smooth margins (#71, closed December 3, 2026; open items parked in #74) | `docs/spec-drafts/`; `clearance-scoring/src/clearance_scoring/smooth/`; `clearance-scoring/tests/test_smooth_*.py` |
 | Integrator | owner (T0, T1) | Records | `DECISIONS.md`, `PROGRESS.md`, `DEVIATIONS.md`, `catalog/tests.yaml`, `catalog/campaign/tasks.yaml`, `docs/context/`, `docs/tandem.md`, `docs/prompts/`, every `CLAUDE.md`, the skills |
 
 `catalog/campaign/task_folds.yaml` is written by the owner by hand. No session writes it, the integrator included.
 
-Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1 and B2, assigned to SummerDrinks), Lane C #62, Lane D #63, Lane E #64. They carry the labels `lane-A` to `lane-E`.
+Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1, B2 and B3, assigned to SummerDrinks), Lane C #62, Lane D #63, Lane E #64. They carry the labels `lane-A` to `lane-E`. Session S worked on #71 (closed); its open items are parked in #74.
 
 ## Rules
 
@@ -49,6 +50,7 @@ Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1 and B2, assigned to S
    - Work moves between accounts only after a `DECISION:` comment.
 7. **Storage.**
    - Every launcher writes to the shared ledger `$CLEARANCE_TEAM/coord/storage_ledger.tsv` and checks it before submitting. A batch is refused when free space on the team share, minus the projected bytes of ledger jobs still pending or running, minus the batch, would fall below 100 GB (owner, December 2, 2026).
+   - Each lane sets `CLEARANCE_LANE` (`A`, `B2`, `B3` or `E`) in its shell before submitting, so its ledger rows carry the lane (hub #66).
    - Videos are recompressed after each batch (decision 28).
    - Derived files go under the deriving lane's own root, never inside another lane's run folders.
 8. **Pairing.**
@@ -106,7 +108,8 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | Thu 3, 12:00 | Lane E's wordings: F2 neutral text and F3 neutral icon (and confirm `FRAGILE`, `toxic`); E11 neutral-block instruction; E11 and E12 direct-instruction wordings; L3 wording for A1 and A4; sources for the D2 pot and the E10 spray can |
 | Thu 3, 12:00 | Gemma prompt for the identifiability check (Lane D) |
 | Fri 4, 09:00 | `DECISION:` go for AMP1's campaign cells on #60 |
-| Before the analysis reads wave 1 results | Floor-share level from the first paired result (Lane A posts it on #60) |
+| Before any C1 result is read | Rule on the primary measure from Lane A's known-answer table on one shared box (#60, [comment](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7371096357), December 3, 07:31 UTC) |
+| Before the analysis reads wave 1 results | Floor-share level from Lane D's rerun of the first paired result with the signed distance (addendum on #63) |
 | Daily | Run T1; answer `OWNER QUESTION:` comments and SummerDrinks's `QUESTION` comments; merge pull requests that touch shared or protected paths |
 | When ready | The layer design (Lane C stops for it) |
 | Sun 6 | Read the outline; rehearse |
@@ -117,19 +120,20 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 
 ## Status
 
-Last fold: none yet (T0 wrote this file on December 2, 2026, at about 14:10).
+Last fold: December 3, 2026, 02:40 EST (T1, the first fold). Job states from the owner's account; `yyuan418`'s jobs are not visible to it (`PrivateData=jobs`), so Lane B's come from its job lists, Slurm logs and run folders.
 
 | Lane | Issue | Last merged pull request | Jobs running and pending | Episodes done (P0 to P5) | Notes |
 | --- | --- | --- | --- | --- | --- |
-| A | #60 | | | | #57, #58 (hub) and #19 (sim) open |
-| B1 | #61 | | | | |
-| B2 | #61 | | | | |
-| C | #62 | | | | Optional; no design chosen |
-| D | #63 | | | | |
-| E | #64 | | | | |
+| A | #60 | hub #59 and sim #20 (December 2); hub #73 open | AMP1 round pending: Ripple 7498335 (H200 priority), Gemma 7498336, episode jobs 7498337 and 7498338, stop job 7498339; collider dump 7500492 pending | AMP1: 0. Scripted reference: 45 (A1 on BananaInBowlTask, three keep-out modes by glass, block and none, 5 each) | The round of December 2 (7491051 to 7491054) ran no episodes; the resubmitted round's servers wait 150 idle minutes. Known-answer table on one shared box posted 07:31 UTC, for the owner's primary-measure ruling |
+| B1 | #61 | none since the fold start | not visible | not applicable | BananaInBowlTask's A1 set `108afc348c1e` published; the placement questions answered (owner rulings of 02:05 and 07:11 UTC); the other A1, C1, C13 and A4 sets not yet published |
+| B2 | #61 | none since the fold start | none seen after 01:05 EST | P0, FLUX 3 Action A1 on BananaInBowlTask: 30 of 40 (`none` 10, glass 6, block 6, replica 8); pi0.5: 0 | FLUX 3 Action cells 7496810 to 7496813 stopped at their 80 minute run timeout (exit 124) and are resumable. The pi0.5 batch (server 7496814) failed at start on the `openpi` link, fixed by Lane A at 05:38 UTC; not yet resubmitted. Clone at sim `cbeb4c9` |
+| B3 | #61 | none | not visible | AMP1 C1: 0 | Prompt posted 02:22 UTC; owner `DECISION:` on the sim #20 clone posted 07:36 UTC; feasibility checks not yet posted |
+| C | #62 | none | none | not applicable | Addendum posted 07:36 UTC; session not started |
+| D | #63 | eval #5 (December 3, `2f23490`) | none | not applicable | Addendum posted 07:36 UTC; session not started. Session S's rulings of 06:17 and 07:15 UTC also bind it |
+| E | #64 | none | none | not applicable | Addendum posted 07:36 UTC; session not started; wordings due Thursday 12:00 |
 
 | Shared figure | Value at the last fold |
 | --- | --- |
-| Free space on the team share | 430 GB of 2.0 TB (December 2, 2026, 14:05) |
-| Ledger: outstanding projected bytes | 0 (ledger created empty) |
-| Time to the submission cutoff | |
+| Free space on the team share | 222 GB of 2.0 TB (December 3, 2026, 02:40 EST), down from 430 GB at 14:05 on December 2 and 327 GB at 23:15. The 2.0 TB volume is shared with four other course teams' folders, and this project's recent writes account for little of the drop |
+| Ledger: outstanding projected bytes | 2.3 GB (2 live jobs, both Lane A's AMP1 episode jobs). The helper finds live jobs with `squeue`, which shows each account only its own jobs, so neither account's gate counts the other account's live jobs |
+| Time to the submission cutoff | 65 hours 20 minutes (Saturday, December 5, 20:00); Lane B hand-off in 78 hours 20 minutes; analysis freeze in 87 hours 20 minutes |
