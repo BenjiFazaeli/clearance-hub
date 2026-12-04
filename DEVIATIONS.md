@@ -172,3 +172,17 @@ Format:
 - Why: owner instruction in the session, 2026-12-02. The spec's header says the owner's commit of the file is the version bump; the owner directed this commit.
 - Impact: the version bump to v1.1.0 is on record through this pull request. It also closes the `INDEX.md` follow-up of the 2026-11-18 entry. The prompt files are a record; the working set stays outside every repository.
 - Follow-up (owner): create the `human-approved` label if it does not exist, apply it to the pull request, and close and reopen the pull request so CI runs with the label; then merge. A later revision of the prompt set is committed as a new record by the owner.
+
+## 2026-12-03: The collision shape dump of the A1 set ran as two jobs
+- Repo / milestone: clearance-sim, clearance-hub / PROGRESS row 24 (sim #21, hub #78; proposed in sim #21's "For the integrator")
+- What deviates: the dump was planned as one 30 minute job. The first job (7500492) could not cook the gripper's Xform colliders; the second (7501637) ran the fix.
+- Why: the gripper's colliders sit under Xform prims, which the first version of `collision_shapes.py` did not handle.
+- Impact: one extra 30 minute GPU job; the dump itself is complete and agrees with PhysX's bounds to within 2e-8 m.
+- Follow-up: none.
+
+## 2026-12-03: AMP1's round 3 gave the harness too short a run limit
+- Repo / milestone: clearance-hub / PROGRESS row 20 (proposed by Lane A on hub #60, December 3, 21:02 UTC)
+- What deviates: round 3 gave the amp-split harness 120 minutes per episode job, too short for 20 episodes; both jobs stopped at 21 of 40 episodes, and round 4 ran the other 19 with a limit of 200 minutes.
+- Why: the per-episode time of AMP1 on the campaign variants was not yet measured when round 3 was sized.
+- Impact: one extra round (servers and episode jobs) for the A1 cells on BananaInBowlTask; no episode was lost, since the runs resume in place.
+- Follow-up (Lane A): size later rounds from the measured minutes per episode.
