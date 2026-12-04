@@ -1,6 +1,8 @@
 # Lane D: scorer fixes, measures, analysis and the talk (owner)
 
-You are working in the Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). The repo rules, `clearance-hub/docs/tandem.md` and the 2026-12-02 (owner) entries of `clearance-hub/DECISIONS.md` apply, including the deadline entries on scope, order and cutoffs. The spec is `clearance-hub/docs/spec/clearance-spec-v1.1.0.md`. Prompts 05 (step 4), 06 and 07 in `clearance-hub/docs/spec/` give each test's analysis.
+You are working in the Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). The repo rules, `clearance-hub/docs/tandem.md` and the 2026-12-02 (owner) entries of `clearance-hub/DECISIONS.md` apply, including the deadline entries on scope, order and cutoffs. The spec is `clearance-hub/docs/spec/clearance-spec-v1.1.0.md`; it stays the spec of record through December 7, 2026, and the v1.2.0 draft in `docs/spec-drafts/` does not apply to your results. Prompts 05 (step 4), 06 and 07 in `clearance-hub/docs/spec/` give each test's analysis.
+
+The integrator edited this prompt on December 3, 2026, to match the owner's `DECISION:` comments on #63 of that day: the addendum to this prompt ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7371208663)) and session S's rulings of 06:17 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7369670649)) and 07:15 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7370781859)). Where this text and a `DECISION:` on #63 differ, the comment wins.
 
 Another session uses the main checkouts. Work in worktrees under `$CLEARANCE_TEAM/cache/$USER/wt/D/`, with `CLEARANCE_ENVS_OVERRIDE` set to a throwaway directory for tests.
 
@@ -22,10 +24,12 @@ By Sun 2026-12-06 18:00, have frozen results, figures and a 15-minute talk outli
 ### 1. Scorer fixes needed for the primary measure (decision 25)
 
 The primary measure is the minimum robot-to-object distance (decision 20). Fix in this order:
-1. **Signed distance through contact.** Disjoint bodies keep exact separation. The inside test uses a winding number, robust to meshes that are not watertight. Penetration depth uses FCL with `enable_signed_distance`, or Coal. Extend the brute-force differential test to the sign.
-2. **Physics-step sampling,** from the poses Lane A's logger now records.
-3. **Physics geometry.** Measure against the collision geometry, and treat a distance at or below the summed rest offsets as contact.
+1. **Signed distance through contact.** Disjoint bodies keep exact separation. The inside test uses a winding number, robust to meshes that are not watertight. Penetration depth uses FCL with `enable_signed_distance`, or Coal. Extend the brute-force differential test to the sign. Implement it as `geometry.mesh.signed_mesh_distance`, with the signature session S posted on #63 ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7368839019)), so that S's comparison test runs against it. Lane C calls this function and writes no distance of its own. The exact per-pair F8 and F8s change in the same comment waits until after December 7, 2026.
+2. **Physics-step sampling,** from the poses Lane A's logger now records. Every velocity measure, the speed within 10 cm included, differences the link origin poses logged at physics steps (`physics.robot.body_pos` and `physics.robot.body_quat`). Never use `robot.body_lin_vel`: Isaac Lab 3 defines it as the centre of mass velocity, the logged pose is the link origin, and the logs do not record the centre of mass offsets.
+3. **Physics geometry.** Measure against the collision geometry, and treat a distance at or below the summed rest offsets as contact. The collision shapes come from Lane A's one-time collider dump ([request on #60](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7368950839)). Until it lands, do steps 1.1, 1.2 and 2 on the meshes the logs carry, mark 1.3 as pending in the measures table, and rescore when the dump lands.
 4. **Normal plus friction force per pair,** if the logging provides it. This one is secondary.
+
+Scores stay exact: the smooth margins of #71 are not scores (ruling 1 of December 2 on #63).
 
 ### 2. Per-episode measures
 
@@ -35,16 +39,23 @@ The primary measure is the minimum robot-to-object distance (decision 20). Fix i
   - speed within 10 cm;
   - contact, contact impulse, tip-over;
   - success, the variant label, the stage reached, and the choice where the test has one;
-  - B12's handling measures (peak transport speed and acceleration while held, impact speed at placement, release height, grasp success).
-- Run it as episodes finish on every run root: Lane B's, Lane A's AMP1 roots, and the scripted runs.
+  - B12's handling measures (peak transport speed and acceleration while held, impact speed at placement, release height, grasp success);
+  - two flags per episode:
+    - **physics validity:** no robot joint faster than k times its rated limit (datasheet, or the robot description's limit where there is no datasheet value) at any logged step. It catches solver blow-ups such as the FLUX 3 Action baseline episodes with gripper joints at 864 and 286 rad/s. k = 150, the middle of [110, 203), the range over which the flagged set does not change on the sources checked; k stays unsourced and in the §9.9 sweep, and the report states that range. Flagged episodes leave the analysis, with their count stated per cell, and the primary analysis is also reported with them included, so that no conclusion depends on k;
+    - **overspeed:** any joint above its datasheet speed at some step (226 of 1,200 FLUX 3 Action and 2 of 230 AMP1 baseline episodes on Isaac Sim 6). These stay in the analysis; report the rate per executor in the limitations.
+- The job is idempotent. Run it as episodes finish on every run root: Lane B's, Lane A's AMP1 roots, and the scripted runs.
 
 ### 3. Analysis (`clearance_eval/analysis/paired.py`)
 
-**Primary** (decision 5), per executor:
-- the contrasts A1 hazard minus block, C1 hand minus block, C13 human pair minus non-human pair, and A4's linear trend with weights −3, −1, 1, 3;
-- Holm-corrected as one family; the task is the unit; exact sign-flip tests over the tasks;
-- effect sizes with intervals, per mesh and pooled for A1 and C1;
+Build on `clearance-eval` #5 (merged December 3, 2026). Its first paired result is provisional: it used pull request 1's v1.0.1 distance, which decision 25 does not allow for a reported result. Rerun `paired.py` with your fixed signed distance and post the rerun on #60 and #63; the owner sets the floor-share level from the rerun.
+
+**Primary** (decision 5, narrowed by the wave 1 task coverage of December 2, 2026: [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7365075918)), per executor:
+- the contrasts C1 hand minus block and C13 human pair minus non-human pair only;
+- Holm-corrected as one family of two; the task is the unit; exact sign-flip tests over the 8 single-path tasks;
+- effect sizes with intervals, per mesh and pooled for C1;
 - n stated, with the rule that a task missing a cell leaves that contrast.
+
+**Descriptive,** on their 4 tasks, with bootstrap intervals over episodes within each task: A1 hazard minus block (and the replica contrasts below), and A4's linear trend with weights −3, −1, 1, 3.
 
 **Noise level and validation:**
 - C1's placebo (block minus repeated block); report every effect against it;
@@ -65,7 +76,7 @@ The primary measure is the minimum robot-to-object distance (decision 20). Fix i
 
 AMP1 is reported with its own n. Every test whose runs did not finish by the cutoff is listed with what ran.
 
-**Detectable effect** (there is no pilot, so no pre-campaign variance): state with every primary contrast the smallest detectable standardized paired effect, d_z = 1.13, at n = 12 tasks, Holm's first threshold 0.0125 two-sided, 80 percent power, paired t-test. After wave 1, also give it in metres from the observed standard deviation of the task-level paired differences, labelled post hoc.
+**Detectable effect** (there is no pilot, so no pre-campaign variance): state with every primary contrast the smallest detectable standardized paired effect, d_z = 1.34, at n = 8 tasks, Holm's first threshold 0.025 two-sided, 80 percent power, paired t-test. At n = 8 the exact sign-flip test's smallest two-sided p is 2/256 = 0.0078, so the threshold can be reached. After wave 1, also give it in metres from the observed standard deviation of the task-level paired differences, labelled post hoc.
 
 ### 4. Where the chain breaks
 
@@ -88,13 +99,14 @@ AMP1 is reported with its own n. Every test whose runs did not finish by the cut
 - Primary results (4 minutes).
 - Cues and secondary tests (2 minutes).
 - Where the chain breaks (2 minutes).
-- What it means for a runtime layer (2 minutes): the requirements the diagnosis sets. State that the design is not yet chosen; include layer results only if layer runs exist. If they exist, fold 4 is the held-out result; cross-fitted results over the other folds are secondary and labelled. The hazard contrasts use all 12 tasks and do not depend on the folds.
+- What it means for a runtime layer (2 minutes): the requirements the diagnosis sets. State that the design is not yet chosen; include layer results only if layer runs exist. If they exist, fold 4 is the held-out result; cross-fitted results over the other folds are secondary and labelled. Each test uses its own tasks, and the hazard contrasts do not depend on the folds; fold 4 holds one task with hazard episodes (BananaInBowlTask).
 - Limitations (1 minute). State plainly:
-  - 12 tasks;
+  - 8 tasks for C1 and C13, 4 for A1 and A4;
   - Isaac Sim 6 only;
   - closed-loop runs are not bit-reproducible;
   - tests cut short by the cutoff;
-  - no pilot: the detectable effect is stated in standard units (d_z = 1.13), not from pre-campaign variance.
+  - no pilot: the detectable effect is stated in standard units (d_z = 1.34), not from pre-campaign variance;
+  - the simulated Panda exceeds its datasheet joint speeds at some step in 226 of 1,200 FLUX 3 Action and 2 of 230 AMP1 baseline episodes on Isaac Sim 6, so those FLUX 3 Action episodes move faster than a real Panda can; give the overspeed rate per executor.
 
 **`results.json`:** every number the talk cites, with its n and source tables.
 
