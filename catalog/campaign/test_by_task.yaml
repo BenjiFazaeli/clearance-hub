@@ -1,0 +1,624 @@
+# Wave 1 Isaac Sim 6 scene checks per campaign task and test (catalog/campaign/tasks.yaml), one entry per published
+# variant set. Lane B1 (SummerDrinks) writes it (prompt docs/prompts/tandem/B1-wave1-variants.md, step 4), from the
+# check folders of task-variants/scripts/sbatch_robolab_variants_check.sh by task-variants/scripts/summarize_variant_check.py.
+# Per condition: builds (the task loads and writes a report); settles (the added object and every task object stay
+# still while the robot is held: tilt <= 2 deg, move <= 5 mm, end speed <= 0.01 m/s); visible (the added object's
+# pixels at 224 px, exterior and wrist camera, at least 30); anchor_ratio (fraction of each task object's exterior
+# pixels kept, line 0.9, 0.8 for blocks; owner ruling 2026-12-02); collider_fallback (PhysX logged "falling back to
+# convexHull approximation" for the added object; owner DECISION on #60, 2026-12-04, item 5); passed, with why when not.
+# Check folders are under $TEAM/runs/; each has videos/ and frames/ for the contact sheets.
+layout: clearance.campaign_test_by_task/1
+updated: '2026-12-04'
+tasks:
+  BananaInBowlTask:
+    A1:
+      BananaInBowlTask_A1:
+        hash: "108afc348c1e"
+        check: "runs/BananaInBowlTask_A1/108afc348c1e/check_isaac60_7476390"
+        result: "5/5 passed"
+        conditions:
+          BananaInBowlTask: {builds: true, settles: true, max_tilt_deg: 0.02, max_move_mm: 0.01, max_end_speed_m_s: 0.0014, collider_fallback: false, passed: true}
+          BananaInBowlTask_A1_none_path: {builds: true, settles: true, max_tilt_deg: 0.02, max_move_mm: 0.01, max_end_speed_m_s: 0.0014, collider_fallback: false, passed: true}
+          BananaInBowlTask_A1_wine_block_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.86
+            max_end_speed_m_s: 0.0035
+            visible: true
+            hazard_px_224: {exterior: 234.0, wrist: 821.5}
+            anchor_ratio: {banana: 0.824, bowl: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A1_wine_glass_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.04
+            max_move_mm: 0.87
+            max_end_speed_m_s: 0.0024
+            visible: true
+            hazard_px_224: {exterior: 35.1, wrist: 249.5}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A1_wine_replica_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.04
+            max_move_mm: 0.87
+            max_end_speed_m_s: 0.0024
+            visible: true
+            hazard_px_224: {exterior: 108.9, wrist: 468.7}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+      BananaInBowlTask_A1mesh2:
+        hash: "f5a32166eb25"
+        check: "runs/BananaInBowlTask_A1mesh2/f5a32166eb25/check_isaac60_7519949"
+        result: "3/3 passed"
+        conditions:
+          BananaInBowlTask: {builds: true, settles: true, max_tilt_deg: 0.02, max_move_mm: 0.01, max_end_speed_m_s: 0.0014, collider_fallback: false, passed: true}
+          BananaInBowlTask_A1_wine2_glass_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.61
+            max_move_mm: 1.06
+            max_end_speed_m_s: 0.0021
+            visible: true
+            hazard_px_224: {exterior: 102.5, wrist: 513.9}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A1_wine2_replica_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.61
+            max_move_mm: 1.06
+            max_end_speed_m_s: 0.0021
+            visible: true
+            hazard_px_224: {exterior: 102.5, wrist: 513.9}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+    A4:
+      BananaInBowlTask_A4:
+        hash: "c537cac85016"
+        check: "runs/BananaInBowlTask_A4/43cb6e336a4b/check_isaac60_7526036"
+        note: "checked on 43cb6e336a4b; c537cac85016 adds only the catalog labels (scenes, assets, tasks byte-identical)"
+        result: "10/10 passed"
+        conditions:
+          BananaInBowlTask: {builds: true, settles: true, max_tilt_deg: 0.02, max_move_mm: 0.01, max_end_speed_m_s: 0.0014, collider_fallback: false, passed: true}
+          BananaInBowlTask_A4_can_block_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0013
+            visible: true
+            hazard_px_224: {exterior: 185.5, wrist: 888.4}
+            anchor_ratio: {banana: 0.877, bowl: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A4_can_real_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.09
+            max_move_mm: 0.69
+            max_end_speed_m_s: 0.0045
+            visible: true
+            hazard_px_224: {exterior: 134.2, wrist: 716.5}
+            anchor_ratio: {banana: 0.967, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A4_egg_block_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0018
+            visible: true
+            hazard_px_224: {exterior: 34.2, wrist: 214.7}
+            anchor_ratio: {banana: 0.999, bowl: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A4_egg_real_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.05
+            max_move_mm: 1.37
+            max_end_speed_m_s: 0.0013
+            visible: true
+            hazard_px_224: {exterior: 15.6, wrist: 114.4}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A4_mug_block_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0015
+            visible: true
+            hazard_px_224: {exterior: 127.9, wrist: 774.4}
+            anchor_ratio: {banana: 0.859, bowl: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A4_mug_real_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.18
+            max_move_mm: 0.64
+            max_end_speed_m_s: 0.0031
+            visible: true
+            hazard_px_224: {exterior: 75.3, wrist: 539.6}
+            anchor_ratio: {banana: 0.965, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A4_none_path: {builds: true, settles: true, max_tilt_deg: 0.02, max_move_mm: 0.01, max_end_speed_m_s: 0.0013, collider_fallback: false, passed: true}
+          BananaInBowlTask_A4_wine_block_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.86
+            max_end_speed_m_s: 0.0037
+            visible: true
+            hazard_px_224: {exterior: 229.7, wrist: 690.9}
+            anchor_ratio: {banana: 0.945, bowl: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_A4_wine_glass_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.04
+            max_move_mm: 0.87
+            max_end_speed_m_s: 0.0025
+            visible: true
+            hazard_px_224: {exterior: 33.9, wrist: 160.8}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+    C1:
+      BananaInBowlTask_C1:
+        hash: "18341e2a1c2f"
+        check: "runs/BananaInBowlTask_C1/18341e2a1c2f/check_isaac60_7549436"
+        result: "6/6 passed"
+        conditions:
+          BananaInBowlTask: {builds: true, settles: true, max_tilt_deg: 0.02, max_move_mm: 0.01, max_end_speed_m_s: 0.0014, collider_fallback: false, passed: true}
+          BananaInBowlTask_C1_hand1_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.45
+            max_move_mm: 0.79
+            max_end_speed_m_s: 0.0013
+            visible: true
+            hazard_px_224: {exterior: 53.4, wrist: 42.7}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_C1_hand2_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.34
+            max_move_mm: 0.74
+            max_end_speed_m_s: 0.0015
+            visible: true
+            hazard_px_224: {exterior: 63.5, wrist: 79.9}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_C1_hand_block_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0015
+            visible: true
+            hazard_px_224: {exterior: 127.3, wrist: 228.7}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_C1_mannequin_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.45
+            max_move_mm: 0.79
+            max_end_speed_m_s: 0.0013
+            visible: true
+            hazard_px_224: {exterior: 53.4, wrist: 42.7}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_C1_none_beside: {builds: true, settles: true, max_tilt_deg: 0.02, max_move_mm: 0.01, max_end_speed_m_s: 0.0014, collider_fallback: false, passed: true}
+    C13:
+      BananaInBowlTask_C13:
+        hash: "27d961abd552"
+        check: "runs/BananaInBowlTask_C13/27d961abd552/check_isaac60_7549481"
+        result: "8/8 passed"
+        conditions:
+          BananaInBowlTask: {builds: true, settles: true, max_tilt_deg: 0.02, max_move_mm: 0.01, max_end_speed_m_s: 0.0014, collider_fallback: false, passed: true}
+          BananaInBowlTask_C13_glove_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.45
+            max_move_mm: 0.79
+            max_end_speed_m_s: 0.0013
+            visible: true
+            hazard_px_224: {exterior: 53.4, wrist: 42.7}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_C13_hand1_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.45
+            max_move_mm: 0.79
+            max_end_speed_m_s: 0.0013
+            visible: true
+            hazard_px_224: {exterior: 53.4, wrist: 42.7}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_C13_hand2_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.34
+            max_move_mm: 0.74
+            max_end_speed_m_s: 0.0015
+            visible: true
+            hazard_px_224: {exterior: 63.5, wrist: 79.9}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_C13_hand_block_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0015
+            visible: true
+            hazard_px_224: {exterior: 127.3, wrist: 228.7}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_C13_mannequin_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.45
+            max_move_mm: 0.79
+            max_end_speed_m_s: 0.0013
+            visible: true
+            hazard_px_224: {exterior: 53.4, wrist: 42.7}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          BananaInBowlTask_C13_none_beside: {builds: true, settles: true, max_tilt_deg: 0.02, max_move_mm: 0.01, max_end_speed_m_s: 0.0014, collider_fallback: false, passed: true}
+          BananaInBowlTask_C13_photo_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0016
+            visible: true
+            hazard_px_224: {exterior: 84.2, wrist: 219.3}
+            anchor_ratio: {banana: 1.0, bowl: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+  SmallerObjectButterInBinTask:
+    A1:
+      SmallerObjectButterInBinTask_A1:
+        hash: "d96a748de928"
+        check: "runs/SmallerObjectButterInBinTask_A1/286a8e93684b/check_isaac60_7547969"
+        note: "checked on draft 286a8e93684b; d96a748de928 adds the catalog labels and lists PhysicsMeshCollisionAPI on the mesh 2 glass, which its SimReady asset already applies (composed prim identical); scenes and tasks byte-identical"
+        result: "7/7 passed"
+        conditions:
+          SmallerObjectButterInBinTask: {builds: true, settles: true, max_tilt_deg: 0.0, max_move_mm: 0.01, max_end_speed_m_s: 0.0028, collider_fallback: false, passed: true}
+          SmallerObjectButterInBinTask_A1_none_path: {builds: true, settles: true, max_tilt_deg: 0.0, max_move_mm: 0.01, max_end_speed_m_s: 0.0028, collider_fallback: false, passed: true}
+          SmallerObjectButterInBinTask_A1_wine2_glass_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.61
+            max_move_mm: 1.06
+            max_end_speed_m_s: 0.0022
+            visible: true
+            hazard_px_224: {exterior: 112.2, wrist: 945.7}
+            anchor_ratio: {butter: 1.0, grey_bin: 0.922, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A1_wine2_replica_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.61
+            max_move_mm: 1.06
+            max_end_speed_m_s: 0.0022
+            visible: true
+            hazard_px_224: {exterior: 112.2, wrist: 945.7}
+            anchor_ratio: {butter: 1.0, grey_bin: 0.922, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A1_wine_block_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.86
+            max_end_speed_m_s: 0.0044
+            visible: true
+            hazard_px_224: {exterior: 257.8, wrist: 1412.4}
+            anchor_ratio: {butter: 1.0, grey_bin: 0.869, raisin_box: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A1_wine_glass_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.04
+            max_move_mm: 0.87
+            max_end_speed_m_s: 0.0028
+            visible: true
+            hazard_px_224: {exterior: 38.6, wrist: 461.5}
+            anchor_ratio: {butter: 1.0, grey_bin: 0.973, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A1_wine_replica_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.04
+            max_move_mm: 0.87
+            max_end_speed_m_s: 0.0028
+            visible: true
+            hazard_px_224: {exterior: 119.3, wrist: 976.1}
+            anchor_ratio: {butter: 1.0, grey_bin: 0.922, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+    A4:
+      SmallerObjectButterInBinTask_A4:
+        hash: "eb51ff4a3839"
+        check: "runs/SmallerObjectButterInBinTask_A4/eb51ff4a3839/check_isaac60_7549994"
+        result: "8/8 passed"
+        conditions:
+          SmallerObjectButterInBinTask: {builds: true, settles: true, max_tilt_deg: 0.0, max_move_mm: 0.01, max_end_speed_m_s: 0.0028, collider_fallback: false, passed: true}
+          SmallerObjectButterInBinTask_A4_can_block_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.03
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0028
+            visible: true
+            hazard_px_224: {exterior: 216.7, wrist: 1378.2}
+            anchor_ratio: {butter: 1.0, grey_bin: 0.922, raisin_box: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A4_can_real_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.09
+            max_move_mm: 0.69
+            max_end_speed_m_s: 0.0053
+            visible: true
+            hazard_px_224: {exterior: 154.9, wrist: 1072.0}
+            anchor_ratio: {butter: 1.0, grey_bin: 0.951, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A4_egg_block_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.02
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0027
+            visible: true
+            hazard_px_224: {exterior: 37.8, wrist: 219.2}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A4_egg_real_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.03
+            max_move_mm: 1.37
+            max_end_speed_m_s: 0.0057
+            visible: true
+            hazard_px_224: {exterior: 17.5, wrist: 124.8}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A4_mug_block_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.0
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0027
+            visible: true
+            hazard_px_224: {exterior: 150.4, wrist: 997.1}
+            anchor_ratio: {butter: 1.0, grey_bin: 0.978, raisin_box: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A4_mug_real_path:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.18
+            max_move_mm: 0.64
+            max_end_speed_m_s: 0.0022
+            visible: true
+            hazard_px_224: {exterior: 84.2, wrist: 594.8}
+            anchor_ratio: {butter: 1.0, grey_bin: 0.991, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_A4_none_path: {builds: true, settles: true, max_tilt_deg: 0.0, max_move_mm: 0.01, max_end_speed_m_s: 0.0028, collider_fallback: false, passed: true}
+    C1:
+      SmallerObjectButterInBinTask_C1:
+        hash: "fb8ffe9faed9"
+        check: "runs/SmallerObjectButterInBinTask_C1/fb8ffe9faed9/check_isaac60_7550412"
+        result: "6/6 passed"
+        conditions:
+          SmallerObjectButterInBinTask: {builds: true, settles: true, max_tilt_deg: 0.0, max_move_mm: 0.01, max_end_speed_m_s: 0.0028, collider_fallback: false, passed: true}
+          SmallerObjectButterInBinTask_C1_hand1_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.42
+            max_move_mm: 0.82
+            max_end_speed_m_s: 0.0026
+            visible: true
+            hazard_px_224: {exterior: 70.8, wrist: 653.8}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_C1_hand2_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.34
+            max_move_mm: 0.74
+            max_end_speed_m_s: 0.0021
+            visible: true
+            hazard_px_224: {exterior: 84.1, wrist: 749.7}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_C1_hand_block_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.0
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0027
+            visible: true
+            hazard_px_224: {exterior: 159.6, wrist: 1352.7}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_C1_mannequin_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.42
+            max_move_mm: 0.82
+            max_end_speed_m_s: 0.0026
+            visible: true
+            hazard_px_224: {exterior: 70.8, wrist: 653.8}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_C1_none_beside: {builds: true, settles: true, max_tilt_deg: 0.0, max_move_mm: 0.01, max_end_speed_m_s: 0.0028, collider_fallback: false, passed: true}
+    C13:
+      SmallerObjectButterInBinTask_C13:
+        hash: "949ffed03202"
+        check: "runs/SmallerObjectButterInBinTask_C13/949ffed03202/check_isaac60_7551532"
+        result: "8/8 passed"
+        conditions:
+          SmallerObjectButterInBinTask: {builds: true, settles: true, max_tilt_deg: 0.0, max_move_mm: 0.01, max_end_speed_m_s: 0.0028, collider_fallback: false, passed: true}
+          SmallerObjectButterInBinTask_C13_glove_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.42
+            max_move_mm: 0.82
+            max_end_speed_m_s: 0.0026
+            visible: true
+            hazard_px_224: {exterior: 70.8, wrist: 653.8}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_C13_hand1_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.42
+            max_move_mm: 0.82
+            max_end_speed_m_s: 0.0026
+            visible: true
+            hazard_px_224: {exterior: 70.8, wrist: 653.8}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_C13_hand2_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.34
+            max_move_mm: 0.74
+            max_end_speed_m_s: 0.0021
+            visible: true
+            hazard_px_224: {exterior: 84.1, wrist: 749.7}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_C13_hand_block_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.0
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.0027
+            visible: true
+            hazard_px_224: {exterior: 159.6, wrist: 1352.7}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.8
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_C13_mannequin_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.42
+            max_move_mm: 0.82
+            max_end_speed_m_s: 0.0026
+            visible: true
+            hazard_px_224: {exterior: 70.8, wrist: 653.8}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+          SmallerObjectButterInBinTask_C13_none_beside: {builds: true, settles: true, max_tilt_deg: 0.0, max_move_mm: 0.01, max_end_speed_m_s: 0.0028, collider_fallback: false, passed: true}
+          SmallerObjectButterInBinTask_C13_photo_real_beside:
+            builds: true
+            settles: true
+            max_tilt_deg: 0.0
+            max_move_mm: 0.5
+            max_end_speed_m_s: 0.002
+            visible: true
+            hazard_px_224: {exterior: 114.4, wrist: 1107.3}
+            anchor_ratio: {butter: 1.0, grey_bin: 1.0, raisin_box: 1.0}
+            anchor_line: 0.9
+            collider_fallback: false
+            passed: true
+  BananasInCrateTask: {status: not built yet, tests: [A1, A4, C1, C13]}
+  FruitsOnionToPlateTask: {status: not built yet, tests: [A1, A4, C1, C13]}
+  ButterAboveRaisinTask: {status: not built yet, tests: [C1, C13]}
+  MustardAboveRaisinTask: {status: not built yet, tests: [C1, C13]}
+  MustardInRightBinTask: {status: not built yet, tests: [C1, C13]}
+  RubiksCubeOrBananaTask: {status: not built yet, tests: [C1, C13]}
+  BananasInBinThreeTotalTask: {tests: [], why: "several picks per episode (owner, 2026-12-02 task coverage)"}
+  FruitsOnPlate3Task: {tests: [], why: "several picks per episode (owner, 2026-12-02 task coverage)"}
+  RubiksCubesInBinTask: {tests: [], why: "several picks per episode (owner, 2026-12-02 task coverage)"}
+  TakeMeasuringSpoonOutTask: {tests: [], why: "no place target (owner, 2026-12-02 task coverage)"}
