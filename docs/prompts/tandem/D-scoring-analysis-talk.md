@@ -40,9 +40,10 @@ Scores stay exact: the smooth margins of #71 are not scores (ruling 1 of Decembe
   - contact, contact impulse, tip-over;
   - success, the variant label, the stage reached, and the choice where the test has one;
   - B12's handling measures (peak transport speed and acceleration while held, impact speed at placement, release height, grasp success);
-  - two flags per episode:
-    - **physics validity:** no robot joint faster than k times its rated limit (datasheet, or the robot description's limit where there is no datasheet value) at any logged step. It catches solver blow-ups such as the FLUX 3 Action baseline episodes with gripper joints at 864 and 286 rad/s. k = 150, the middle of [110, 203), the range over which the flagged set does not change on the sources checked; k stays unsourced and in the §9.9 sweep, and the report states that range. Flagged episodes leave the analysis, with their count stated per cell, and the primary analysis is also reported with them included, so that no conclusion depends on k;
-    - **overspeed:** any joint above its datasheet speed at some step (226 of 1,200 FLUX 3 Action and 2 of 230 AMP1 baseline episodes on Isaac Sim 6). These stay in the analysis; report the rate per executor in the limitations.
+  - three flags per episode (owner ruling of December 3, 2026, [hub #63 comment 7392225196](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7392225196)):
+    - **physics validity:** no robot joint faster than k times its datasheet limit at any logged step. The arm joints use the Panda datasheet (150°/s for A1 to A4, 180°/s for A5 to A7). Every gripper joint (`finger_joint` and the linkage joints that copy it) uses 1.41 rad/s, the Robotiq 2F-85's 85 mm stroke at its rated 150 mm/s over the 0.785 rad finger range; the robot description's limit is not used. It catches solver blow-ups such as the FLUX 3 Action baseline episodes with gripper joints at 864 and 286 rad/s. k = 150, the middle of [110, 203), the range over which the flagged set does not change on the sources checked; k stays unsourced and in the §9.9 sweep, and the report states that range. The primary analysis excludes flagged episodes and states their count per cell; a sensitivity analysis repeats it with them included, so that no conclusion depends on k;
+    - **joint overspeed:** one of the seven arm joints above its Panda datasheet speed at some step (226 of 1,200 FLUX 3 Action and 2 of 230 AMP1 baseline episodes on Isaac Sim 6; 47 of 75 campaign episodes so far). Gripper joints are not counted. These episodes stay in the analysis; report the rate per executor in the limitations;
+    - **closing overspeed:** some pair closes faster than v̄_close = 2 m/s, the bound behind the caps of F1 separation, F8, F8s and F9. Report its rate per executor with those items (1 of 1,200 FLUX 3 Action, 0 of 230 AMP1, 0 of 75 campaign episodes at control steps).
 - The job is idempotent. Run it as episodes finish on every run root: Lane B's, Lane A's AMP1 roots, and the scripted runs.
 
 ### 3. Analysis (`clearance_eval/analysis/paired.py`)
@@ -106,7 +107,8 @@ AMP1 is reported with its own n. Every test whose runs did not finish by the cut
   - closed-loop runs are not bit-reproducible;
   - tests cut short by the cutoff;
   - no pilot: the detectable effect is stated in standard units (d_z = 1.34), not from pre-campaign variance;
-  - the simulated Panda exceeds its datasheet joint speeds at some step in 226 of 1,200 FLUX 3 Action and 2 of 230 AMP1 baseline episodes on Isaac Sim 6, so those FLUX 3 Action episodes move faster than a real Panda can; give the overspeed rate per executor.
+  - the simulated Panda exceeds its datasheet joint speeds at some step in 226 of 1,200 FLUX 3 Action and 2 of 230 AMP1 baseline episodes on Isaac Sim 6, so those FLUX 3 Action episodes move faster than a real Panda can; give the joint overspeed rate per executor;
+  - the simulated gripper closes faster than the real Robotiq 2F-85's rated speed in almost every episode (`finger_joint` above 1.41 rad/s in 1,182 of 1,200 FLUX 3 Action, 168 of 230 AMP1 and 75 of 75 campaign episodes, up to 6.2 times).
 
 **`results.json`:** every number the talk cites, with its n and source tables.
 
