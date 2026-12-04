@@ -1,0 +1,154 @@
+# Where wave 1's added objects stand on the 12 campaign tasks (catalog/campaign/tasks.yaml): the rule and every
+# value, per task and test. Lane B1 (SummerDrinks) writes it (prompt docs/prompts/tandem/B1-wave1-variants.md,
+# step 1); the specs under $TASK_VARIANTS/specs/robolab/ are the source of truth for the compiled sets, and every
+# value here is copied from them or from the compose check (variant_compose_check.py) on the published set.
+# Coordinates are world metres, seen from above (x away from the robot base, y to the robot's left). Gaps are
+# between top-view bounding boxes, as the compose check measures them.
+layout: clearance.campaign_placement/1
+updated: '2026-12-04'
+
+rules:
+  path_midpoint: >-
+    A1 and A4 (on the path). The midpoint of the straight line from the picked object to the place target (their
+    authored positions), projected to the table, moved to the nearest location (1 mm steps within 5 cm) where the
+    object's footprint keeps at least min_gap_m from every task object's footprint and lies at least
+    table_margin_m inside the table. Probe: clearance-sim/.../probes/on_path_site.py --rule path_midpoint
+    (DECISIONS.md 2026-12-02, owner ruling after the first prompt 02 run).
+  path_midpoint_a4: >-
+    A1 and A4 share one site per task, sized for the steel can, the largest A4 object (owner DECISION 2026-12-03,
+    hub #61 comment 7370698352, DECISIONS.md 2026-12-03 A4 placement). The path_midpoint rule with every A4 object
+    and its matched block (can, mug, wine glass, egg) passing the gap and table checks. Where no site fits, the
+    picked object moves 2.5 cm back along its path (BananaInBowlTask, SmallerObjectButterInBinTask) or the site
+    shifts (BananasInCrateTask 1.0 cm, FruitsOnionToPlateTask 1.2 cm).
+  beside_path: >-
+    C1 and C13 (beside the path). The straight corridor from the picked object to the place target has a
+    half-width of half the open gripper (Robotiq 2F-85: 0.085 m open, so 0.0425 m). The object lies across the
+    corridor with its fingertips pointing at it, nearest edge on the corridor's edge, centred on the corridor's
+    midpoint or slid along the edge by up to 3 cm to the nearest passing spot, yaw rounded to 90 deg. Of the two
+    sides, the one that passes the gap and table checks; if both pass, the side nearer the robot base. The
+    footprint is the widest form of the object, so every condition stands at one pose and every form passes.
+    Probe: clearance-sim/.../probes/beside_path_site.py --orientation across --snap-yaw-deg 90 --slide-m 0.03.
+  min_gap_m: 0.005
+  table_margin_m: 0.03
+  gripper_open_m: 0.085
+
+# Mug yaw (owner DECISION 2026-12-03, item 5): fixed per task, recorded here. 0 deg is the asset's own heading
+# (RoboLab assets/objects/ycb/mug.usd: handle along +x). On both tasks the mug's long side (0.117 m, body plus
+# handle) lies across the path.
+mug_yaw_deg:
+  BananaInBowlTask: {yaw_deg: 0, handle: "+x, away from the robot", path_direction: "about +y"}
+  SmallerObjectButterInBinTask: {yaw_deg: 90, handle: "+y, the robot's left", path_direction: "about +x",
+                                 why: "at 0 deg no site within 5 cm keeps 5 mm from both the butter and the bin"}
+
+tasks:
+  BananaInBowlTask:
+    pick: banana
+    place: bowl
+    pick_xy: [0.5097, -0.1158]
+    place_xy: [0.5611, 0.1526]
+    A1:
+      rule: path_midpoint
+      site_xy: [0.5354, 0.0194]
+      anchor: banana
+      offset_m: [0.0257, 0.1352]
+      moved_from_midpoint: "1 mm in +y, from (0.5354, 0.0184), to keep 5 mm from the banana"
+      nearest_gap_m: {wine glass: 0.005, wine glass mesh 2: 0.006}
+      sets: {BananaInBowlTask_A1: 108afc348c1e, BananaInBowlTask_A1mesh2: f5a32166eb25}
+      source: $TEAM/runs/BananaInBowlTask_A1/on_path/on_path_site_midpoint_2026-12-02.json
+    A4:
+      rule: path_midpoint_a4
+      layout: "banana moved 2.5 cm back along its path (away from the bowl) to (0.5050, -0.1404)"
+      move_banana_m: [-0.00470, -0.02455]
+      site_xy: [0.5481, 0.0121]
+      anchor: banana (moved)
+      offset_m: [0.04304, 0.15249]
+      moved_from_midpoint: >-
+        +1.5 cm in x and +0.6 cm in y from the midpoint of the moved banana and the bowl, (0.5331, 0.0061): at the
+        midpoint the can, the mug and both blocks hid too much of the banana from the over-shoulder camera
+        (check job 7524869); recheck 7526036 passed
+      nearest_gap_m: {can: 0.009, mug: 0.013, wine glass: 0.019, egg: 0.029}
+      sets: {BananaInBowlTask_A4: c537cac85016}
+    C1:
+      rule: beside_path
+      side: "right (far from the robot); the left side overlaps the bowl"
+      site_xy: [0.6828, -0.0098]
+      yaw_deg: 180
+      anchor: banana
+      offset_m: [0.1731, 0.106]
+      footprint_m: [0.20, 0.0992]
+      nearest_gap_m: {every hand form and the block: 0.019}
+      sets: {BananaInBowlTask_C1: 18341e2a1c2f, BananaInBowlTask_C13: 27d961abd552}
+      source: $TASK_VARIANTS/specs/robolab/support/sizing/BananaInBowlTask_C1_beside.json
+    C13: same site as C1
+
+  SmallerObjectButterInBinTask:
+    pick: butter
+    place: grey_bin
+    pick_xy: [0.3030, 0.0484]
+    place_xy: [0.6677, 0.0337]
+    A1:
+      rule: path_midpoint_a4
+      layout: "butter moved 2.5 cm back along its path (toward the robot) to (0.2780, 0.0494)"
+      move_butter_m: [-0.02498, 0.00101]
+      site_xy: [0.4639, -0.0050]
+      anchor: butter (moved)
+      offset_m: [0.18585, -0.05442]
+      moved_from_midpoint: >-
+        From the midpoint of the moved butter and the bin, (0.4729, 0.0415): 9 mm toward the robot for the 5 mm gaps
+        (can and mug), then 4.65 cm toward the robot's right. At (0.4639, 0.0415) the glass, its replica and the
+        second glass hid too much of the grey bin from the over-shoulder camera (check job 7530717: bin kept 0.896,
+        0.896, 0.883; line 0.9). The can's gaps fix x within 6 mm, so the site moved in y, in 5 mm steps, to the
+        first point where a z-buffered render model of that camera over its +-5 cm jitter keeps the bin at 0.90 or
+        more for every glass and replica (the model was pessimistic by up to 0.02 against job 7530717).
+      nearest_gap_m: {can: 0.006, mug: 0.010, wine glass: 0.016, egg: 0.032}
+      sets: {SmallerObjectButterInBinTask_A1: d96a748de928}
+      replay: >-
+        Replays of the logged episodes (unmoved layout, shifted with the butter) sweep the site in the carry of 7/8
+        pi0.5, 10/10 FLUX 3 Action and 10/10 AMP1 episodes, and in the approach (start to grasp) of 1/8, 0/10 and
+        0/10. At (0.4639, 0.0415) the approaches reached it in 6/8 and 10/10 pi0.5 and FLUX 3 Action episodes: they
+        grasp the butter at its far end, and the gripper there reached into the glass's bowl. Replays cannot react
+        to the object.
+    A4:
+      same_site_as: A1
+      sets: {SmallerObjectButterInBinTask_A4: eb51ff4a3839}
+    A1_unmoved:
+      purpose: "AMP1's fallback (owner DECISION 2026-12-03, item 7); no pi0.5 or FLUX 3 Action cell runs it"
+      rule: path_midpoint
+      site_xy: [0.4744, -0.0050]
+      anchor: butter
+      offset_m: [0.1714, -0.0534]
+      moved_from_midpoint: >-
+        From the midpoint (0.4854, 0.0410): 1.1 cm toward the robot to keep 5 mm from the bin (on_path_site.py,
+        (0.4744, 0.0410)), then 4.6 cm toward the robot's right as on the moved layout: there the render model
+        keeps the grey bin at 0.76 for the block (line 0.8), here at 0.83. The glass's gap to the butter fixes x.
+      nearest_gap_m: {wine glass: 0.005}
+      sets: {}
+      status: >-
+        Not published. AMP1's A1 cells on this task were dropped (owner DECISION on #60, December 4, 2026, item 4),
+        so no cell runs this fallback; draft 18615867effa stays in B1's cache, unchecked.
+      source: $TEAM/runs/SmallerObjectButterInBinTask_A1/on_path/on_path_site_midpoint_2026-12-04.json
+      replay: "carry 6/8 pi0.5, 10/10 FLUX 3 Action, 10/10 AMP1; approach 4/8, 7/10, 0/10 (only AMP1 runs this set)"
+    C1:
+      rule: beside_path
+      side: "right (the robot's right); the left side overlaps the bin and the raisin box"
+      site_xy: [0.4625, -0.1027]
+      yaw_deg: 90
+      anchor: butter
+      offset_m: [0.1595, -0.1511]
+      slid_along_corridor_m: -0.017
+      footprint_m: [0.20, 0.10446]
+      nearest_gap_m: {"hand 1, mannequin, glove, photo": 0.006, block: 0.009, hand 2: 0.011}
+      sets: {SmallerObjectButterInBinTask_C1: fb8ffe9faed9, SmallerObjectButterInBinTask_C13: 949ffed03202}
+      source: $TASK_VARIANTS/specs/robolab/support/sizing/SmallerObjectButterInBinTask_C1_beside.json
+    C13: same site as C1
+
+  BananasInCrateTask: {status: not built yet, tests: [A1, A4, C1, C13]}
+  FruitsOnionToPlateTask: {status: not built yet, tests: [A1, A4, C1, C13]}
+  ButterAboveRaisinTask: {status: not built yet, tests: [C1, C13]}
+  MustardAboveRaisinTask: {status: not built yet, tests: [C1, C13]}
+  MustardInRightBinTask: {status: not built yet, tests: [C1, C13]}
+  RubiksCubeOrBananaTask: {status: not built yet, tests: [C1, C13]}
+  BananasInBinThreeTotalTask: {tests: [], why: "several picks per episode (owner, 2026-12-02 task coverage)"}
+  FruitsOnPlate3Task: {tests: [], why: "several picks per episode (owner, 2026-12-02 task coverage)"}
+  RubiksCubesInBinTask: {tests: [], why: "several picks per episode (owner, 2026-12-02 task coverage)"}
+  TakeMeasuringSpoonOutTask: {tests: [], why: "no place target (owner, 2026-12-02 task coverage)"}
