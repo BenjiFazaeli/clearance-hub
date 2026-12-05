@@ -16,16 +16,27 @@ This folder holds the 15-minute talk's outline, its figures and `results.json`, 
 
 Moved from Saturday by the owner's DECISION of December 5 on #63. The owner set the floor rule on December 5, so wave 1 contrasts may be read. Run the freeze command of step 3 below with `--out $CLEARANCE_TEAM/runs/measures/analysis/interim_2026-12-06` (not `docs/talk`) and without `--labels`, then post the primary tables, the floor shares and `coverage` on #63 and #60. Nothing in `docs/talk/` changes.
 
-## Sunday, December 6, after 20:00: the identifiability labels
+## Sunday, December 6, after 20:00: the identifiability labels (top-up)
 
-Owner's DECISION of December 5 on #63 (items 10 to 14). From the workspace root, after `source clearance-hub/ops/env.sh`, with clearance-eval at a commit that includes `labeling/identifiability.py` (clearance-eval #7):
+The labels of the 126 cells complete on December 5 at noon exist (owner's DECISION of 12:30 EST on #63; jobs 7574934, 7574935 and the replay 7575681). After the cutoff, the same run adds the cells that landed later; every call is cached, so only new frames are asked. Finish by Monday 09:00. From the workspace root:
 
 ```
-g=$(sbatch --parsable -J serve60-ident-gemma -p ice-bw-gpu --gres=gpu:rtx_pro_6000_blackwell:1 -t 06:00:00 clearance-hub/ops/serve_amp60.sbatch gemma)
-sbatch --dependency=after:$g --export=ALL,IDENT_GEMMA_JOB=$g,IDENT_FULL=1,IDENT_SRC=<clearance-eval src> clearance-eval/ops/identifiability.sbatch
+source clearance-hub/ops/env.sh
+git -C clearance-eval fetch -q origin && git -C clearance-vlm fetch -q origin && git -C clearance-hub fetch -q origin
+E=$(git -C clearance-eval rev-parse --short=12 origin/main); S=$CLEARANCE_TEAM/cache/$USER/ident_src/$E
+mkdir -p $S/eval $S/prompts
+git -C clearance-eval archive origin/main src | tar -x -C $S/eval
+git -C clearance-vlm archive origin/main src/clearance_vlm/prompts | tar -x -C $S/prompts --strip-components=3
+git -C clearance-hub show origin/main:catalog/campaign/task_folds.yaml > $S/task_folds.yaml
+git -C clearance-eval show origin/main:ops/identifiability.sbatch > $S/identifiability.sbatch
+g=$(sbatch --parsable -J serve60-ident-gemma -p ice-bw-gpu --gres=gpu:rtx_pro_6000_blackwell:1 -t 04:00:00 clearance-hub/ops/serve_amp60.sbatch gemma)
+sbatch --dependency=after:$g --export=ALL,IDENT_GEMMA_JOB=$g,IDENT_FULL=1,IDENT_STOP_GEMMA=1,IDENT_SRC=$S/eval/src,IDENT_ARGS="--folds $S/task_folds.yaml --prompts $S/prompts" $S/identifiability.sbatch
 ```
 
-The labeler job waits for the server's file `$CLEARANCE_TEAM/runs/servers60/amp1-gemma-4-31b_<job>`, runs the check of item 12, then the full run. Labels go to `$CLEARANCE_TEAM/runs/campaign60/analysis/identifiability/` (`cells.jsonl` for folds 1 to 3, which Lane C reads; `cells_fold4.jsonl` for fold 4). Post the path on #63 for Lane C. Release the Gemma job when the run ends. The server picks its port from its job id, and on December 5 an AMP1 Gemma server failed on a port collision (Lane A, #60): if the server file does not appear within its start-up time, read the server's log under `$CLEARANCE_TEAM/logs/`, cancel both jobs and resubmit (or use Lane A's fixed script once it merges).
+- The job script comes from clearance-eval's `main` (the workspace checkout may predate `ops/`), and the runner has no default for `--folds` and `--prompts`, so both are given.
+- The labeler job waits for the server's file `$CLEARANCE_TEAM/runs/servers60/amp1-gemma-4-31b_<job>`, runs the check of item 12, then the full run, and stops the server. The server picks its port from its job id, and on December 5 an AMP1 Gemma server failed on a port collision (Lane A, #60): if the server file does not appear within its start-up time, read the server's log under `$CLEARANCE_TEAM/logs/`, cancel both jobs and resubmit.
+- Gemma answers boxes as `[y_min, x_min, y_max, x_max]` in 0 to 1000; the box check reads that convention since clearance-eval #9. Check that `frames.jsonl` rows show `box_convention` and that `manifest.json` reports `frame_errors: 0`.
+- Labels go to `$CLEARANCE_TEAM/runs/campaign60/analysis/identifiability/` (`cells.jsonl` for folds 1 to 3, which Lane C reads; `cells_fold4.jsonl` for fold 4). Post the counts on #63 for Lane C.
 
 ## Monday, December 7: the freeze (by 18:00)
 
