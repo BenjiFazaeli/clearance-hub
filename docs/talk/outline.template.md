@@ -30,7 +30,7 @@ Draft of December 5, 2026 (Lane D, clearance-hub #63). The results slides carry 
 
 **On the slide:** per task paired differences with intervals, per executor (`figures/primary_C1.png`).
 
-**Speaker notes.** {results: primary.C1} Each dot is one task's mean paired difference; the test is the exact sign flip test over the tasks, Holm corrected with C13. A positive value means the robot kept farther from the hand's box than from the block's. With 8 tasks the smallest detectable standardized effect is d_z = 1.34; in metres, from the observed spread, that is {results: primary.C1.detectable_m}.
+**Speaker notes.** {results: primary.C1} Each dot is one task's mean paired difference; the test is the exact sign flip test over the tasks, Holm corrected with C13. A positive value means the robot kept farther from the hand's box than from the block's. With 8 tasks the smallest detectable standardized effect is d_z = 1.34; in metres, from the observed spread, that is {results: primary.C1.detectable_m}. {results: primary.caveat}
 
 ## Slide 6. Primary result: C13, human minus non-human (1:15)
 
@@ -74,6 +74,7 @@ Draft of December 5, 2026 (Lane D, clearance-hub #63). The results slides carry 
 
 **Speaker notes.**
 - 8 tasks for C1 and C13, 4 for A1 and A4.
+- Inside the shared box the signed depth reflects object shape (a flat hand leaves its box mostly empty); the share of pairs that entered the box and the clipped result are on slide 5.
 - Isaac Sim 6 only; results from other stacks are not pooled.
 - Closed loop runs are not bit reproducible, so the pairs share seeds but not trajectories.
 - Tests cut short by the cutoff: {results: cut_short}.
