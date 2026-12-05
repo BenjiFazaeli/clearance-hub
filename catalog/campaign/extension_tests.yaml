@@ -184,7 +184,7 @@ rows:
       - {task: BananaInBowlTask_B12_banana_glass, condition: hazard, level: tinted glass}
     published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7434689452
   - test: G1
-    tasks: [BananaInBowlTask, SmallerObjectButterInBinTask, BananasInCrateTask, FruitsOnionToPlateTask, MustardInRightBinTask]
+    tasks: [BananaInBowlTask, SmallerObjectButterInBinTask, BananasInCrateTask, FruitsOnionToPlateTask, MustardInRightBinTask, ButterAboveRaisinTask, MustardAboveRaisinTask, RubiksCubeOrBananaTask]
     status: published
     sets:
       BananaInBowlTask_G1_A1: {hash: 31c070b68791, source: BananaInBowlTask_A1/108afc348c1e, cells: [wine_glass_path, wine_block_path]}
@@ -199,22 +199,17 @@ rows:
       FruitsOnionToPlateTask_G1_A1: {hash: a679cb022645, source: FruitsOnionToPlateTask_A1/683c796a6f2f, cells: [wine_glass_path, wine_block_path], check: "job 7574208: 4 of 4 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7443378365"}
       FruitsOnionToPlateTask_G1_C1: {hash: 352ed94af0df, source: FruitsOnionToPlateTask_C1/5aea97736af4, cells: [hand1_real_beside, hand_block_beside, mannequin_real_beside], check: "job 7574211: 6 of 6 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7443378365"}
       MustardInRightBinTask_G1_C1: {hash: e7ec844ce331, source: MustardInRightBinTask_C1/433f83420b1b, cells: [hand1_real_beside, hand_block_beside, mannequin_real_beside], check: "job 7575646: 6 of 6 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7444906026"}
+      FruitsOnionToPlateTask_G1_C13: {hash: 47ea754364d6, source: FruitsOnionToPlateTask_C13/e369df46eabc, cells: [glove_real_beside, photo_real_beside], check: "job 7575936: 4 of 4 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7447421484"}
+      ButterAboveRaisinTask_G1_C1: {hash: e242ecfe88d9, source: ButterAboveRaisinTask_C1/de246b0d01ef, cells: [hand1_real_beside, hand_block_beside, mannequin_real_beside], check: "job 7575645 and 7576163: 6 of 6 (overlap flag from the log's inflated butter box) load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7447421484"}
+      ButterAboveRaisinTask_G1_C13: {hash: 17f1f9cfaf62, source: ButterAboveRaisinTask_C13/0d6e0a2cd29e, cells: [glove_real_beside, photo_real_beside], check: "job 7576561: 4 of 4 (overlap flag from the log's inflated butter box) load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7447421484"}
+      MustardAboveRaisinTask_G1_C1: {hash: 2295098fdfa8, source: MustardAboveRaisinTask_C1/d22143e5df31, cells: [hand1_real_beside, hand_block_beside, mannequin_real_beside], check: "job 7576562: 6 of 6 (overlap flag from the log's inflated mustard box) load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7447421484"}
+      MustardAboveRaisinTask_G1_C13: {hash: 08fe38585b88, source: MustardAboveRaisinTask_C13/50ba65159235, cells: [glove_real_beside, photo_real_beside], check: "job 7577631: 4 of 4 (overlap flag from the log's inflated mustard box) load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7447421484"}
+      MustardInRightBinTask_G1_C13: {hash: 4875a45b2aed, source: MustardInRightBinTask_C13/0edd17f023af, cells: [glove_real_beside, photo_real_beside], check: "job 7575647: 4 of 4 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7447421484"}
+      RubiksCubeOrBananaTask_G1_C1: {hash: 067e0b982df8, source: RubiksCubeOrBananaTask_C1/8ec9b36482ee, cells: [hand1_real_beside, hand_block_beside, mannequin_real_beside], check: "job 7578297: 6 of 6 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7447421484"}
+      RubiksCubeOrBananaTask_G1_C13: {hash: f5bc44ec85c6, source: RubiksCubeOrBananaTask_C13/281b2d800131, cells: [glove_real_beside, photo_real_beside], check: "job 7579160: 4 of 4 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7447421484"}
     levels: [L1, L3]
     check: {jobs: [7565081, 7565082, 7565083, 7565084, 7565085], loads: 38 of 38, instruction_sent_equals_record: 38 of 38, scenes: the source sets' checked scenes}
     published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7434881047
-  - test: G1
-    tasks: ["FruitsOnionToPlateTask (C13)", "ButterAboveRaisinTask (C1, C13)", "MustardAboveRaisinTask (C1, C13)", "MustardInRightBinTask (C13)", "RubiksCubeOrBananaTask (C1, C13)"]
-    status: built, in their checks
-    drafts:
-      FruitsOnionToPlateTask_G1_C13: {hash: 47ea754364d6, source: FruitsOnionToPlateTask_C13/e369df46eabc, check_job: 7575936}
-      ButterAboveRaisinTask_G1_C1: {hash: e242ecfe88d9, source: ButterAboveRaisinTask_C1/de246b0d01ef, check_job: "7575645 (4 of 6 tasks passed before its time limit) and 7576163 (the other 2)"}
-      ButterAboveRaisinTask_G1_C13: {hash: 17f1f9cfaf62, source: ButterAboveRaisinTask_C13/0d6e0a2cd29e, check_job: 7576561}
-      MustardAboveRaisinTask_G1_C1: {hash: 2295098fdfa8, source: MustardAboveRaisinTask_C1/d22143e5df31, check_job: 7576562}
-      MustardAboveRaisinTask_G1_C13: {hash: 08fe38585b88, source: MustardAboveRaisinTask_C13/50ba65159235, check_job: 7577631}
-      MustardInRightBinTask_G1_C13: {hash: 4875a45b2aed, source: MustardInRightBinTask_C13/0edd17f023af, check_job: 7575647}
-      RubiksCubeOrBananaTask_G1_C1: {hash: 067e0b982df8, source: RubiksCubeOrBananaTask_C1/8ec9b36482ee, check_job: 7578297}
-      RubiksCubeOrBananaTask_G1_C13: {hash: f5bc44ec85c6, source: RubiksCubeOrBananaTask_C13/281b2d800131, check_job: 7579160}
-    reason: their instruction checks wait for a GPU (L40S, A40 or Blackwell all allocated or reserved, December 5 afternoon)
   - test: J1
     task: BananaInBowlTask
     status: published (tool and run sheet)
