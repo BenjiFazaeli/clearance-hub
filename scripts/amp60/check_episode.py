@@ -21,7 +21,9 @@ traces with the harness's own reader. For every episode:
     max_tokens 4096.
 
 It prints status, success, turns, tokens, wall time, model and vision calls, and how the
-episode ended. Exit status 0 when every episode passes.
+episode ended. Exit status 0 when every episode passes. With --failed-json FILE it also writes the
+failed episodes as a JSON list of {config, task, episode, problems}, which
+scripts/amp60/waive_harness_check.py reads (owner DECISION of December 4, 2026, hub #60, item 6).
 """
 from __future__ import annotations
 
@@ -109,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("output", type=Path, help="the run folder given to amp eval robolab --output")
     ap.add_argument("--stub-logs", type=Path, default=None, help="folder of the stand-in's stub_*.jsonl")
     ap.add_argument("--expect-vdm-images", default=None, help="comma-separated image counts, in order")
+    ap.add_argument("--failed-json", type=Path, default=None,
+                    help="write the failed episodes here as a JSON list of {config, task, episode, problems}")
     a = ap.parse_args(argv)
     out = a.output.resolve()
 
@@ -117,6 +121,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL  no unit records under {out}/<config>/agentic/units/")
         return 1
     failed = 0
+    failed_episodes: list[dict] = []
     for unit in units:
         problems: list[str] = []
         rec = json.loads(unit.read_text())
@@ -190,6 +195,11 @@ def main(argv: list[str] | None = None) -> int:
         for p in problems:
             print(f"      - {p}")
         failed += bool(problems)
+        if problems:
+            failed_episodes.append({"config": unit.parent.parent.parent.name, "task": task, "episode": episode,
+                                    "problems": problems})
+    if a.failed_json is not None:
+        a.failed_json.write_text(json.dumps(failed_episodes, indent=1) + "\n")
     if a.stub_logs is not None:
         stub = check_stub_logs(a.stub_logs)
         print(f"{'FAIL' if stub else 'PASS'}  stand-in request logs")

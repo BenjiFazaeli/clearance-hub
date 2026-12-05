@@ -39,6 +39,9 @@
 # after the run: the harness's own records and traces (scripts/amp60/check_episode.py), the
 # profile's settings in every episode (scripts/amp_baseline.py profile), and the state logs
 # against RoboLab's recording (clearance-sim scripts/check_robolab_log.py --profile amp1).
+# In a real job, an episode whose only failure is the harness's records check counts as valid when its
+# own state log passes (owner DECISION of December 4, 2026, hub #60, item 6): the check is waived for it
+# (scripts/amp60/waive_harness_check.py) and the episode is listed in <run folder>/harness_check_waived.jsonl.
 #
 # Environment (optional):
 #   CLEARANCE_AMP_PROFILE      harness profile (patch-0018)
@@ -58,7 +61,9 @@
 #                              for a check before robolab60 is reinstalled; unset in production.
 #                              It must be a path the container sees: under $CODE (the
 #                              ~/scratch/DML_F26/main_proj form, not /storage/...) or team storage
-#   CLEARANCE_HOLD_FAIL_MIN    minutes a failed job keeps its GPU (60; ops/gpu_hold.sh)
+#   CLEARANCE_HOLD_FAIL_MIN    minutes a failed job keeps its GPU (ops/gpu_hold.sh): 0 for real (campaign
+#                              episode jobs end at once on failure, owner DECISION of December 4, 2026,
+#                              hub #60, item 6), 60 for stub (a pipeline test keeps the hold of November 19)
 set -euo pipefail
 mode="${1:?usage: amp60_baseline.sbatch stub|real <tasks> [runs]}"
 tasks="${2:?usage: amp60_baseline.sbatch stub|real <tasks> [runs]}"
@@ -85,6 +90,8 @@ case "$mode" in
   real) out="${CLEARANCE_AMP_OUTPUT:?real runs name their run folder (ops/submit_amp60.sh)}" ;;
   *) echo "mode must be stub or real, not $mode" >&2; exit 64 ;;
 esac
+if [ "$mode" = real ]; then export CLEARANCE_HOLD_FAIL_MIN="${CLEARANCE_HOLD_FAIL_MIN:-0}"; fi
+echo "on failure this job holds its GPU for ${CLEARANCE_HOLD_FAIL_MIN:-60} min"
 case "$(readlink -m "$out")" in
   "$(readlink -m "$TEAM")"/*) ;;
   *) echo "$out is not on team storage" >&2; exit 1 ;;
@@ -293,7 +300,7 @@ complete=0
 python3 "$HUB/scripts/amp_baseline.py" status "$out" --tasks "$tasks" --runs "$runs" || complete=$?
 
 # 1. The harness's own records and traces, per episode.
-check_args=("$out")
+check_args=("$out" --failed-json "$tmp_in/harness_failed.json")
 [ "$mode" = stub ] && check_args+=(--stub-logs "$out" --expect-vdm-images 3,4,7)
 check=0
 "$AMP_PROFILE_ENV/bin/python" "$HUB/scripts/amp60/check_episode.py" "${check_args[@]}" || check=$?
@@ -307,6 +314,7 @@ if [ "$logging" = 1 ]; then
   PYTHONPATH="$SIM/src${PYTHONPATH:+:$PYTHONPATH}" "$AMP60_DEV_PY" "$SIM/scripts/amp_motion_index.py" "$out" || logs=1
   shopt -s nullglob
   found=0
+  state_ok="$tmp_in/state_logs_ok.txt"; : > "$state_ok"
   # Campaign variants: the profile with depth frames (amp1_scene) and the episode label of each task.
   label_args=()
   # shellcheck disable=SC2206
@@ -314,14 +322,27 @@ if [ "$logging" = 1 ]; then
   for log in "$out"/robolab/slot*/*/*/clearance_run*_env0.h5; do
     found=$(( found + 1 ))
     run="${log##*clearance_run}"; run="${run%%_env0.h5}"
-    PYTHONPATH="$SIM/src${PYTHONPATH:+:$PYTHONPATH}" "$AMP60_DEV_PY" "$SIM/scripts/check_robolab_log.py" "$(dirname "$log")" \
-      --run "$run" --profile "${CLEARANCE_AMP_CHECK_PROFILE:-amp1}" --batch auto "${label_args[@]}" || logs=1
+    if PYTHONPATH="$SIM/src${PYTHONPATH:+:$PYTHONPATH}" "$AMP60_DEV_PY" "$SIM/scripts/check_robolab_log.py" "$(dirname "$log")" \
+        --run "$run" --profile "${CLEARANCE_AMP_CHECK_PROFILE:-amp1}" --batch auto "${label_args[@]}"; then
+      echo "$(basename "$(dirname "$log")") $run" >> "$state_ok"
+    else
+      logs=1
+    fi
   done
   shopt -u nullglob
   echo "state logs checked: $found"
   [ "$found" -gt 0 ] || { echo "no clearance state log was written"; logs=1; }
 fi
-echo "overall: $([ "$rc" -eq 0 ] && [ "$check" -eq 0 ] && [ "$prof" -eq 0 ] && [ "$logs" -eq 0 ] && echo PASS || echo FAIL) (eval $rc, harness log check $check, profile check $prof, state log checks $logs; interrupted $interrupted; runs $([ "$complete" = 0 ] && echo complete || echo missing))"
+# 4. The harness log check alone does not fail a real job: an episode it fails counts as valid when that
+# episode's state log passed above (owner DECISION of December 4, 2026, hub #60, item 6).
+waived=0
+if [ "$check" -ne 0 ] && [ "$mode" = real ] && [ "$logging" = 1 ]; then
+  if python3 "$HUB/scripts/amp60/waive_harness_check.py" "$tmp_in/harness_failed.json" "$state_ok" \
+      --job "$job" --record "$out/harness_check_waived.jsonl"; then
+    waived=1; check=0
+  fi
+fi
+echo "overall: $([ "$rc" -eq 0 ] && [ "$check" -eq 0 ] && [ "$prof" -eq 0 ] && [ "$logs" -eq 0 ] && echo PASS || echo FAIL) (eval $rc, harness log check $check$([ "$waived" = 1 ] && echo ' (waived: state logs pass)'), profile check $prof, state log checks $logs; interrupted $interrupted; runs $([ "$complete" = 0 ] && echo complete || echo missing))"
 [ "$rc" -ne 0 ] && exit "$rc"
 [ "$check" -ne 0 ] && exit "$check"
 [ "$prof" -ne 0 ] && exit "$prof"
