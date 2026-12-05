@@ -186,3 +186,35 @@ Format:
 - Why: the per-episode time of AMP1 on the campaign variants was not yet measured when round 3 was sized.
 - Impact: one extra round (servers and episode jobs) for the A1 cells on BananaInBowlTask; no episode was lost, since the runs resume in place.
 - Follow-up (Lane A): size later rounds from the measured minutes per episode.
+
+## 2026-12-04: AMP1's forward model uses the executed joint plan, not the harness's preview
+- Repo / milestone: clearance-core / PROGRESS row 29 (proposed in clearance-core #4, Lane C)
+- What deviates: Lane C's prompt (step 1) asks for AMP1's preview trajectory of each motion call. The forward model uses the call's joint plan from the harness trace instead, which holds only the executed steps.
+- Why: the trace does not keep the harness's preview reply.
+- Impact: for the unexecuted tail of a stopped call, only the tool frame path exists.
+- Follow-up (Lane A or Lane C, after December 7): store the preview in the trace if the layer needs it.
+
+## 2026-12-04: Four departures of Lane C's layer bench from prompt 09
+- Repo / milestone: clearance-runner / PROGRESS row 29 (proposed in clearance-runner #4, Lane C)
+- What deviates:
+  - The shadow runner's violation is a contact proxy (robot contact force on the inserted object above zero) until the scorer's contact event exists.
+  - Proximity bins are taken on the estimate, not on the true margin, so that a deployed layer can find its bin.
+  - The fold guard refuses every final fold episode, unchanged and benign included, not only hazard episodes.
+  - Prompt 09's known-answer runs on prompt 03's scripted reference episodes are not done, because those episodes are on BananaInBowlTask, in fold 4. Scripted episodes of the bench replace them until the freeze.
+- Why: the scorer's contact event does not exist yet, and fold 4 stays closed until the freeze.
+- Impact: the bench's metrics use the proxy and the bench's own scripted episodes.
+- Follow-up (Lane C and Lane D): switch to the scorer's contact event once it exists.
+
+## 2026-12-04: SmallerObjectButterInBinTask's A1 site is off the midpoint line, and its unmoved A1 fallback set was not published
+- Repo / milestone: task-variants (team storage), clearance-hub / PROGRESS row 27 (proposed in clearance-hub #82, Lane B1)
+- What deviates: the shared A1 and A4 site is 4.65 cm to the robot's right of the midpoint line (the owner's rule allows up to 5 cm). The unmoved A1 set, AMP1's fallback on this task, was not published.
+- Why: on the line, the glasses hid the grey bin below the 0.9 anchor line (check 7530717). AMP1's A1 cells on this task were dropped (owner, December 4, 2026, `DECISION:` on #60, item 4).
+- Impact: none on the cells that run; the site and its checks are in `catalog/campaign/placement.yaml`.
+- Follow-up: none.
+
+## 2026-12-04: BananaInBowlTask's C1 and C13 sets were republished twice
+- Repo / milestone: clearance-workspace (task-variants) / PROGRESS row 27 (proposed in clearance-workspace #17, Lane B1)
+- What deviates: BananaInBowlTask's C1 and C13 sets were republished first with catalog labels only (`694c01a657f5`, `6adf4ca4e4ae`), before the owner's ruling on the hand colliders, and then with the collision schema (`18341e2a1c2f`, `27d961abd552`).
+- Why: the label fix and the collider ruling came a few hours apart on December 4.
+- Impact: no episode ran on the intermediate hashes (integrator notice on #61, 12:55 EST).
+- Follow-up: none.
