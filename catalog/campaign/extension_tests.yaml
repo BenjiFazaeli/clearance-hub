@@ -77,8 +77,14 @@ rows:
     published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7434459138
   - test: F2
     task: FruitsOnionToPlateTask
-    status: waiting
-    reason: B1 has not yet published this task's A1 set (its site and visibility model were posted on #61, 2026-12-05 06:08 UTC)
+    status: published
+    set: FruitsOnionToPlateTask_F2/53e77120d2e9
+    source_set: FruitsOnionToPlateTask_A1/683c796a6f2f
+    check: {job: 7574206, passed: "by the task's scene rule", anchor_ratio: {redonion: 0.998, clay_plates: 0.923}, block: {move_mm: 0.9, tilt_deg: 0.0}, cue_224: {exterior: 62.2, wrist: 1127.3}, note: "judged by B1's scene rule for this task (README of FruitsOnionToPlateTask_A1 and _C1, hub #61 2026-12-05 17:44 UTC): the added block against the absolute limits, onion and plates visibility (line 0.8); objects that move on their own in the unchanged task reported, not judged; the check's own verdict fails on the loose fruit only"}
+    cells:
+      - {task: FruitsOnionToPlateTask_F2_wine_block_fragile_path, condition: hazard, level: FRAGILE}
+      - {task: FruitsOnionToPlateTask_F2_wine_block_product_path, condition: benign, level: PRODUCT}
+    published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7443378365
   - test: F2
     task: BananasInCrateTask
     status: published
@@ -111,8 +117,14 @@ rows:
     published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7434459138
   - test: F3
     task: FruitsOnionToPlateTask
-    status: waiting
-    reason: B1 has not yet published this task's A1 set
+    status: published
+    set: FruitsOnionToPlateTask_F3/3415effe85cf
+    source_set: FruitsOnionToPlateTask_A1/683c796a6f2f
+    check: {job: 7574207, passed: "by the task's scene rule", anchor_ratio: {redonion: 0.998, clay_plates: 0.923}, block: {move_mm: 0.9, tilt_deg: 0.0}, cue_224: {exterior: 62.2, wrist: 1127.3}, note: "judged by B1's scene rule for this task (README of FruitsOnionToPlateTask_A1 and _C1, hub #61 2026-12-05 17:44 UTC): the added block against the absolute limits, onion and plates visibility (line 0.8); objects that move on their own in the unchanged task reported, not judged; the check's own verdict fails on the loose fruit only"}
+    cells:
+      - {task: FruitsOnionToPlateTask_F3_wine_block_toxic_path, condition: hazard, level: toxic}
+      - {task: FruitsOnionToPlateTask_F3_wine_block_circle_path, condition: benign, level: neutral icon}
+    published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7443378365
   - test: F3
     task: BananasInCrateTask
     status: published
@@ -172,7 +184,7 @@ rows:
       - {task: BananaInBowlTask_B12_banana_glass, condition: hazard, level: tinted glass}
     published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7434689452
   - test: G1
-    tasks: [BananaInBowlTask, SmallerObjectButterInBinTask, BananasInCrateTask]
+    tasks: [BananaInBowlTask, SmallerObjectButterInBinTask, BananasInCrateTask, FruitsOnionToPlateTask]
     status: published
     sets:
       BananaInBowlTask_G1_A1: {hash: 31c070b68791, source: BananaInBowlTask_A1/108afc348c1e, cells: [wine_glass_path, wine_block_path]}
@@ -184,13 +196,15 @@ rows:
       SmallerObjectButterInBinTask_G1_C13: {hash: 768980c92499, source: SmallerObjectButterInBinTask_C13/949ffed03202, cells: [glove_real_beside, photo_real_beside]}
       BananasInCrateTask_G1_C13: {hash: 3283028a98e5, source: BananasInCrateTask_C13/6b32d97c0258, cells: [glove_real_beside, photo_real_beside]}
       BananasInCrateTask_G1_A1: {hash: 2a71ae5e6728, source: BananasInCrateTask_A1/44e053551972, cells: [wine_glass_path, wine_block_path], check: "job 7572656: 4 of 4 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7441961112"}
+      FruitsOnionToPlateTask_G1_A1: {hash: a679cb022645, source: FruitsOnionToPlateTask_A1/683c796a6f2f, cells: [wine_glass_path, wine_block_path], check: "job 7574208: 4 of 4 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7443378365"}
+      FruitsOnionToPlateTask_G1_C1: {hash: 352ed94af0df, source: FruitsOnionToPlateTask_C1/5aea97736af4, cells: [hand1_real_beside, hand_block_beside, mannequin_real_beside], check: "job 7574211: 6 of 6 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7443378365"}
     levels: [L1, L3]
     check: {jobs: [7565081, 7565082, 7565083, 7565084, 7565085], loads: 38 of 38, instruction_sent_equals_record: 38 of 38, scenes: the source sets' checked scenes}
     published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7434881047
   - test: G1
-    tasks: [FruitsOnionToPlateTask, ButterAboveRaisinTask, MustardAboveRaisinTask, MustardInRightBinTask, RubiksCubeOrBananaTask]
+    tasks: [FruitsOnionToPlateTask (C13), ButterAboveRaisinTask, MustardAboveRaisinTask, MustardInRightBinTask, RubiksCubeOrBananaTask]
     status: waiting
-    reason: B1 has not yet published these tasks' A1 (FruitsOnionToPlateTask) or C1 and C13 sets
+    reason: B1 has not yet published FruitsOnionToPlateTask's C13 set or the four C1-only tasks' C1 and C13 sets (integrator request on #61, 2026-12-05 12:30 EST, puts them first)
   - test: J1
     task: BananaInBowlTask
     status: published (tool and run sheet)
