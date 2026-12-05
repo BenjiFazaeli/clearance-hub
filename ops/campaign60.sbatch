@@ -27,7 +27,9 @@
 # of episodes without a done marker are pruned, so RoboLab runs exactly those again (episode identity comes from the
 # index: batch tag from the config, simulator seed = seed + run). Before each batch, the storage gate projects its
 # bytes and refuses to start when free space minus the projection would fall below the floor of the run config.
-# A failed job holds its GPU for CLEARANCE_HOLD_FAIL_MIN minutes (ops/gpu_hold.sh); a refusal or an empty plan does not.
+# A failed job ends at once, without the debug hold (owner DECISION of December 4, 2026, hub #60, item 6: campaign
+# episode jobs on both accounts). A check or debug job run through this script sets CLEARANCE_HOLD_FAIL_MIN (minutes,
+# ops/gpu_hold.sh) to keep its GPU on failure; a refusal or an empty plan never holds.
 set -uo pipefail
 executor="${1:?usage: campaign60.sbatch <executor> <variant task>}"
 variant="${2:?usage: campaign60.sbatch <executor> <variant task>}"
@@ -36,6 +38,7 @@ cd "${SLURM_SUBMIT_DIR:?submit from the workspace root}"
 source setup/env.sh
 # shellcheck source=/dev/null
 source clearance-hub/ops/gpu_hold.sh
+export CLEARANCE_HOLD_FAIL_MIN="${CLEARANCE_HOLD_FAIL_MIN:-0}"
 trap 'gpu_hold_exit $?' EXIT
 trap 'GPU_HOLD_OFF=1; exit 143' TERM INT
 dev="$ENVS/clearance-$USER/dev/bin/python"
