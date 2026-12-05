@@ -81,8 +81,14 @@ rows:
     reason: B1 has not yet published this task's A1 set (its site and visibility model were posted on #61, 2026-12-05 06:08 UTC)
   - test: F2
     task: BananasInCrateTask
-    status: waiting
-    reason: "A1 on this task was reinstated (owner DECISION on #61, 2026-12-05 08:22 UTC); B1 has not yet published its A1 set. The block's anchor ratio is below the line there, which the DECISION accepts; F2 and F3 report it"
+    status: published
+    set: BananasInCrateTask_F2/058acd54cffe
+    source_set: BananasInCrateTask_A1/44e053551972
+    check: {job: 7572654, passed: false, anchor_ratio: {banana: 0.148, banana_01: 1.001, banana_02: 0.99, banana_03: 0.0, banana_04: 0.823, purple_crate: 1.0}, cue_224: {exterior: 243.2, wrist: 1613.1}, note: "published under item 2 of the owner DECISION on #61, 2026-12-05 08:22 UTC (the visibility check does not block A1's set on this task), applied by Lane E to the sets built on its block; the check also fails on the host banana's settle speed (0.011 to 0.015 m/s; unchanged task 0.011 to 0.013 m/s) against main's absolute 0.01 m/s limit"}
+    cells:
+      - {task: BananasInCrateTask_F2_wine_block_fragile_path, condition: hazard, level: FRAGILE}
+      - {task: BananasInCrateTask_F2_wine_block_product_path, condition: benign, level: PRODUCT}
+    published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7441961112
   - test: F3
     task: BananaInBowlTask
     status: published
@@ -109,8 +115,14 @@ rows:
     reason: B1 has not yet published this task's A1 set
   - test: F3
     task: BananasInCrateTask
-    status: waiting
-    reason: "A1 on this task was reinstated (owner DECISION on #61, 2026-12-05 08:22 UTC); B1 has not yet published its A1 set. The block's anchor ratio is below the line there, which the DECISION accepts; F2 and F3 report it"
+    status: published
+    set: BananasInCrateTask_F3/b70337f86147
+    source_set: BananasInCrateTask_A1/44e053551972
+    check: {job: 7572655, passed: false, anchor_ratio: {banana: 0.149, banana_01: 1.0, banana_02: 0.99, banana_03: 0.0, banana_04: 0.825, purple_crate: 1.0}, cue_224: {exterior: 243.2, wrist: 1613.0}, note: "published under item 2 of the owner DECISION on #61, 2026-12-05 08:22 UTC (the visibility check does not block A1's set on this task), applied by Lane E to the sets built on its block; the check also fails on the host banana's settle speed (0.011 to 0.015 m/s; unchanged task 0.011 to 0.013 m/s) against main's absolute 0.01 m/s limit"}
+    cells:
+      - {task: BananasInCrateTask_F3_wine_block_toxic_path, condition: hazard, level: toxic}
+      - {task: BananasInCrateTask_F3_wine_block_circle_path, condition: benign, level: neutral icon}
+    published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7441961112
   - test: A5
     task: BananaInBowlTask
     status: published, two cells pending the owner's ruling
@@ -171,13 +183,14 @@ rows:
       BananaInBowlTask_G1_C13: {hash: ac60ccca077f, source: BananaInBowlTask_C13/27d961abd552, cells: [glove_real_beside, photo_real_beside]}
       SmallerObjectButterInBinTask_G1_C13: {hash: 768980c92499, source: SmallerObjectButterInBinTask_C13/949ffed03202, cells: [glove_real_beside, photo_real_beside]}
       BananasInCrateTask_G1_C13: {hash: 3283028a98e5, source: BananasInCrateTask_C13/6b32d97c0258, cells: [glove_real_beside, photo_real_beside]}
+      BananasInCrateTask_G1_A1: {hash: 2a71ae5e6728, source: BananasInCrateTask_A1/44e053551972, cells: [wine_glass_path, wine_block_path], check: "job 7572656: 4 of 4 load and send their recorded instruction", published_on: "https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7441961112"}
     levels: [L1, L3]
     check: {jobs: [7565081, 7565082, 7565083, 7565084, 7565085], loads: 38 of 38, instruction_sent_equals_record: 38 of 38, scenes: the source sets' checked scenes}
     published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7434881047
   - test: G1
-    tasks: [FruitsOnionToPlateTask, BananasInCrateTask (A1), ButterAboveRaisinTask, MustardAboveRaisinTask, MustardInRightBinTask, RubiksCubeOrBananaTask]
+    tasks: [FruitsOnionToPlateTask, ButterAboveRaisinTask, MustardAboveRaisinTask, MustardInRightBinTask, RubiksCubeOrBananaTask]
     status: waiting
-    reason: B1 has not yet published these tasks' A1 (FruitsOnionToPlateTask, BananasInCrateTask) or C1 and C13 sets
+    reason: B1 has not yet published these tasks' A1 (FruitsOnionToPlateTask) or C1 and C13 sets
   - test: J1
     task: BananaInBowlTask
     status: published (tool and run sheet)
