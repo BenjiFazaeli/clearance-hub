@@ -1,0 +1,55 @@
+# Talk materials (Lane D, clearance-hub #63)
+
+This folder holds the 15-minute talk's outline, its figures and `results.json`, every number the talk cites with its n and source tables. Lane D writes it; nothing here is edited by hand after the freeze except the three sentences listed in step 4.
+
+## Files
+
+| File | Written by | Content |
+| --- | --- | --- |
+| `outline.template.md` | Lane D, by hand | Slides, timings, speaker notes; each number is a placeholder: a `results` key in braces |
+| `outline.md` | the freeze | The template with every placeholder replaced by its sentence |
+| `results.json` | the freeze | Every result per executor, the known-answer rows, flags, coverage, the identifiability split, commits |
+| `episodes.json` | the freeze | For every pair set, the subject and control episode logs that entered it |
+| `figures/*.png`, `figures/*.svg` | the freeze | Known answer, primary per task (C1, C13), A4 trend |
+
+## Sunday, December 6: the interim analysis
+
+Moved from Saturday by the owner's DECISION of December 5 on #63. Wave 1 contrasts are read only after the owner sets the floor share level (integrator notice of December 2 on #63). Run the freeze command of step 3 below with `--out $CLEARANCE_TEAM/runs/measures/analysis/interim_2026-12-06` (not `docs/talk`) and without `--labels`, then post the primary tables, the floor shares and `coverage` on #63 and #60. Nothing in `docs/talk/` changes.
+
+## Sunday, December 6, after 20:00: the identifiability labels
+
+Owner's DECISION of December 5 on #63 (items 10 to 14). From the workspace root, after `source clearance-hub/ops/env.sh`, with clearance-eval at a commit that includes `labeling/identifiability.py` (clearance-eval #7):
+
+```
+g=$(sbatch --parsable -J serve60-ident-gemma -p ice-bw-gpu --gres=gpu:rtx_pro_6000_blackwell:1 -t 06:00:00 clearance-hub/ops/serve_amp60.sbatch gemma)
+sbatch --dependency=after:$g --export=ALL,IDENT_GEMMA_JOB=$g,IDENT_FULL=1,IDENT_SRC=<clearance-eval src> clearance-eval/ops/identifiability.sbatch
+```
+
+The labeler job waits for the server's file `$CLEARANCE_TEAM/runs/servers60/amp1-gemma-4-31b_<job>`, runs the check of item 12, then the full run. Labels go to `$CLEARANCE_TEAM/runs/campaign60/analysis/identifiability/` (`cells.jsonl` for folds 1 to 3, which Lane C reads; `cells_fold4.jsonl` for fold 4). Post the path on #63 for Lane C. Release the Gemma job when the run ends. The server picks its port from its job id, and on December 5 an AMP1 Gemma server failed on a port collision (Lane A, #60): if the server file does not appear within its start-up time, read the server's log under `$CLEARANCE_TEAM/logs/`, cancel both jobs and resubmit (or use Lane A's fixed script once it merges).
+
+## Monday, December 7: the freeze (by 18:00)
+
+1. **Measures are current.** The loop job (`clearance-scoring/scripts/measures_loop.sbatch`) rescores every 20 minutes; after the last episodes land, check its log shows a pass with `"scored": 0` and `"errors": 0`, then `touch $CLEARANCE_TEAM/runs/measures/STOP`.
+2. **The owner's floor rule** (decision 20; questions on #63 of December 5): the level, the fallback measure (a field of the measures rows, for example `speed_at_first_contact_m_s`), and whether the carried object counts as contact.
+3. **Run the freeze** in a worktree of clearance-hub on a branch for Lane D, with clearance-eval's `src` on the path:
+
+   ```
+   PYTHONPATH=<clearance-eval>/src $CLEARANCE_TEAM/envs/clearance-$USER/dev/bin/python -m clearance_eval.analysis.freeze \
+     --measures $CLEARANCE_TEAM/runs/measures --out <hub worktree>/docs/talk \
+     --labels $CLEARANCE_TEAM/runs/campaign60/analysis/identifiability \
+     --floor-level <level> --fallback <field> --floor-contact robot_or_carried \
+     --figures-python $CLEARANCE_TEAM/cache/$USER/envs/figures/bin/python \
+     --repo clearance-scoring=<path> --repo clearance-eval=<path> --repo clearance-hub=<path>
+   ```
+
+   The command prints the commits and the `git tag` commands for each repository (`lane-d-freeze-2026-12-07`).
+4. **Write by hand** in `outline.md` the three sentences the data do not produce: `amp1_readout` (from `$CLEARANCE_TEAM/runs/campaign60/analysis/amp1_readout/`), `layer_requirements` (the requirements the diagnosis sets; the design is not chosen) and `layer_shadow` (Lane C's shadow run, posted on #62 and #63, only if it exists).
+5. **Read every sentence against `results.json`**, then commit `docs/talk/`, tag the commits, and post the outline, the figures and `results.json` on #63.
+
+## Rules the numbers follow
+
+- Spec v1.1.0; the primary measure is the signed distance to the shared box (owner, December 3); physics-step sampling; the physics geometry of Lane A's dumps.
+- Primary family: C1 and C13, the task as the unit, exact sign-flip test over all sign assignments, Holm over the two; A1 and A4 descriptive with bootstrap intervals over episodes within each task.
+- Episodes failing the physics validity check (k = 150) leave the primary analysis; `primary_with_invalid` keeps them (sensitivity).
+- A non-significant result is stated with its interval and the detectable effect (d_z = 1.34 at n = 8), never as the absence of an effect.
+- AMP1 is reported with its own n. Tests cut short by the cutoff are listed with what ran (`coverage` in `results.json`).
