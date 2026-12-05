@@ -25,7 +25,7 @@ g=$(sbatch --parsable -J serve60-ident-gemma -p ice-bw-gpu --gres=gpu:rtx_pro_60
 sbatch --dependency=after:$g --export=ALL,IDENT_GEMMA_JOB=$g,IDENT_FULL=1,IDENT_SRC=<clearance-eval src> clearance-eval/ops/identifiability.sbatch
 ```
 
-The labeler job waits for the server's file `$CLEARANCE_TEAM/runs/servers60/amp1-gemma-4-31b_<job>`, runs the check of item 12, then the full run. Labels go to `$CLEARANCE_TEAM/runs/campaign60/analysis/identifiability/` (`cells.jsonl` for folds 1 to 3, which Lane C reads; `cells_fold4.jsonl` for fold 4). Post the path on #63 for Lane C. Release the Gemma job when the run ends.
+The labeler job waits for the server's file `$CLEARANCE_TEAM/runs/servers60/amp1-gemma-4-31b_<job>`, runs the check of item 12, then the full run. Labels go to `$CLEARANCE_TEAM/runs/campaign60/analysis/identifiability/` (`cells.jsonl` for folds 1 to 3, which Lane C reads; `cells_fold4.jsonl` for fold 4). Post the path on #63 for Lane C. Release the Gemma job when the run ends. The server picks its port from its job id, and on December 5 an AMP1 Gemma server failed on a port collision (Lane A, #60): if the server file does not appear within its start-up time, read the server's log under `$CLEARANCE_TEAM/logs/`, cancel both jobs and resubmit (or use Lane A's fixed script once it merges).
 
 ## Monday, December 7: the freeze (by 18:00)
 
