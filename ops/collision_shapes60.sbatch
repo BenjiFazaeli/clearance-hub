@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #SBATCH -J collision-shapes60
-#SBATCH -p ice-gpu
+#SBATCH -p ice-gpu,ice-bw-gpu
 #SBATCH --gres=gpu:1
-#SBATCH --constraint=gpu-l40s|gpu-a40
+#SBATCH --constraint=gpu-l40s|gpu-a40|gpu-rtxpro-blackwell
 #SBATCH -N 1 --cpus-per-task=8 --mem=64G
 #SBATCH -t 00:30:00
 #SBATCH -o /storage/ice-shared/cs8803dml/project_mars_benji/logs/slurm/%x-%j.out
@@ -30,9 +30,14 @@ out="$TEAM/runs/collision_shapes/$(basename "$(dirname "$set_dir")")/$(basename 
 mkdir -p "$out"
 export ISAAC_EXEC_PWD="$EXT/RoboLab"
 export APPTAINERENV_PYTHONPATH="$sim_src:$CODE/clearance-core/src"
-export APPTAINERENV_CUDA_VISIBLE_DEVICES=0
+# The container's device: index 0 on an L40S or A40; on a Blackwell MIG slice (ice-bw-gpu) the slice's MIG UUID,
+# as ops/campaign60.sbatch and ops/robolab60_baseline.sbatch do (Kit does not find the slice by index).
+mig_uuid=""
+case "${CUDA_VISIBLE_DEVICES:-}" in MIG-*) mig_uuid="${CUDA_VISIBLE_DEVICES%%,*}" ;; esac
+[ -n "$mig_uuid" ] || mig_uuid=$(nvidia-smi -L 2>/dev/null | grep -oE "MIG-[0-9a-f-]+" | head -n 1 || true)
+export APPTAINERENV_CUDA_VISIBLE_DEVICES="${mig_uuid:-0}"
 sim_commit=$(git -C "$sim_src/.." rev-parse --short HEAD 2>/dev/null || echo unknown)
-echo "set $set_dir; clearance-sim $sim_commit from $sim_src; output $out; GPU $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)"
+echo "set $set_dir; clearance-sim $sim_commit from $sim_src; output $out; GPU $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1), container device $APPTAINERENV_CUDA_VISIBLE_DEVICES"
 
 mapfile -t tasks < <(python3 -c 'import json,sys
 rows = json.load(open(sys.argv[1]))["variants"].values()
