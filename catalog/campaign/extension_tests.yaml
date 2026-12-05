@@ -203,7 +203,7 @@ rows:
     check: {jobs: [7565081, 7565082, 7565083, 7565084, 7565085], loads: 38 of 38, instruction_sent_equals_record: 38 of 38, scenes: the source sets' checked scenes}
     published_on: https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7434881047
   - test: G1
-    tasks: [FruitsOnionToPlateTask (C13), ButterAboveRaisinTask (C1, C13), MustardAboveRaisinTask (C1), MustardInRightBinTask (C13)]
+    tasks: ["FruitsOnionToPlateTask (C13)", "ButterAboveRaisinTask (C1, C13)", "MustardAboveRaisinTask (C1)", "MustardInRightBinTask (C13)"]
     status: built, in their checks
     drafts:
       FruitsOnionToPlateTask_G1_C13: {hash: 47ea754364d6, source: FruitsOnionToPlateTask_C13/e369df46eabc, check_job: 7575936}
@@ -213,7 +213,7 @@ rows:
       MustardInRightBinTask_G1_C13: {hash: 4875a45b2aed, source: MustardInRightBinTask_C13/0edd17f023af, check_job: 7575647}
     reason: their instruction checks wait for a GPU (L40S, A40 or Blackwell all allocated or reserved, December 5 afternoon)
   - test: G1
-    tasks: [MustardAboveRaisinTask (C13), RubiksCubeOrBananaTask (C1, C13)]
+    tasks: ["MustardAboveRaisinTask (C13)", "RubiksCubeOrBananaTask (C1, C13)"]
     status: waiting
     reason: B1 has not yet published these sets (B1's order on #61, December 5)
   - test: J1
