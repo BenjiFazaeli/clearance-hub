@@ -49,7 +49,7 @@ Copy this folder to `~/scratch/DML_F26/claude-prompts/tandem/` first.
 
 Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are not run twice.
 
-**Compute.** Wave 1 is about 110 to 170 GPU-hours for pi0.5 and FLUX 3 Action (1.7 to 2.6 GPU-minutes per episode, scaled from `docs/throughput.md` to these tasks' horizons). That is roughly 18 to 28 hours on one account at about 6 simulator jobs. It fits by the Sat 20:00 cutoff if it starts Fri morning and queue waits stay short. Every test at 10 episodes per cell is about twice that, so T0 asks whether P3 to P5 run at 10 or 5.
+**Compute.** Wave 1 is about 110 to 170 GPU-hours for pi0.5 and FLUX 3 Action (1.7 to 2.6 GPU-minutes per episode, scaled from `docs/throughput.md` to these tasks' horizons). That is roughly 18 to 28 hours on one account at about 6 simulator jobs. It fits by the Sun 20:00 cutoff (moved from Sat 20:00 on December 5) if it starts Fri morning and queue waits stay short. Every test at 10 episodes per cell is about twice that, so T0 asks whether P3 to P5 run at 10 or 5.
 
 ## Schedule
 
@@ -58,9 +58,9 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | Wed 2 | Recheck scripted cells, release holds; #57, #19, #58 ready and merged; ledger follow-up; pi0.5 smoke | B1: placement, asset candidates. B2: manifest and launcher; P0 once Lane A hands off | Overrides and offsets (F2, F3, A5, B12) | Scorer fixes |
 | Thu 3 | AMP1 A1 cells; first paired result | B1: variants checked, BananaInBowlTask first, all by 23:00. B2: P0 runs | E11, E12, G1 support | Measures job |
 | Fri 4 | AMP1 campaign after go | B2: wave 1 smoke, go at 09:00, P1, P2 | D2, D4, E10; J1 tool | Scoring as episodes finish |
-| Sat 5 | Submissions stop 20:00 | Submissions stop 20:00 | | Interim analysis |
-| Sun 6 | | Hand-off 09:00 | | Freeze 18:00; figures; outline |
-| Mon 7 | | | | Talk |
+| Sat 5 | Runs continue | Runs continue | | Scoring as episodes finish |
+| Sun 6 | Submissions stop 20:00 | Submissions stop 20:00 | Publication cutoff 12:00 | Interim analysis |
+| Mon 7 | | Hand-off 09:00 | | Freeze 18:00; figures; outline; then the talk |
 
 ## Owner checklist
 
@@ -74,7 +74,7 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | Fri 4, 09:00 | Floor-share level from the first paired result; `DECISION:` go for B2's wave 1 and for AMP1's campaign cells |
 | Daily | Run T1; answer `OWNER QUESTION:` comments; merge pull requests that touch shared or protected paths |
 | When ready | The layer design (Lane C stops for it) |
-| Sun 6 | Read the outline; rehearse |
+| Mon 7, after the 18:00 freeze | Read the outline; rehearse |
 
 ## How the lanes avoid conflicts
 

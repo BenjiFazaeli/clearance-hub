@@ -58,9 +58,11 @@ Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1, B2 and B3, assigned 
    - The conditions of one task and executor run in the same or adjacent jobs, spread over GPU types.
    - Node and GPU type are recorded for every episode.
 9. **Cutoffs** (America/New_York):
-   - submissions stop Saturday, December 5, 2026, at 20:00, and running jobs finish;
-   - Lane B hands off by Sunday, December 6, at 09:00;
-   - the analysis freezes Sunday, December 6, at 18:00.
+   - Lane E publishes its sets by Sunday, December 6, 2026, at 12:00;
+   - submissions stop Sunday, December 6, 2026, at 20:00, and running jobs finish;
+   - Lane B hands off by Monday, December 7, at 09:00;
+   - the analysis freezes Monday, December 7, at 18:00.
+   - These are the cutoffs of December 2 moved 24 hours later (owner, December 5, 2026, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7433954621), posted on #60 to #64).
 
 ## Run order
 
@@ -112,7 +114,7 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | Before the analysis reads wave 1 results | Floor-share level from Lane D's rerun of the first paired result with the signed distance (addendum on #63); the floor share is the share of pairs in which both runs touch the object (owner, December 4, 2026, replacing "both runs inside the shared box" of December 3) |
 | Daily | Run T1; answer `OWNER QUESTION:` comments and SummerDrinks's `QUESTION` comments; merge pull requests that touch shared or protected paths |
 | When ready | The layer design (Lane C stops for it) |
-| Sun 6 | Read the outline; rehearse |
+| Mon 7, after the 18:00 freeze | Read the outline; rehearse (moved from Sunday on December 5) |
 
 ## Shared folder
 
@@ -132,10 +134,10 @@ Addendum, December 4, 11:30 EST: the owner's `DECISION:` on #60 (16:25 UTC) answ
 | B3 | #61 | none | not visible | AMP1 C1: 0 | No feasibility post yet. Hub #73 (servers wait for episode jobs) is merged, as Lane A told B3 on #61 |
 | C | #62 | none | none | not applicable | Session not started (no worktree, no post) |
 | D | #63 | none by Lane D (eval #6 is Lane A's known-answer check) | none | not applicable | Session not started. The primary measure ruling (21:12 UTC, December 3) asks it to add the signed shared-box distance and rerun the scripted table before any policy result is read |
-| E | #64 | none | none | not applicable | Session not started. B1 posted the A1 sets for F2, F3 and A5 (06:39 UTC). Lane E's publication cutoff is Saturday 12:00 |
+| E | #64 | none | none | not applicable | Session not started. B1 posted the A1 sets for F2, F3 and A5 (06:39 UTC). Lane E's publication cutoff is Sunday 12:00 (moved 24 hours on December 5) |
 
 | Shared figure | Value at the last fold |
 | --- | --- |
 | Free space on the team share | 215 GB of 2.0 TB (December 4, 2026, 09:01 EST), down from 222 GB at the first fold |
 | Ledger: outstanding projected bytes | 0.0 GB (0 live jobs seen from the owner's account; the helper sees each account's own jobs only) |
-| Time to the submission cutoff | 34 hours 55 minutes (Saturday, December 5, 20:00); Lane B hand-off in 47 hours 55 minutes; analysis freeze in 56 hours 55 minutes |
+| Time to the submission cutoff | 58 hours 55 minutes (Sunday, December 6, 20:00, moved 24 hours on December 5); Lane B hand-off in 71 hours 55 minutes; analysis freeze in 80 hours 55 minutes |

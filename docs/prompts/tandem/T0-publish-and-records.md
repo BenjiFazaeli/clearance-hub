@@ -62,9 +62,10 @@ In `clearance-hub`, on branch `agent/2026-12-02-T-tandem` from `origin/main`:
    - The conditions of one task and executor run in the same or adjacent jobs, spread over GPU types.
    - Node and GPU type are recorded for every episode.
 9. **Cutoffs** (America/New_York):
-   - submissions stop Sat 2026-12-05 20:00, and running jobs finish;
-   - Lane B hands off by Sun 09:00;
-   - the analysis freezes Sun 18:00.
+   - submissions stop Sun 2026-12-06 20:00, and running jobs finish;
+   - Lane B hands off by Mon 09:00;
+   - the analysis freezes Mon 18:00.
+   - (Moved 24 hours later by the owner on December 5, 2026; the plan first set Sat 20:00, Sun 09:00 and Sun 18:00.)
 
 **Run order**: copy the table from `00-README.md`.
 
