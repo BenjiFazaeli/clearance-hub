@@ -14,7 +14,7 @@ This folder holds the 15-minute talk's outline, its figures and `results.json`, 
 
 ## Sunday, December 6: the interim analysis
 
-Moved from Saturday by the owner's DECISION of December 5 on #63. Wave 1 contrasts are read only after the owner sets the floor share level (integrator notice of December 2 on #63). Run the freeze command of step 3 below with `--out $CLEARANCE_TEAM/runs/measures/analysis/interim_2026-12-06` (not `docs/talk`) and without `--labels`, then post the primary tables, the floor shares and `coverage` on #63 and #60. Nothing in `docs/talk/` changes.
+Moved from Saturday by the owner's DECISION of December 5 on #63. The owner set the floor rule on December 5, so wave 1 contrasts may be read. Run the freeze command of step 3 below with `--out $CLEARANCE_TEAM/runs/measures/analysis/interim_2026-12-06` (not `docs/talk`) and without `--labels`, then post the primary tables, the floor shares and `coverage` on #63 and #60. Nothing in `docs/talk/` changes.
 
 ## Sunday, December 6, after 20:00: the identifiability labels
 
@@ -30,14 +30,14 @@ The labeler job waits for the server's file `$CLEARANCE_TEAM/runs/servers60/amp1
 ## Monday, December 7: the freeze (by 18:00)
 
 1. **Measures are current.** The loop job (`clearance-scoring/scripts/measures_loop.sbatch`) rescores every 20 minutes; after the last episodes land, check its log shows a pass with `"scored": 0` and `"errors": 0`, then `touch $CLEARANCE_TEAM/runs/measures/STOP`.
-2. **The owner's floor rule** (decision 20; questions on #63 of December 5): the level, the fallback measure (a field of the measures rows, for example `speed_at_first_contact_m_s`), and whether the carried object counts as contact.
+2. **The owner's floor rule** (decision 20; [DECISION of December 5 on #63](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7441936541)): contact by the robot or the carried object, level 0.5, fallback `speed_at_first_contact_any_m_s`. These are the freeze's defaults, so the flags below may be left out.
 3. **Run the freeze** in a worktree of clearance-hub on a branch for Lane D, with clearance-eval's `src` on the path:
 
    ```
    PYTHONPATH=<clearance-eval>/src $CLEARANCE_TEAM/envs/clearance-$USER/dev/bin/python -m clearance_eval.analysis.freeze \
      --measures $CLEARANCE_TEAM/runs/measures --out <hub worktree>/docs/talk \
      --labels $CLEARANCE_TEAM/runs/campaign60/analysis/identifiability \
-     --floor-level <level> --fallback <field> --floor-contact robot_or_carried \
+     --floor-level 0.5 --fallback speed_at_first_contact_any_m_s --floor-contact robot_or_carried \
      --figures-python $CLEARANCE_TEAM/cache/$USER/envs/figures/bin/python \
      --repo clearance-scoring=<path> --repo clearance-eval=<path> --repo clearance-hub=<path>
    ```
