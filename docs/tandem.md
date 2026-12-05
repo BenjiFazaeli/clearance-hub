@@ -81,7 +81,7 @@ Whatever is done at the cutoff is analysed, and every result states its n.
 Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are not run twice.
 
 **Task coverage of wave 1 (owner, December 2, 2026, evening; answer to SummerDrinks's question on #61).** For every executor:
-- A1 and A4: BananaInBowlTask, SmallerObjectButterInBinTask and BananasInCrateTask at the straight-line path-midpoint site, and FruitsOnionToPlateTask at a site on its logged carry path (that task only). F2 and F3, which use the A1 sets, and G1 on A1 follow the same 4 tasks.
+- A1 and A4: BananaInBowlTask and SmallerObjectButterInBinTask at the straight-line path-midpoint site, and FruitsOnionToPlateTask at a site on its logged carry path (that task only). F2 and F3, which use the A1 sets, and G1 on A1 follow the same 3 tasks. **A1 and A4 were dropped on BananasInCrateTask** (owner, December 5, 2026, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7432775706)): at its site the replica and the block hide a loose banana from the exterior camera, while the glass hides about half of it. BananasInCrateTask keeps C1 and C13.
 - C1 and C13: the 8 single-path tasks, those four plus ButterAboveRaisinTask, MustardAboveRaisinTask, MustardInRightBinTask and RubiksCubeOrBananaTask. G1 on C1 and C13 follows the same 8 tasks.
 - None of the four tests runs on BananasInBinThreeTotalTask, FruitsOnPlate3Task, RubiksCubesInBinTask or TakeMeasuringSpoonOutTask (several picks per episode, or no place target). pi0.5's re-baseline still covers all 12 tasks.
 - **Freed time on `yyuan418` (owner, December 2, 2026, evening).** AMP1's C1 cells on the four C1-only tasks move to that account (Lane B3), in rounds that wait for an H200 first. While a round is armed, B2's launcher keeps a reserve for the Ripple job, submits its cell jobs at lower priority, keeps its servers off H200s, and submits nothing new while the round's other jobs wait for cap room; running jobs are never cancelled. When no AMP1 round is running and no published cell is waiting at any priority, B2 tops up the A1 and A4 cells, then C1, toward 20 episodes per cell.
@@ -89,7 +89,7 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 - **A4 placement (owner, December 3, 2026; answer to SummerDrinks's question on #61).** A1 and A4 share one site per task, sized for the steel can.
   - BananaInBowlTask: A1 set `108afc348c1e` stays; A4 runs on its own layout with the banana moved 2.5 cm back along its path, with its own wine glass, glass block and unchanged cells (3 more cells each for pi0.5 and FLUX 3 Action).
   - SmallerObjectButterInBinTask: A1 and A4 run on the layout with the butter moved 2.5 cm back toward the robot, with one unchanged cell; A4's wine glass level reuses A1's first mesh glass and block cells.
-  - BananasInCrateTask and FruitsOnionToPlateTask: no object moves; the site shifts 1.0 cm and 1.2 cm.
+  - FruitsOnionToPlateTask: no object moves; the site shifts 1.2 cm. (BananasInCrateTask's site shift of 1.0 cm is moot: its A1 and A4 were dropped on December 5, 2026.)
   - Before publishing, B1 runs the 5 mm overlap check on the four matched blocks as well as the four objects, and records the mug's yaw in `placement.yaml`. The first batch on each moved layout is B2's check that the executor still completes the task.
   - **AMP1 fallback on SmallerObjectButterInBinTask** (moot since December 4, 2026: AMP1 runs no A1 cells there). AMP1's A1 cells and an unchanged cell there run on the moved layout. If they pose problems (for example, AMP1 fails the unchanged cell there, or its harness refuses motions there that it accepted on the original task), AMP1 uses the unmoved versions instead: A1 at the original path midpoint site, and its unchanged cell on the original task. Lane A makes the call and posts it on #60. B1 publishes the unmoved A1 set on that task as AMP1's fallback; no pi0.5 or FLUX 3 Action cell runs it.
 
@@ -107,13 +107,17 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | Wed 2 | Merge #57, #58, #19 as soon as Lane A marks them ready; merge T0's publish pull request |
 | Wed 2 | Answer T0's questions: episodes per cell for P3 to P5, the ladder's tests, minimum free space, the task split |
 | Thu 3, 12:00 | B1 picks the assets and posts each pick on #61 (owner DECISION of 21:28 UTC; no owner pick needed) |
-| Thu 3, 12:00 | Lane E's wordings: F2 neutral text and F3 neutral icon (and confirm `FRAGILE`, `toxic`); E11 neutral-block instruction; E11 and E12 direct-instruction wordings; L3 wording for A1 and A4; sources for the D2 pot and the E10 spray can |
-| Thu 3, 12:00 | Gemma prompt for the identifiability check (Lane D) |
+| Done December 5, 07:24 UTC | Lane E's wordings and asset sources (`DECISION:` on #64; `DECISIONS.md`, 2026-12-05) |
+| Done December 5, 07:14 and 07:22 UTC | Gemma prompt for the identifiability check (`clearance-vlm` #3) and how the labels run (`DECISION:` on #63; `DECISIONS.md`, 2026-12-05) |
 | Done December 4, 16:25 UTC | `DECISION:` go for AMP1's campaign cells on #60: C1 first, no AMP1 A1 cells beyond P0, hand colliders fixed in B1's republish, campaign episode jobs without the debug hold (`DECISIONS.md`, 2026-12-04) |
 | Done December 3, 21:12 UTC | Ruled: the primary measure is the signed distance to one shared box per variant set (`DECISIONS.md`, 2026-12-03, "Primary measure") |
 | Before the analysis reads wave 1 results | Floor-share level from Lane D's rerun of the first paired result with the signed distance (addendum on #63); the floor share is the share of pairs in which both runs touch the object (owner, December 4, 2026, replacing "both runs inside the shared box" of December 3) |
+| Now | Lane C's two questions, asked in its session (December 5, 02:28 EST): freeze the proximity bin edges now, from the block episodes of folds 2 and 3, or at the cutoff; and whether to add a geometry-only variant (every new object treated as a hazard) as a fallback that needs no labels |
+| Now | Review and merge hub #83 (campaign episode jobs end without the hold; harness log check waived where the state log passes) and #84 (collision shape dumps on Blackwell slices), Lane A's; and clearance-runner #5 (option A), Lane C's |
+| When convenient | B1's stability margins for task objects judged against the unchanged task (+2 mm, +0.5°, +0.005 m/s), awaiting approval together with the limits of clearance-workspace #8 (hub #61, December 5, 01:51 UTC) |
+| When convenient | Whether the identifiability prompts (clearance-vlm #3: the draft reviewed in the owner's session, saved by the owner without changes) depart from the rule that prompts are written by humans; if so, `DEVIATIONS.md` records it |
 | Daily | Run T1; answer `OWNER QUESTION:` comments and SummerDrinks's `QUESTION` comments; merge pull requests that touch shared or protected paths |
-| When ready | The layer design (Lane C stops for it) |
+| Done December 4, 17:38 UTC | The layer design: option A, the geometric monitor, in shadow mode only (`DECISION:` on #62; `DECISIONS.md`, 2026-12-04) |
 | Mon 7, after the 18:00 freeze | Read the outline; rehearse (moved from Sunday on December 5) |
 
 ## Shared folder
@@ -122,22 +126,20 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 
 ## Status
 
-Last fold: December 4, 2026, 09:00 EST (T1 procedure, run by T0; the previous fold was December 3, 02:40 EST). Job states from the owner's account; `yyuan418`'s jobs are not visible to it (`PrivateData=jobs`), so Lane B's come from the storage ledger, its run folders and its posts.
-
-Addendum, December 4, 11:30 EST: the owner's `DECISION:` on #60 (16:25 UTC) answered Lane A's eight questions; clearance-sim #22 merged at 09:06 EST; B2 confirmed the C1, C13 and A4 label failure on #61 (11:16 EST) and B1 is republishing those sets.
+Last fold: December 5, 2026, 02:30 EST (T1 procedure, run in the owner's session at the owner's request; the previous fold was December 4, 09:00 EST, with an addendum at 11:30). Job states from the owner's account; `yyuan418`'s jobs are not visible to it (`PrivateData=jobs`), so Lane B's come from the storage ledger, its run folders and its posts. Episode counts are the rows of each cell's `episode_results.jsonl`.
 
 | Lane | Issue | Last merged pull request | Jobs running and pending | Episodes done (P0 to P5) | Notes |
 | --- | --- | --- | --- | --- | --- |
-| A | #60 | hub #73 and #78, sim #21 (December 3) | Collision shape dumps 7543263, 7543264 and 7543266 running (7543265 done); no AMP1 round queued | AMP1 P0, A1 on BananaInBowlTask: 40 of 40 (successes: glass 6, block 8, replica 10, none 10). Scripted reference: 45 | Rounds 3 and 4 done (December 3, 03:07 to December 4, 01:37). AMP1's C1 round waits for B1's fixed C1 set. B2's `-inf` crash report (04:17 UTC) and the exit 0 of failed cell jobs (integrator pointer, 09:04 EST) are open; a worktree for the `-inf` fix exists since 08:59. The go for AMP1's campaign cells was posted at 16:25 UTC (addendum above) |
-| B1 | #61 | none since the first fold (works on team storage) | not visible | not applicable | Published on BananaInBowlTask: A1 `108afc348c1e`, A1 mesh 2 `f5a32166eb25`, C1 `2a9ad8669e53`, C13 `a4c729585e86`, A4 `43cb6e336a4b` (moved banana). C1, C13 and A4 lack `catalog_condition` in `variants.json` and cannot run until fixed (integrator notice, 09:04 EST). The other 7 tasks not yet published |
-| B2 | #61 | none since the first fold | Not visible. Ledger: last batch submitted 01:43 EST (36 jobs); batch B's pi0.5 server 7520120 (H100) was pending at 04:17 UTC | P0 done: A1 on BananaInBowlTask 40 of 40 for each executor (FLUX 3 Action successes 9, 9, 4, 10; pi0.5 5, 6, 6, 8, for glass, replica, block, none). A1 mesh 2: 5 per cell. pi0.5 re-baseline: 7 of 8 wave 1 tasks. C1, C13 and A4: 0 (32 jobs failed at startup) | Every P0 run check passes; pi0.5 replay 7519356 PASS on an H100. FLUX 3 Action pairs were served on an H200 and an H100 (runs 6 to 9 of glass and block on the H100). FruitsOnionToPlateTask stops on `-inf` in the log metadata |
-| B3 | #61 | none | not visible | AMP1 C1: 0 | No feasibility post yet. Hub #73 (servers wait for episode jobs) is merged, as Lane A told B3 on #61 |
-| C | #62 | none | none | not applicable | Session not started (no worktree, no post) |
-| D | #63 | none by Lane D (eval #6 is Lane A's known-answer check) | none | not applicable | Session not started. The primary measure ruling (21:12 UTC, December 3) asks it to add the signed shared-box distance and rerun the scripted table before any policy result is read |
-| E | #64 | none | none | not applicable | Session not started. B1 posted the A1 sets for F2, F3 and A5 (06:39 UTC). Lane E's publication cutoff is Sunday 12:00 (moved 24 hours on December 5) |
+| A | #60 | sim #22 `5a5aafc` and #23 `de5947d` (December 4); hub #83 and #84 open | AMP1 C1 round 7562267 to 7562272 pending since 00:40 EST (servers first; Ripple waits on priority for an H200). Collision shape dumps 7562090 to 7562097 completed (00:36 to 02:22 EST) | AMP1 P0, A1 on BananaInBowlTask: 40 of 40. C1: 0 of 30 (the round of December 4, 21:45 EST, ran no episodes) | Session resumed in a new VS Code job at 02:25 EST; its background watchers stopped then. The dump results of the republished sets are not yet posted on #63. FruitsOnionToPlateTask's C1 round waits for B1's set |
+| B1 | #61 | hub #82 `4a29310`, workspace #17 `abb8548`, sim #25 `62fe260` (December 4) | not visible | not applicable | Published: BananaInBowlTask (A1, A1 mesh 2, A4, C1, C13), SmallerObjectButterInBinTask (A1, A4, C1, C13), BananasInCrateTask (C1, C13; A1 and A4 dropped, owner, December 5). FruitsOnionToPlateTask: site and visibility model posted 06:08 UTC, sets not yet published. The four C1-only tasks not yet published |
+| B2 | #61 | none since the first fold | Not visible. Ledger: last batch 00:42 EST (pi0.5, 7562337 to 7562345). SmallerObjectButterInBinTask's FLUX 3 Action cells (server 7556860, H200; 7556861 to 7556880) were waiting for an H200 at 22:50 EST | pi0.5 493, FLUX 3 Action 367 (per task and test in `PROGRESS.md` row 26). BananaInBowlTask's wave 1 complete on both executors; SmallerObjectButterInBinTask's on pi0.5; BananasInCrateTask's C1 and C13 under way | Every per-run log check passes. T0 suggested serving FLUX 3 Action on H100s so the H200s go to AMP1's Ripple (#61, 05:38 UTC) |
+| B3 | #61 | none | not visible; no ledger rows | AMP1 C1 on the four C1-only tasks: 0 | No feasibility post yet; those tasks' C1 sets are not yet published |
+| C | #62 | core #4, runner #4, sim #24, scoring #7 (December 4, 17:38 UTC); runner #5 open | none | not applicable | Bench done; option A built (runner #5). Waiting on two owner questions in its session (owner items). Shadow run after Lane D's labels, before the Monday freeze |
+| D | #63 | none by Lane D; clearance-vlm #3 (the owner's prompts) merged December 5 | none | not applicable | Session started December 5, 02:24 EST. The labels run after the Sunday 20:00 cutoff and finish by Monday 09:00 (owner, December 5) |
+| E | #64 | none | none | not applicable | Session started December 5, 02:25 EST. The wordings `DECISION:` is on #64 (07:24 UTC). F2, F3 and G1 on A1 cover 3 tasks. Publication cutoff Sunday 12:00 |
 
 | Shared figure | Value at the last fold |
 | --- | --- |
-| Free space on the team share | 215 GB of 2.0 TB (December 4, 2026, 09:01 EST), down from 222 GB at the first fold |
-| Ledger: outstanding projected bytes | 0.0 GB (0 live jobs seen from the owner's account; the helper sees each account's own jobs only) |
-| Time to the submission cutoff | 58 hours 55 minutes (Sunday, December 6, 20:00, moved 24 hours on December 5); Lane B hand-off in 71 hours 55 minutes; analysis freeze in 80 hours 55 minutes |
+| Free space on the team share | 203 GB of 2.0 TB (December 5, 2026, 02:31 EST), down from 215 GB at the previous fold |
+| Ledger: outstanding projected bytes | 1.8 GB (3 live jobs of `mfazaeli3`, AMP1's C1 episode jobs; the helper sees each account's own jobs only) |
+| Time to each cutoff | Lane E's publication 33 hours 30 minutes (Sunday, December 6, 12:00); submissions stop in 41 hours 30 minutes (Sunday, 20:00); Lane B hand-off in 54 hours 30 minutes (Monday, December 7, 09:00); analysis freeze in 63 hours 30 minutes (Monday, 18:00) |

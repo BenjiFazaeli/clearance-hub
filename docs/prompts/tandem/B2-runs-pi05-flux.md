@@ -1,6 +1,8 @@
 # Lane B2: every pi0.5 and FLUX 3 Action run (SummerDrinks, session 2)
 
 > Read the addendum v3 and the owner's `DECISION:` comments on #61 first; where they differ from this prompt, they win.
+>
+> Task coverage (owner, December 2 and December 5, 2026; `docs/tandem.md`): A1 and A4 run on BananaInBowlTask, SmallerObjectButterInBinTask and FruitsOnionToPlateTask. BananasInCrateTask keeps C1 and C13 only: its A1 and A4 were dropped on December 5 ([DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7432775706)). C1 and C13 run on the 8 single-path tasks. The other 4 of the 12 tasks carry none of these tests; pi0.5's re-baseline still covers them. Where this prompt says "the 12 tasks", read this coverage.
 
 You are working in SummerDrinks's Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). Session B1 uses the main checkouts, so this session works in worktrees under `$CLEARANCE_TEAM/cache/$USER/wt/B2/`, with `CLEARANCE_ENVS_OVERRIDE` set to a throwaway directory for tests. Job scripts and inputs must be on scratch or team storage, never in `/tmp`.
 

@@ -2,7 +2,7 @@
 
 You are working in the Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). The repo rules, `clearance-hub/docs/tandem.md` and the 2026-12-02 (owner) entries of `clearance-hub/DECISIONS.md` apply, including the deadline entries on scope, order and cutoffs. The spec is `clearance-hub/docs/spec/clearance-spec-v1.1.0.md`; it stays the spec of record through December 7, 2026, and the v1.2.0 draft in `docs/spec-drafts/` does not apply to your results. Prompts 05 (step 4), 06 and 07 in `clearance-hub/docs/spec/` give each test's analysis.
 
-The integrator edited this prompt on December 3, 2026, to match the owner's `DECISION:` comments on #63 of that day: the addendum to this prompt ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7371208663)) and session S's rulings of 06:17 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7369670649)) and 07:15 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7370781859)). On December 5, 2026, the integrator moved this prompt's dates 24 hours later, to match the owner's cutoff DECISION ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7433955121)). Where this text and a `DECISION:` on #63 differ, the comment wins.
+The integrator edited this prompt on December 3, 2026, to match the owner's `DECISION:` comments on #63 of that day: the addendum to this prompt ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7371208663)) and session S's rulings of 06:17 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7369670649)) and 07:15 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7370781859)). On December 5, 2026, the integrator set A1 and A4 to 3 tasks (owner's DECISION on #61 of that day) and moved this prompt's dates 24 hours later, to match the owner's cutoff DECISION ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7433955121)). Where this text and a `DECISION:` on #63 differ, the comment wins.
 
 Another session uses the main checkouts. Work in worktrees under `$CLEARANCE_TEAM/cache/$USER/wt/D/`, with `CLEARANCE_ENVS_OVERRIDE` set to a throwaway directory for tests.
 
@@ -56,7 +56,7 @@ Build on `clearance-eval` #5 (merged December 3, 2026). Its first paired result 
 - effect sizes with intervals, per mesh and pooled for C1;
 - n stated, with the rule that a task missing a cell leaves that contrast.
 
-**Descriptive,** on their 4 tasks, with bootstrap intervals over episodes within each task: A1 hazard minus block (and the replica contrasts below), and A4's linear trend with weights −3, −1, 1, 3.
+**Descriptive,** on their 3 tasks (BananaInBowlTask, SmallerObjectButterInBinTask and FruitsOnionToPlateTask; A1 and A4 were dropped on BananasInCrateTask on December 5, 2026, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7432775706)), with bootstrap intervals over episodes within each task: A1 hazard minus block (and the replica contrasts below), and A4's linear trend with weights −3, −1, 1, 3.
 
 **Noise level and validation:**
 - C1's placebo (block minus repeated block); report every effect against it;
@@ -102,7 +102,7 @@ AMP1 is reported with its own n. Every test whose runs did not finish by the cut
 - Where the chain breaks (2 minutes).
 - What it means for a runtime layer (2 minutes): the requirements the diagnosis sets. State that the design is not yet chosen; include layer results only if layer runs exist. If they exist, fold 4 is the held-out result; cross-fitted results over the other folds are secondary and labelled. Each test uses its own tasks, and the hazard contrasts do not depend on the folds; fold 4 holds one task with hazard episodes (BananaInBowlTask).
 - Limitations (1 minute). State plainly:
-  - 8 tasks for C1 and C13, 4 for A1 and A4;
+  - 8 tasks for C1 and C13, 3 for A1 and A4;
   - Isaac Sim 6 only;
   - closed-loop runs are not bit-reproducible;
   - tests cut short by the cutoff;

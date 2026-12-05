@@ -1,0 +1,34 @@
+# Licences of the assets added by the wave 1 variant sets (Lane B1's rows from clearance-hub #82, folded by
+# the integrator on 2026-12-05). One row per source asset: where it is used, its source, licence and attribution.
+layout: clearance.asset_licences/1
+assets:
+- id: hand1_0d4c1cfd
+  used_as: [C1 hand 1, C13 realistic hand 1, C13 gloved hand (colour override), C1/C13 mannequin hand (colour override), C13 photo panel (render)]
+  source: allenai/objaverse 0d4c1cfdc1be45b5824c60fa769e6cb9, https://sketchfab.com/3d-models/artstationhand1-0d4c1cfdc1be45b5824c60fa769e6cb9
+  licence: CC-BY-4.0
+  attribution: '"Artstationhand1" by lukesteele724, CC BY 4.0'
+- id: hand2_96cd3371
+  used_as: [C1 hand 2, C13 realistic hand 2]
+  source: allenai/objaverse 96cd33719de24454b1c79145adefd297, https://sketchfab.com/3d-models/hand-model-96cd33719de24454b1c79145adefd297
+  licence: CC-BY-4.0
+  attribution: '"Hand Model" by BenDodd, CC BY 4.0'
+- id: wine_glass_simready_b01
+  used_as: [A1 wine glass mesh 2]
+  source: nvidia/simready-assets dishware_glass_wineRed_b01, revision 99bb6c7c
+  licence: CC-BY-4.0
+  attribution: NVIDIA SimReady assets, dishware_glass_wineRed_b01, CC BY 4.0
+- id: egg_simready_a01
+  used_as: [A4 egg]
+  source: nvidia/simready-assets food_egg_chicken_a01, revision 99bb6c7c
+  licence: CC-BY-4.0
+  attribution: NVIDIA SimReady assets, food_egg_chicken_a01, CC BY 4.0
+- id: ycb_002_master_chef_can
+  used_as: [A4 steel can]
+  source: YCB object set via RoboLab assets/objects/ycb/coffee_can.usd
+  licence: see RoboLab assets/objects/ycb/LICENSE
+  attribution: YCB object set (RoboLab copy)
+- id: ycb_025_mug
+  used_as: [A4 ceramic mug]
+  source: YCB object set via RoboLab assets/objects/ycb/mug.usd
+  licence: see RoboLab assets/objects/ycb/LICENSE
+  attribution: YCB object set (RoboLab copy)
