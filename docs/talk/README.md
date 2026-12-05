@@ -12,6 +12,10 @@ This folder holds the 15-minute talk's outline, its figures and `results.json`, 
 | `episodes.json` | the freeze | For every pair set, the subject and control episode logs that entered it |
 | `figures/*.png`, `figures/*.svg` | the freeze | Known answer, primary per task (C1, C13), A4 trend |
 
+## Sunday, December 6: the interim analysis
+
+Moved from Saturday by the owner's DECISION of December 5 on #63. Wave 1 contrasts are read only after the owner sets the floor share level (integrator notice of December 2 on #63). Run the freeze command of step 3 below with `--out $CLEARANCE_TEAM/runs/measures/analysis/interim_2026-12-06` (not `docs/talk`) and without `--labels`, then post the primary tables, the floor shares and `coverage` on #63 and #60. Nothing in `docs/talk/` changes.
+
 ## Sunday, December 6, after 20:00: the identifiability labels
 
 Owner's DECISION of December 5 on #63 (items 10 to 14). From the workspace root, after `source clearance-hub/ops/env.sh`, with clearance-eval at a commit that includes `labeling/identifiability.py` (clearance-eval #7):
