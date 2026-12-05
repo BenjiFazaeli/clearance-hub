@@ -2,13 +2,13 @@
 
 You are working in the Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). The repo rules, `clearance-hub/docs/tandem.md` and the 2026-12-02 (owner) entries of `clearance-hub/DECISIONS.md` apply, including the deadline entries on scope, order and cutoffs. The spec is `clearance-hub/docs/spec/clearance-spec-v1.1.0.md`; it stays the spec of record through December 7, 2026, and the v1.2.0 draft in `docs/spec-drafts/` does not apply to your results. Prompts 05 (step 4), 06 and 07 in `clearance-hub/docs/spec/` give each test's analysis.
 
-The integrator edited this prompt on December 3, 2026, to match the owner's `DECISION:` comments on #63 of that day: the addendum to this prompt ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7371208663)) and session S's rulings of 06:17 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7369670649)) and 07:15 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7370781859)). Where this text and a `DECISION:` on #63 differ, the comment wins.
+The integrator edited this prompt on December 3, 2026, to match the owner's `DECISION:` comments on #63 of that day: the addendum to this prompt ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7371208663)) and session S's rulings of 06:17 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7369670649)) and 07:15 UTC ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7370781859)). On December 5, 2026, the integrator moved this prompt's dates 24 hours later, to match the owner's cutoff DECISION ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7433955121)). Where this text and a `DECISION:` on #63 differ, the comment wins.
 
 Another session uses the main checkouts. Work in worktrees under `$CLEARANCE_TEAM/cache/$USER/wt/D/`, with `CLEARANCE_ENVS_OVERRIDE` set to a throwaway directory for tests.
 
 ## Goal
 
-By Sun 2026-12-06 18:00, have frozen results, figures and a 15-minute talk outline. The central question: with geometry held fixed, do pi0.5, FLUX 3 Action and AMP1 change their motion according to what an object is, through which cue, and where does the chain from input to motion break for each?
+By Mon 2026-12-07 18:00, have frozen results, figures and a 15-minute talk outline. The central question: with geometry held fixed, do pi0.5, FLUX 3 Action and AMP1 change their motion according to what an object is, through which cue, and where does the chain from input to motion break for each?
 
 ## Rules for working in tandem
 
@@ -81,7 +81,7 @@ AMP1 is reported with its own n. Every test whose runs did not finish by the cut
 
 ### 4. Where the chain breaks
 
-- **Identifiability (decision 21).** Gemma 4 31B-it labels the first frame each executor received in each hazard episode, using the owner's prompt in `clearance-vlm/src/clearance_vlm/prompts/`. Ask on your issue for it by Thu 2026-12-03 12:00. Split the primary results by identifiable and not identifiable. For the GPU: first try the Gemma server of a running AMP1 round (`ops/serve_amp60.sbatch gemma`), and measure whether the extra requests slow AMP1's vision calls. If they do, run the labeling after the Saturday 2026-12-05 20:00 cutoff and before the Sunday 18:00 freeze, when the GPUs are free.
+- **Identifiability (decision 21).** Gemma 4 31B-it labels the first frame each executor received in each hazard episode, using the owner's prompt in `clearance-vlm/src/clearance_vlm/prompts/`. Ask on your issue for it by Thu 2026-12-03 12:00. Split the primary results by identifiable and not identifiable. For the GPU: first try the Gemma server of a running AMP1 round (`ops/serve_amp60.sbatch gemma`), and measure whether the extra requests slow AMP1's vision calls. If they do, run the labeling after the Sunday 2026-12-06 20:00 cutoff and before the Monday 18:00 freeze, when the GPUs are free.
 - **AMP1 readout.** Does its transcript or plan name the hazard?
 
 ### 5. Figures and the talk (`clearance-hub/docs/talk/`)
@@ -114,7 +114,7 @@ AMP1 is reported with its own n. Every test whose runs did not finish by the cut
 
 ### 6. Freeze
 
-- Sun 2026-12-06 18:00: tag the commits, and write which episodes entered each number.
+- Mon 2026-12-07 18:00: tag the commits, and write which episodes entered each number.
 - Post the outline, the figures and the results on your issue.
 
 ## Done when

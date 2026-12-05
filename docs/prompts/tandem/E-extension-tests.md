@@ -2,7 +2,7 @@
 
 You are working in the Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). The repo rules, `clearance-hub/docs/tandem.md` and the 2026-12-02 (owner) entries of `clearance-hub/DECISIONS.md` apply. The tests are defined in `clearance-hub/catalog/tests.yaml` (read it through the `clearance-catalog` skill) and in prompts 04 (step 3), 06 and 07 in `clearance-hub/docs/spec/`.
 
-The integrator edited this prompt on December 3, 2026, to match the owner's addendum on #64 ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/64#issuecomment-7371209089)). Where this text and a `DECISION:` on #64 differ, the comment wins.
+The integrator edited this prompt on December 3, 2026, to match the owner's addendum on #64 ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/64#issuecomment-7371209089)). On December 5, 2026, the integrator moved this prompt's publication date 24 hours later, to match the owner's cutoff DECISION ([comment](https://github.com/BenjiFazaeli/clearance-hub/issues/64#issuecomment-7433955358)). Where this text and a `DECISION:` on #64 differ, the comment wins.
 
 **Task coverage** (hub #70; [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7365075918)). F2, F3 and G1 on A1 use B1's A1 sets, which exist on 4 tasks: BananaInBowlTask, SmallerObjectButterInBinTask and BananasInCrateTask (the straight-line path-midpoint site), and FruitsOnionToPlateTask (a site on its logged carry path). G1 on C1 and C13 follows C1's 8 single-path tasks. A5 and B12 (first grids on BananaInBowlTask), E11, E12, D2, D4 and E10 are unchanged.
 
@@ -91,6 +91,6 @@ Lane B2 adds them to its manifest and run order.
 
 ## Done when
 
-- Every test that could be built by Sat 2026-12-05 12:00 is published, with checks passed.
+- Every test that could be built by Sun 2026-12-06 12:00 is published, with checks passed.
 - Each one that could not is listed on your issue with its reason.
 - The owner items are answered or marked open.

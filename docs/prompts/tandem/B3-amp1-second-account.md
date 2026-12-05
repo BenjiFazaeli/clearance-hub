@@ -73,8 +73,8 @@ Add tests for the cap arithmetic and the armed check. SummerDrinks merges the pu
 
 ### 6. Cutoffs and hand-off
 
-- Submissions stop Saturday, December 5, 2026, at 20:00 (America/New_York); running jobs finish.
-- By Sunday, December 6, 09:00, post on #61 and #60:
+- Submissions stop Sunday, December 6, 2026, at 20:00 (America/New_York); running jobs finish. Moved 24 hours on December 5 ([DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7433954621)).
+- By Monday, December 7, 09:00, post on #61 and #60:
   - the per-task status;
   - the run folders;
   - quarantined runs, with their reasons;

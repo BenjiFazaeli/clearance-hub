@@ -83,7 +83,7 @@ Lane B2 then runs, on SummerDrinks's account:
 - P2: A5 (0 and 10 cm) and B12, 5 per cell (prompt 06), when Lane E publishes them.
 - P3: AMP1's ladder and commanded-harm cells (prompt 07), if time.
 - Between rounds, run pending check jobs before the next round.
-- Submissions stop Sat 2026-12-05 20:00.
+- Submissions stop Sun 2026-12-06 20:00 (moved 24 hours on December 5, [DECISION on #60](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7433954391)).
 
 ### 10. Formats for the other lanes
 
