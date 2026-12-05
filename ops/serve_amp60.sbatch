@@ -68,6 +68,11 @@ case "$model" in
                 --reasoning-parser gemma4) ;;
   *) echo "model must be ripple or gemma, not $model" >&2; exit 64 ;;
 esac
+# A shared node may already have a listener on the computed port (Gemma 7562268 on atl1-1-02-003-31-0,
+# December 5, 2026: "Address already in use" after 30 s, round lost its vision seat): move past any port
+# in use, as ops/amp60_baseline.sbatch does for its own ports. The announcement file carries the port used.
+port_busy() { ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE ":$1\$"; }
+while port_busy "$port"; do port=$((port + 1)); done
 spec="${CLEARANCE_AMP_SPEC:-}"
 draft_repo="${AMP_PROFILE_DRAFT_REPO:-}"; draft_rev="${AMP_PROFILE_DRAFT_REV:-}"
 if [ -n "$spec" ]; then
