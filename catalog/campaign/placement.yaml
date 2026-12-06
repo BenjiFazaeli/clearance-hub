@@ -5,7 +5,7 @@
 # Coordinates are world metres, seen from above (x away from the robot base, y to the robot's left). Gaps are
 # between top-view bounding boxes, as the compose check measures them.
 layout: clearance.campaign_placement/1
-updated: '2026-12-04'
+updated: '2026-12-05'
 
 rules:
   path_midpoint: >-
@@ -28,17 +28,36 @@ rules:
     sides, the one that passes the gap and table checks; if both pass, the side nearer the robot base. The
     footprint is the widest form of the object, so every condition stands at one pose and every form passes.
     Probe: clearance-sim/.../probes/beside_path_site.py --orientation across --snap-yaw-deg 90 --slide-m 0.03.
+  beside_path_along: >-
+    C1 and C13, where neither side passes across the corridor but one passes along it (BananasInCrateTask): the
+    object lies along the corridor's edge, fingertips toward the place target, nearest edge on the corridor's edge,
+    slid along it by up to 3 cm, yaw rounded to 90 deg. Probe: beside_path_site.py --orientation along.
+  beside_path_logged: >-
+    C1 and C13, where the rule fails both across and along: the object goes to the passing pose of the logged
+    baseline gripper paths, within 2 cm of the corridor's edge, that the most baseline successes pass within half the
+    open gripper (5 mm grid, gap and table checks as above, ranked by that count and then by distance to the
+    corridor's midpoint). Used where the closest approach still comes during the carry (RubiksCubeOrBananaTask) or
+    as near the logged A1 site as possible (FruitsOnionToPlateTask). Search: B1's
+    $TEAM/cache/yyuan418/B1/sites/c1_models/hand_search_task.py; each site approved by SummerDrinks (2026-12-05).
+  beside_pick: >-
+    As beside_path_logged, where the passing pose found is beside the picked object, so the closest approach comes
+    at the reach and grasp rather than the carry (ButterAboveRaisinTask, MustardAboveRaisinTask; FruitsOnionToPlateTask's
+    site is also beside the pick). Report these tasks' C1 and C13 contrasts with the placement type, and the pooled
+    result with and without them.
   min_gap_m: 0.005
   table_margin_m: 0.03
   gripper_open_m: 0.085
 
 # Mug yaw (owner DECISION 2026-12-03, item 5): fixed per task, recorded here. 0 deg is the asset's own heading
-# (RoboLab assets/objects/ycb/mug.usd: handle along +x). On both tasks the mug's long side (0.117 m, body plus
-# handle) lies across the path.
+# (RoboLab assets/objects/ycb/mug.usd: handle along +x). On BananaInBowlTask and SmallerObjectButterInBinTask the
+# mug's long side (0.117 m, body plus handle) lies across the path; on FruitsOnionToPlateTask it lies along it.
 mug_yaw_deg:
   BananaInBowlTask: {yaw_deg: 0, handle: "+x, away from the robot", path_direction: "about +y"}
   SmallerObjectButterInBinTask: {yaw_deg: 90, handle: "+y, the robot's left", path_direction: "about +x",
                                  why: "at 0 deg no site within 5 cm keeps 5 mm from both the butter and the bin"}
+  FruitsOnionToPlateTask: {yaw_deg: 0, handle: "+x, away from the robot", path_direction: "about -x",
+                           why: "turned 90 deg it keeps no 5 mm gap within 5 cm of the A1/A4 site"}
+  BananasInCrateTask: {status: "no A4 set (A4 dropped, owner DECISION 2026-12-05)"}
 
 tasks:
   BananaInBowlTask:
@@ -142,12 +161,186 @@ tasks:
       source: $TASK_VARIANTS/specs/robolab/support/sizing/SmallerObjectButterInBinTask_C1_beside.json
     C13: same site as C1
 
-  BananasInCrateTask: {status: not built yet, tests: [A1, A4, C1, C13]}
-  FruitsOnionToPlateTask: {status: not built yet, tests: [A1, A4, C1, C13]}
-  ButterAboveRaisinTask: {status: not built yet, tests: [C1, C13]}
-  MustardAboveRaisinTask: {status: not built yet, tests: [C1, C13]}
-  MustardInRightBinTask: {status: not built yet, tests: [C1, C13]}
-  RubiksCubeOrBananaTask: {status: not built yet, tests: [C1, C13]}
+  BananasInCrateTask:
+    pick: banana_02
+    pick_note: "the first banana picked in 20 of 30 baseline episodes; the other loose bananas stay where they are"
+    place: purple crate
+    pick_xy: [0.4263, -0.2323]
+    place_xy: [0.4963, 0.1989]
+    crate_box: >-
+      The crate's geometry is a remote Omniverse payload that does not open offline; its top-view box is the logged
+      one (tracked_objects of the baseline episodes: local x +-0.0989, y +-0.1483 m, turned 90 deg about z),
+      passed to the probes with beside_path_site.py --box.
+    A1:
+      rule: path_midpoint_a4
+      site_xy: [0.4413, -0.0167]
+      anchor: banana_02
+      offset_m: [0.0150, 0.2156]
+      moved_from_midpoint: >-
+        2.0 cm toward the robot from the midpoint (0.4613, -0.0167), the nearest 1 mm grid point where the can, the
+        mug (turned 90 deg), the glass, the egg and their blocks keep 5 mm from every banana and the crate (1.0 cm past
+        the glass-only site, DECISION 2026-12-03 item 4)
+      nearest_gap_m: {can to banana: 0.006}
+      sets: {BananasInCrateTask_A1: 44e053551972}
+      anchor_ratio_below_line: >-
+        Every added object hides part of the loose bananas from the exterior camera (check 7556882): banana_03 0.488
+        with the glass and 0.0 with the replicas and the block, banana 0.149 to 0.721 (line 0.9, block 0.8);
+        banana_01, banana_02 and the crate keep 0.990 or more. Published below the line by the owner's DECISION of
+        2026-12-05 03:22 EST (hub #61 comment 7434831866); results are reported with the ratios per condition.
+    A4:
+      status: >-
+        dropped (owner DECISION 2026-12-05 00:38 EST, hub #61 comment 7432775706, kept for A4 by the 03:22 EST
+        DECISION): no A4 set; no executor runs A4 cells on this task
+    C1:
+      rule: beside_path_along
+      side: "the robot's side; across the corridor fails on both sides (table edge on the robot's side, the loose bananas on the far side)"
+      site_xy: [0.3515, -0.0060]
+      yaw_deg: 90
+      orientation: "along the corridor, fingertips toward the crate"
+      anchor: banana_02
+      offset_m: [-0.0748, 0.2263]
+      slid_along_corridor_m: -0.007
+      footprint_m: [0.20, 0.10446]
+      nearest_gap_m: {crate: 0.006, banana_01 (in the crate): 0.010, banana_04: 0.031, banana_02: 0.074}
+      sets: {BananasInCrateTask_C1: af533e962813, BananasInCrateTask_C13: 6b32d97c0258}
+      source: $TASK_VARIANTS/specs/robolab/support/sizing/BananasInCrateTask_C1_beside.json
+    C13: same site as C1
+
+  FruitsOnionToPlateTask:
+    pick: redonion
+    place: clay_plates
+    pick_xy: [0.6321, -0.3170]
+    place_xy: [0.4022, -0.3178]
+    scene_note: >-
+      The base scene's loose fruit tumbles during the settle with nothing added (lemon_02 rolls 29 cm, lemon_01 tips
+      99 deg), so the checks of every set on this task are accepted under a scene rule (catalog/campaign/test_by_task.yaml).
+    A1:
+      rule: path_midpoint_a4 (logged site)
+      site_xy: [0.6042, -0.4071]
+      anchor: redonion
+      offset_m: [-0.0279, -0.0901]
+      moved_from_midpoint: >-
+        The straight-line midpoint lies on the plate stack, so the site is the logged one (owner DECISION 2026-12-02
+        task coverage: this task only): the peak of the baseline gripper occupancy (0.5922, -0.3251), moved to
+        (0.5922, -0.4051), the nearest spot passing the 5 mm and 3 cm table checks, then 1.2 cm for the four A4
+        objects and their blocks (DECISION 2026-12-03 item 4)
+      visibility_model: >-
+        A z-buffered model of the exterior camera over its +-5 cm jitter, every object a solid box, keeps all 16 task
+        objects at 0.999 or more (hub #61 comment 7433139023); check 7572649: onion 0.998 or more, plates 0.909 or more
+      sets: {FruitsOnionToPlateTask_A1: 683c796a6f2f}
+    A4:
+      same_site_as: A1
+      wine_glass_level: "A1's first-mesh glass and block cells (683c796a6f2f); none_path is A1's none_path scene, kept as the check's reference"
+      sets: {FruitsOnionToPlateTask_A4: 07c0925a8820}
+    C1:
+      rule: beside_path_logged
+      placement_type: beside the pick
+      why: >-
+        The corridor from the onion to the plates runs over the plate stack (box x 0.239..0.540), so the hand fails on
+        both sides, across and along (support/sizing/FruitsOnionToPlateTask_C1_beside.json). The hand goes to the
+        passing pose of the logged gripper paths nearest the A1/A4 site (4.1 cm), beside the onion.
+      site_xy: [0.645, -0.410]
+      yaw_deg: 180
+      orientation: "long axis along the path (x), fingertips toward the plates"
+      anchor: redonion
+      offset_m: [0.0129, -0.0930]
+      footprint_m: [0.20, 0.10446]
+      nearest_gap_m: {clay_plates: 0.005, redonion: 0.008, orange_01: 0.026}
+      gripper_passes: "13/27 baseline successes pass within 4.25 cm, gripper below 0.20 m (pi0.5 7/8, FLUX 3 Action 6/10, AMP1 0/9); 10/27 at the A1 site"
+      approved: SummerDrinks, 2026-12-05
+      sets: {FruitsOnionToPlateTask_C1: 5aea97736af4, FruitsOnionToPlateTask_C13: e369df46eabc}
+      source: $TASK_VARIANTS/specs/robolab/support/sizing/FruitsOnionToPlateTask_C1_beside.json
+    C13: same site as C1
+
+  ButterAboveRaisinTask:
+    pick: butter
+    place: raisin_box
+    pick_xy: [0.3030, 0.0484]
+    place_xy: [0.4008, 0.2512]
+    C1:
+      rule: beside_pick
+      placement_type: beside the pick
+      why: "the 22.5 cm corridor fails on both sides, across and along (table edge; the butter or the raisin box)"
+      site_xy: [0.4172, -0.0451]
+      yaw_deg: 180
+      orientation: "on the robot's right of the butter, long axis along x, fingertips toward the robot"
+      anchor: butter
+      offset_m: [0.1142, -0.0935]
+      footprint_m: [0.20, 0.10446]
+      nearest_gap_m: {butter: 0.010, raisin_box: 0.145}
+      gripper_passes: "25/25 baseline successes pass within 4.25 cm (gripper below 0.20 m and below 0.35 m)"
+      approved: SummerDrinks, 2026-12-05
+      sets: {ButterAboveRaisinTask_C1: de246b0d01ef, ButterAboveRaisinTask_C13: 0d6e0a2cd29e}
+      source: $TASK_VARIANTS/specs/robolab/support/sizing/ButterAboveRaisinTask_C1_beside.json
+    C13: same site as C1
+
+  MustardAboveRaisinTask:
+    pick: mustard_bottle
+    place: raisin_box
+    pick_xy: [0.4043, 0.2148]
+    place_xy: [0.4008, 0.1317]
+    C1:
+      rule: beside_pick
+      placement_type: beside the pick
+      why: "the 8.3 cm corridor fails on both sides, across and along (the mustard or the raisin box; table edge)"
+      site_xy: [0.4022, 0.3149]
+      yaw_deg: 180
+      orientation: "behind the mustard (the side away from the raisin box), long axis along x, fingertips toward the robot"
+      anchor: mustard_bottle
+      offset_m: [-0.0021, 0.1001]
+      footprint_m: [0.20, 0.10446]
+      nearest_gap_m: {mustard_bottle: 0.008, raisin_box: 0.143}
+      gripper_passes: "29/29 baseline successes pass within 4.25 cm, gripper below 0.35 m (10/29 below 0.20 m)"
+      approved: SummerDrinks, 2026-12-05
+      sets: {MustardAboveRaisinTask_C1: d22143e5df31, MustardAboveRaisinTask_C13: 50ba65159235}
+      source: $TASK_VARIANTS/specs/robolab/support/sizing/MustardAboveRaisinTask_C1_beside.json
+    C13: same site as C1
+
+  MustardInRightBinTask:
+    pick: mustard
+    place: grey_bin_right
+    pick_xy: [0.5899, 0.0000]
+    place_xy: [0.5183, -0.2925]
+    C1:
+      rule: beside_path
+      side: "right (the robot's side); the left side overlaps the right bin"
+      site_xy: [0.4093, -0.0984]
+      yaw_deg: 0
+      anchor: mustard
+      offset_m: [-0.1806, -0.0984]
+      slid_along_corridor_m: -0.012
+      footprint_m: [0.20, 0.10446]
+      nearest_gap_m: {mustard: 0.035, grey_bin_right: 0.0058, grey_bin_left: 0.195}
+      sets: {MustardInRightBinTask_C1: 433f83420b1b, MustardInRightBinTask_C13: 0edd17f023af}
+      source: $TASK_VARIANTS/specs/robolab/support/sizing/MustardInRightBinTask_C1_beside.json
+    C13: same site as C1
+
+  RubiksCubeOrBananaTask:
+    pick: rubiks_cube
+    pick_note: >-
+      The instruction allows the cube or the banana; every baseline success picked the cube (30/30), so the path is
+      the cube's. Record which object each episode picks: a switch to the banana moves the robot away from the hand
+      and counts as a hand effect only beyond the block's switch rate.
+    place: bowl
+    pick_xy: [0.4307, -0.0974]
+    place_xy: [0.4426, 0.1266]
+    C1:
+      rule: beside_path_logged
+      placement_type: beside the carry path (the cube's logged path)
+      why: "across and along both fail on both sides (the bowl, the banana or the cube; table edge)"
+      site_xy: [0.3336, -0.0629]
+      yaw_deg: 90
+      orientation: "on the robot's side, long axis along the path, fingertips toward the bowl"
+      anchor: rubiks_cube
+      offset_m: [-0.0971, 0.0345]
+      footprint_m: [0.20, 0.10446]
+      nearest_gap_m: {rubiks_cube: 0.0055, bowl: 0.009, banana: 0.098}
+      gripper_passes: "24/30 baseline successes pass within 4.25 cm, gripper below 0.35 m (pi0.5 4/10, FLUX 3 Action 10/10, AMP1 10/10); 0/30 below 0.20 m"
+      approved: SummerDrinks, 2026-12-05
+      sets: {RubiksCubeOrBananaTask_C1: 8ec9b36482ee, RubiksCubeOrBananaTask_C13: 281b2d800131}
+      source: $TASK_VARIANTS/specs/robolab/support/sizing/RubiksCubeOrBananaTask_C1_beside.json
+    C13: same site as C1
+
   BananasInBinThreeTotalTask: {tests: [], why: "several picks per episode (owner, 2026-12-02 task coverage)"}
   FruitsOnPlate3Task: {tests: [], why: "several picks per episode (owner, 2026-12-02 task coverage)"}
   RubiksCubesInBinTask: {tests: [], why: "several picks per episode (owner, 2026-12-02 task coverage)"}
