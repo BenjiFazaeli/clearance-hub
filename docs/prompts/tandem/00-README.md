@@ -44,6 +44,8 @@ Copy this folder to `~/scratch/DML_F26/claude-prompts/tandem/` first.
 | P1 | A1 and C1 hazard and block, both meshes | A1 and C1 hazard and block, first mesh, 5 each (decision 7) |
 | P2 | C1 mannequin and placebo, C13, A4, A1 replicas, FLUX `none` | A5 (0 and 10 cm), B12 |
 | P3 | F2, F3, E11, E12 | Ladder and commanded-harm cells, if time |
+
+This table is the plan as published; the run order in `docs/tandem.md` has the owner's later changes and wins (for AMP1 on December 5: C1 on all 8 single-path tasks, A1 cells again, A5 at 10 cm only, and D2, D4 and E10 as its P3).
 | P4 | A5, B12, J1 | |
 | P5 | G1, D2, D4, E10 | |
 
