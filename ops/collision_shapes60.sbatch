@@ -42,7 +42,7 @@ echo "set $set_dir; clearance-sim $sim_commit from $sim_src; output $out; GPU $(
 mapfile -t tasks < <(python3 -c 'import json,sys
 rows = json.load(open(sys.argv[1]))["variants"].values()
 for r in sorted(rows, key=lambda r: r["task"]):
-    if r.get("asset"):
+    if r.get("asset") or r.get("added"):  # an added object: asset in B1 sets, added in Lane E sets
         print(r["task"])' "$set_dir/variants.json")
 failed=0
 for task in "${tasks[@]}"; do
