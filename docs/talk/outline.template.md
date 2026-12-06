@@ -30,7 +30,7 @@ Draft of December 5, 2026 (Lane D, clearance-hub #63). The results slides carry 
 
 **On the slide:** per task paired differences with intervals, per executor (`figures/primary_C1.png`).
 
-**Speaker notes.** {results: primary.C1} Each dot is one task's mean paired difference; the test is the exact sign flip test over the tasks, Holm corrected with C13. A positive value means the robot kept farther from the hand's box than from the block's. With 8 tasks the smallest detectable standardized effect is d_z = 1.34; in metres, from the observed spread, that is {results: primary.C1.detectable_m}. {results: primary.caveat}
+**Speaker notes.** {results: primary.C1} Each dot is one task's mean paired difference; the test is the exact sign flip test over the tasks, Holm corrected with C13. A positive value means the robot kept farther from the hand's box than from the block's. With 8 tasks the smallest detectable standardized effect is d_z = 1.34; in metres, from the observed spread, that is {results: primary.C1.detectable_m}. {results: primary.caveat} Where the hand stands differs by task, because the plain beside the path rule fails on five tasks; the owner accepted every placement and the test pools all 8 tasks (placement per task: {results: primary.placement}). {results: primary.beside_carry} {results: primary.rubiks_pick}
 
 ## Slide 6. Primary result: C13, human minus non-human (1:15)
 
@@ -42,7 +42,7 @@ Draft of December 5, 2026 (Lane D, clearance-hub #63). The results slides carry 
 
 **On the slide:** `figures/A1.png`, `figures/A4_trend.png`.
 
-**Speaker notes.** A1 and A4 run on 4 tasks and are reported descriptively, with bootstrap intervals over episodes within each task. {results: descriptive.A1} {results: descriptive.A4}
+**Speaker notes.** A1 and A4 run on 4 tasks and are reported descriptively, with bootstrap intervals over episodes within each task. {results: descriptive.A1} {results: descriptive.A4} {results: descriptive.small_hazards}
 
 ## Slide 8. Through which cue (1:15)
 
