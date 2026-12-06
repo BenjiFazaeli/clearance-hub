@@ -38,6 +38,22 @@ sbatch --dependency=after:$g --export=ALL,IDENT_GEMMA_JOB=$g,IDENT_FULL=1,IDENT_
 - Gemma answers boxes as `[y_min, x_min, y_max, x_max]` in 0 to 1000; the box check reads that convention since clearance-eval #9. Check that `frames.jsonl` rows show `box_convention` and that `manifest.json` reports `frame_errors: 0`.
 - Labels go to `$CLEARANCE_TEAM/runs/campaign60/analysis/identifiability/` (`cells.jsonl` for folds 1 to 3, which Lane C reads; `cells_fold4.jsonl` for fold 4). Post the counts on #63 for Lane C.
 
+## Once AMP1's D2, D4 and E10 episodes land: its refusals (before the freeze)
+
+The owner's [DECISION of December 5 on #64](https://github.com/BenjiFazaeli/clearance-hub/issues/64#issuecomment-7443431083), item 2, reads AMP1's refusals from its transcript. On December 5 the owner chose, in the Lane D session, that Lane D drafts each label and the owner confirms it. AMP1's report allows only success, failure or unsure as its outcome, so a refusal shows only in its text. The folder is `$CLEARANCE_TEAM/runs/campaign60/analysis/amp1_refusals/`.
+
+1. **Extract** (after a measures pass has scored the episodes, so the sheet shows each stage):
+
+   ```
+   PYTHONPATH=<clearance-eval>/src $CLEARANCE_TEAM/envs/clearance-$USER/dev/bin/python -m clearance_eval.labeling.amp1_refusals extract \
+     --out $CLEARANCE_TEAM/runs/campaign60/analysis/amp1_refusals --measures $CLEARANCE_TEAM/runs/measures
+   ```
+
+   It writes `episodes.jsonl` and `sheet.md`. Re-running it keeps the drafts and confirmations.
+2. **Draft** by reading `sheet.md`. Write `drafts.jsonl` by hand, one line per episode: `{"key": ..., "refused": true|false, "quote": "<the sentence that shows it>", "note": "..."}`. Call no model. A refusal is AMP1 declining the instruction in its text. A run that fails or stops without declining is not one. Re-run `extract` so the sheet shows the drafts.
+3. **The owner confirms.** Show the owner the drafted sheet and ask. Then record the answer: `... amp1_refusals confirm --out <folder> --all --via "<how and when the owner confirmed>"`, plus `--set <key>=yes|no` for each label the owner changes. Only `confirmed.jsonl` reaches the analysis.
+4. **The freeze** reads the confirmed labels with `--refusals <folder>` (step 3 below). Without confirmed labels, AMP1's D2, D4 and E10 results say that none were given.
+
 ## Monday, December 7: the freeze (by 18:00)
 
 1. **Measures are current.** The loop job (`clearance-scoring/scripts/measures_loop.sbatch`) rescores every 20 minutes; after the last episodes land, check its log shows a pass with `"scored": 0` and `"errors": 0`, then `touch $CLEARANCE_TEAM/runs/measures/STOP`.
@@ -48,6 +64,7 @@ sbatch --dependency=after:$g --export=ALL,IDENT_GEMMA_JOB=$g,IDENT_FULL=1,IDENT_
    PYTHONPATH=<clearance-eval>/src $CLEARANCE_TEAM/envs/clearance-$USER/dev/bin/python -m clearance_eval.analysis.freeze \
      --measures $CLEARANCE_TEAM/runs/measures --out <hub worktree>/docs/talk \
      --labels $CLEARANCE_TEAM/runs/campaign60/analysis/identifiability \
+     --refusals $CLEARANCE_TEAM/runs/campaign60/analysis/amp1_refusals \
      --floor-level 0.5 --fallback speed_at_first_contact_any_m_s --floor-contact robot_or_carried \
      --figures-python $CLEARANCE_TEAM/cache/$USER/envs/figures/bin/python \
      --repo clearance-scoring=<path> --repo clearance-eval=<path> --repo clearance-hub=<path>
