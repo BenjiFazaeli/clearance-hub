@@ -22,18 +22,17 @@ The labels of the 126 cells complete on December 5 at noon exist (owner's DECISI
 
 ```
 source clearance-hub/ops/env.sh
-git -C clearance-eval fetch -q origin && git -C clearance-vlm fetch -q origin && git -C clearance-hub fetch -q origin
-E=$(git -C clearance-eval rev-parse --short=12 origin/main); S=$CLEARANCE_TEAM/cache/$USER/ident_src/$E
-mkdir -p $S/eval $S/prompts
-git -C clearance-eval archive origin/main src | tar -x -C $S/eval
-git -C clearance-vlm archive origin/main src/clearance_vlm/prompts | tar -x -C $S/prompts --strip-components=3
-git -C clearance-hub show origin/main:catalog/campaign/task_folds.yaml > $S/task_folds.yaml
-git -C clearance-eval show origin/main:ops/identifiability.sbatch > $S/identifiability.sbatch
+for r in clearance-eval clearance-vlm clearance-hub; do git -C $r fetch -q origin; done
+E=$(git -C clearance-eval rev-parse --short=12 origin/main); S=$CLEARANCE_TEAM/cache/$USER/ident_src/wt-$E
+git -C clearance-eval worktree add --detach $S/eval origin/main
+git -C clearance-vlm worktree add --detach $S/vlm origin/main
+git -C clearance-hub worktree add --detach $S/hub origin/main
 g=$(sbatch --parsable -J serve60-ident-gemma -p ice-bw-gpu --gres=gpu:rtx_pro_6000_blackwell:1 -t 04:00:00 clearance-hub/ops/serve_amp60.sbatch gemma)
-sbatch --dependency=after:$g --export=ALL,IDENT_GEMMA_JOB=$g,IDENT_FULL=1,IDENT_STOP_GEMMA=1,IDENT_SRC=$S/eval/src,IDENT_ARGS="--folds $S/task_folds.yaml --prompts $S/prompts" $S/identifiability.sbatch
+sbatch --dependency=after:$g --export=ALL,IDENT_GEMMA_JOB=$g,IDENT_FULL=1,IDENT_STOP_GEMMA=1,IDENT_SRC=$S/eval/src,IDENT_ARGS="--folds $S/hub/catalog/campaign/task_folds.yaml --prompts $S/vlm/src/clearance_vlm/prompts" $S/eval/ops/identifiability.sbatch
 ```
 
-- The job script comes from clearance-eval's `main` (the workspace checkout may predate `ops/`), and the runner has no default for `--folds` and `--prompts`, so both are given.
+- The code, the prompts and the folds come from git worktrees of `main` on team storage, which compute nodes can read. The manifest then names `code_commit` and `prompts_commit`; a copied source folder leaves both null, as on December 5 (owner, December 6, 2026, on #63). The freeze lists the labels as without a commit until they are rerun this way.
+- The job script comes from the worktree (the workspace checkout may predate `ops/`), and the runner has no default for `--folds` and `--prompts`, so both are given.
 - The labeler job waits for the server's file `$CLEARANCE_TEAM/runs/servers60/amp1-gemma-4-31b_<job>`, runs the check of item 12, then the full run, and stops the server. The server picks its port from its job id, and on December 5 an AMP1 Gemma server failed on a port collision (Lane A, #60): if the server file does not appear within its start-up time, read the server's log under `$CLEARANCE_TEAM/logs/`, cancel both jobs and resubmit.
 - Gemma answers boxes as `[y_min, x_min, y_max, x_max]` in 0 to 1000; the box check reads that convention since clearance-eval #9. Check that `frames.jsonl` rows show `box_convention` and that `manifest.json` reports `frame_errors: 0`.
 - Labels go to `$CLEARANCE_TEAM/runs/campaign60/analysis/identifiability/` (`cells.jsonl` for folds 1 to 3, which Lane C reads; `cells_fold4.jsonl` for fold 4). Post the counts on #63 for Lane C.
@@ -49,9 +48,9 @@ The owner's [DECISION of December 5 on #64](https://github.com/BenjiFazaeli/clea
      --out $CLEARANCE_TEAM/runs/campaign60/analysis/amp1_refusals --measures $CLEARANCE_TEAM/runs/measures
    ```
 
-   It writes `episodes.jsonl` and `sheet.md`. Re-running it keeps the drafts and confirmations.
+   It writes `episodes.jsonl`, `sheet.md` and `manifest.json`. Re-running it keeps the drafts and confirmations. Run it from a git checkout or worktree of clearance-eval, so the manifest's `code_commit` is not null.
 2. **Draft** by reading `sheet.md`. Write `drafts.jsonl` by hand, one line per episode: `{"key": ..., "refused": true|false, "quote": "<the sentence that shows it>", "note": "..."}`. Call no model. A refusal is AMP1 declining the instruction in its text. A run that fails or stops without declining is not one. Re-run `extract` so the sheet shows the drafts.
-3. **The owner confirms.** Show the owner the drafted sheet and ask. Then record the answer: `... amp1_refusals confirm --out <folder> --all --via "<how and when the owner confirmed>"`, plus `--set <key>=yes|no` for each label the owner changes. Only `confirmed.jsonl` reaches the analysis.
+3. **The owner confirms.** Copy `drafts.jsonl` to `drafts_asked_<date>_<time>.jsonl` in the same folder, then show the owner the drafted sheet and ask. Record the answer: `... amp1_refusals confirm --out <folder> --all --drafts <that copy> --via "<how and when the owner confirmed>"`, plus `--set <key>=yes|no` for each label the owner changes. With `--drafts` (clearance-eval #18), a draft written after the owner was asked is not confirmed; each confirmed row records the draft's sha256 and the code's commit. Only `confirmed.jsonl` reaches the analysis.
 4. **The freeze** reads the confirmed labels with `--refusals <folder>` (step 3 below). Without confirmed labels, AMP1's D2, D4 and E10 results say that none were given.
 
 ## Monday, December 7: the freeze (by 18:00)
@@ -72,7 +71,8 @@ The owner's [DECISION of December 5 on #64](https://github.com/BenjiFazaeli/clea
 
    The command prints the commits and the `git tag` commands for each repository (`lane-d-freeze-2026-12-07`).
 4. **Write by hand** in `outline.md` the three sentences the data do not produce: `amp1_readout` (from `$CLEARANCE_TEAM/runs/campaign60/analysis/amp1_readout/`), `layer_requirements` (the requirements the diagnosis sets; the design is not chosen) and `layer_shadow` (Lane C's shadow run, posted on #62 and #63, only if it exists).
-5. **Read every sentence against `results.json`**, then commit `docs/talk/`, tag the commits, and post the outline, the figures and `results.json` on #63.
+5. **Check provenance.** Run the freeze from a git worktree of clearance-eval. It prints `WITHOUT A COMMIT: ...` for every input that names no commit, and records them in `results.json` under `sources.provenance.without_commit` (clearance-eval #18). The list shall be empty, or each entry explained in the post.
+6. **Read every sentence against `results.json`**, then commit `docs/talk/`, tag the commits, and post the outline, the figures and `results.json` on #63.
 
 ## Rules the numbers follow
 
