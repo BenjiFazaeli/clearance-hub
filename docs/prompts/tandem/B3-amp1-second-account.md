@@ -1,5 +1,7 @@
 # Lane B3: AMP1 episodes on SummerDrinks's account (SummerDrinks, session 3)
 
+> **Withdrawn on December 5, 2026.** AMP1's C1 cells on the four C1-only tasks moved to Lane A, and Lane B3 runs no AMP1 cells; SummerDrinks's account keeps every pi0.5 and FLUX 3 Action run (owner, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7443808888), the same on #60). This prompt is kept as published.
+
 You are working in SummerDrinks's Clearance workspace (`~/scratch/DML_F26/main_proj`, after `source setup/env.sh && source clearance-hub/ops/env.sh`). Sessions B1 and B2 keep running beside you; do not stop or change their work. Make every file edit in worktrees under `$CLEARANCE_TEAM/cache/$USER/wt/B3/`, with `CLEARANCE_ENVS_OVERRIDE` set to a throwaway directory for tests. Submit jobs from the workspace root, never from a worktree, and never from `/tmp` (compute nodes cannot see it).
 
 The rules in `CLAUDE.md`, `clearance-hub/agents/SHARED_RULES.md` and `clearance-hub/docs/tandem.md` apply, together with the 2026-12-02 (owner) entries of `clearance-hub/DECISIONS.md` and the owner's `DECISION:` comments on Lane B's issue (#61). The `DECISION:` that starts this session is the one on #61 that names this prompt.

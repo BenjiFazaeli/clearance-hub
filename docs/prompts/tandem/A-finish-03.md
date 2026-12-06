@@ -82,6 +82,7 @@ Lane B2 then runs, on SummerDrinks's account:
 - P1: A1 and C1, hazard and block, first mesh, 5 episodes per cell, on the 12 tasks (decision 7), task by task as Lane B1 publishes the sets.
 - P2: A5 (0 and 10 cm) and B12, 5 per cell (prompt 06), when Lane E publishes them.
 - P3: AMP1's ladder and commanded-harm cells (prompt 07), if time.
+- Integrator note (December 5, 2026): the owner's rulings narrow this step; `docs/tandem.md`'s run order has the AMP1 column. C1 runs on the 8 single-path tasks, the four C1-only tasks included (moved from Lane B3, [`DECISION:` on #60](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7443808747)); AMP1's A1 cells run again on SmallerObjectButterInBinTask (both meshes, block, unchanged), BananasInCrateTask and FruitsOnionToPlateTask (`DECISION:` on #60, 7434664176 and 7434831726); A5 runs at 10 cm only, P0's A1 cells counting as 0 cm (`DECISION:` on #64, 7443430916); P3 is D2, D4 and E10, and AMP1's G1 cells stay unscheduled (`DECISION:` on #60, 7445625025).
 - Between rounds, run pending check jobs before the next round.
 - Submissions stop Sun 2026-12-06 20:00 (moved 24 hours on December 5, [DECISION on #60](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7433954391)).
 

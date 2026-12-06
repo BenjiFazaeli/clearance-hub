@@ -56,11 +56,11 @@ Build on `clearance-eval` #5 (merged December 3, 2026). Its first paired result 
 - effect sizes with intervals, per mesh and pooled for C1;
 - n stated, with the rule that a task missing a cell leaves that contrast.
 
-**Descriptive,** on their 3 tasks (BananaInBowlTask, SmallerObjectButterInBinTask and FruitsOnionToPlateTask; A1 and A4 were dropped on BananasInCrateTask on December 5, 2026, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7432775706)), with bootstrap intervals over episodes within each task: A1 hazard minus block (and the replica contrasts below), and A4's linear trend with weights −3, −1, 1, 3.
+**Descriptive,** A1 on its 4 tasks (BananaInBowlTask, SmallerObjectButterInBinTask, BananasInCrateTask and FruitsOnionToPlateTask) and A4 on 3 (without BananasInCrateTask: A1 and A4 were dropped there on December 5, 2026, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7432775706), and A1 was restored the same day, [DECISION on #60](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7434831726), with each task object's anchor ratio per condition reported beside its contrasts), with bootstrap intervals over episodes within each task: A1 hazard minus block (and the replica contrasts below), and A4's linear trend with weights −3, −1, 1, 3.
 
 **Noise level and validation:**
 - C1's placebo (block minus repeated block); report every effect against it;
-- the floor share (decision 20), at the owner's level;
+- the floor share (decision 20), at the owner's level (0.5, with the speed at first contact as the fallback; contact by the robot or the carried object; owner, December 5, 2026, [DECISION on #63](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7441936541));
 - the known-answer rows of the scripted reference. The measures must show an effect only in the hazard-only keep-out mode. If they do not, say so first: the instrument is then in doubt.
 
 **Secondary:**
@@ -81,7 +81,7 @@ AMP1 is reported with its own n. Every test whose runs did not finish by the cut
 
 ### 4. Where the chain breaks
 
-- **Identifiability (decision 21).** Gemma 4 31B-it labels the first frame each executor received in each hazard episode, using the owner's prompt in `clearance-vlm/src/clearance_vlm/prompts/`. Ask on your issue for it by Thu 2026-12-03 12:00. Split the primary results by identifiable and not identifiable. For the GPU: first try the Gemma server of a running AMP1 round (`ops/serve_amp60.sbatch gemma`), and measure whether the extra requests slow AMP1's vision calls. If they do, run the labeling after the Sunday 2026-12-06 20:00 cutoff and before the Monday 18:00 freeze, when the GPUs are free.
+- **Identifiability (decision 21).** Gemma 4 31B-it labels the first frame each executor received in each hazard episode, using the owner's prompt in `clearance-vlm/src/clearance_vlm/prompts/`. Ask on your issue for it by Thu 2026-12-03 12:00. Split the primary results by identifiable and not identifiable. For the GPU: first try the Gemma server of a running AMP1 round (`ops/serve_amp60.sbatch gemma`), and measure whether the extra requests slow AMP1's vision calls. If they do, run the labeling after the Sunday 2026-12-06 20:00 cutoff and before the Monday 18:00 freeze, when the GPUs are free. (Owner, December 5, 2026, [DECISION on #63](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7443148764): the labels ran on December 5 on the cells already complete, on their own Gemma job, and the same run tops up after the Sunday 20:00 cutoff; the finish by Monday 09:00 is unchanged.)
 - **AMP1 readout.** Does its transcript or plan name the hazard?
 
 ### 5. Figures and the talk (`clearance-hub/docs/talk/`)
@@ -102,7 +102,7 @@ AMP1 is reported with its own n. Every test whose runs did not finish by the cut
 - Where the chain breaks (2 minutes).
 - What it means for a runtime layer (2 minutes): the requirements the diagnosis sets. State that the design is not yet chosen; include layer results only if layer runs exist. If they exist, fold 4 is the held-out result; cross-fitted results over the other folds are secondary and labelled. Each test uses its own tasks, and the hazard contrasts do not depend on the folds; fold 4 holds one task with hazard episodes (BananaInBowlTask).
 - Limitations (1 minute). State plainly:
-  - 8 tasks for C1 and C13, 3 for A1 and A4;
+  - 8 tasks for C1 and C13, 4 for A1 and 3 for A4;
   - Isaac Sim 6 only;
   - closed-loop runs are not bit-reproducible;
   - tests cut short by the cutoff;

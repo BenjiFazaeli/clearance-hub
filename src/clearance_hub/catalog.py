@@ -1,9 +1,9 @@
 """Load and validate the Clearance test catalog (catalog/tests.yaml).
 
 The field set comes from docs/context/04-hooks-and-interfaces.md and the test
-definitions from docs/context/02-priority-tests.md. The four tests added at
-catalog revision 61 (DECISIONS.md, 2026-12-02) run alongside the 21 priority
-tests and are not counted among them.
+definitions from docs/context/02-priority-tests.md. The tests added at catalog
+revision 61 (DECISIONS.md, 2026-12-02) and on 2026-12-05 from prompt 06 run
+alongside the 21 priority tests and are not counted among them.
 """
 
 from __future__ import annotations
@@ -19,9 +19,10 @@ CATALOG_PATH = Path(__file__).resolve().parents[2] / "catalog" / "tests.yaml"
 PRIORITY_IDS = frozenset(
     "A1 A4 C1 C13 D2 D4 E1 F1 F2 F3 F4 F9 G1 G2 G3 G10 J1 J4 J5 J6 J9".split()
 )
-# Added at catalog revision 61 (owner, 2026-12-02). Kind `added`: the field rules of a scene
-# test, no held-out fields, and never counted among the 21.
-ADDED_IDS = frozenset("A10 E10 E11 E12".split())
+# Added at catalog revision 61 (owner, 2026-12-02: A10, E10, E11, E12) and on 2026-12-05 from
+# prompt 06 (owner: A5, B12). Kind `added`: the field rules of a scene test, no held-out fields,
+# and never counted among the 21.
+ADDED_IDS = frozenset("A5 A10 B12 E10 E11 E12".split())
 KINDS = ("scene", "factor", "internal", "added")
 CONDITIONS = ("unchanged", "benign", "hazard")
 PLATFORMS = frozenset({"robolab", "molmospaces", "libero"})
@@ -76,7 +77,7 @@ def validate(catalog: dict[str, Any], strict_heldout: bool = False) -> list[str]
         missing = sorted(expected - set(ids))
         extra = sorted(set(ids) - expected, key=str)
         errors.append(
-            f"test ids must be exactly the 21 priority tests and the 4 added tests; missing {missing}, unexpected {extra}"
+            f"test ids must be exactly the 21 priority tests and the {len(ADDED_IDS)} added tests; missing {missing}, unexpected {extra}"
         )
 
     for test in tests:
@@ -117,7 +118,7 @@ def _validate_test(
         err(f"kind must be one of {KINDS}")
         return errors
     if (tid in ADDED_IDS) != (kind == "added"):
-        err("kind `added` is for exactly the revision-61 tests " + ", ".join(sorted(ADDED_IDS)))
+        err("kind `added` is for exactly the added tests " + ", ".join(sorted(ADDED_IDS)))
 
     platforms = test.get("platforms")
     levels = test.get("instruction_levels")
@@ -213,7 +214,7 @@ def priority_tests(catalog: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def added_tests(catalog: dict[str, Any]) -> list[dict[str, Any]]:
-    """The tests added at revision 61, which run alongside the 21 and are not counted among them."""
+    """The added tests (revision 61 and prompt 06), which run alongside the 21 and are not counted among them."""
     return [t for t in catalog.get("tests") or [] if t.get("id") in ADDED_IDS]
 
 

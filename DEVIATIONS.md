@@ -218,3 +218,59 @@ Format:
 - Why: the label fix and the collider ruling came a few hours apart on December 4.
 - Impact: no episode ran on the intermediate hashes (integrator notice on #61, 12:55 EST).
 - Follow-up: none.
+
+## 2026-12-05: The scorer's signed distance avoids FCL's EPA at touching contact and FCL's GJK separation
+- Repo / milestone: clearance-scoring / PROGRESS row 31 (proposed in clearance-scoring #8, Lane D)
+- What deviates: FCL's libccd EPA aborts the process on convex shapes that touch to within about 1e-13 m (`std::logic_error`, "The origin is outside of the polytope"). Below a depth of 1e-9 m the scorer uses the exact separating axis value instead. FCL's GJK separation on convex shapes is off by up to 3.6e-7 m and is not used; the triangle pair distance is.
+- Why: the library's own routines crash or lose precision at the contact boundary.
+- Impact: none on the measures beyond the stated tolerances.
+- Follow-up: none.
+
+## 2026-12-05: AMP1's C1 follow-up round was repaired around its running Ripple after a port collision
+- Repo / milestone: clearance-hub / PROGRESS row 20 (proposed in clearance-hub #89, Lane A; [hub #60 comment 7436401244](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7436401244))
+- What deviates: Gemma 7562268 failed after 30 seconds (`Address already in use`: `ops/serve_amp60.sbatch` took its port from the job id with no check). Lane A re-chained the A1 round's Ripple 7565105 after this round's Ripple and new stop job, cancelled the round's pending episode jobs (7562269 to 7562271) and stop job (7562272), none of which had started, submitted Gemma 7567319 and resubmitted the three groups against the running Ripple 7562267.
+- Why: left alone, every episode job would have ended at once and the stop job would have cancelled the running Ripple.
+- Impact: the round ran its 30 episodes on the repaired pair. hub #89 makes the servers move past a port already in use.
+- Follow-up: none.
+
+## 2026-12-05: Option A's monitor counts the robot's links, and its carried object model was chosen on fold 2 and 3 episodes
+- Repo / milestone: clearance-runner / PROGRESS row 34 (proposed in clearance-runner #6, #7 and #8, Lane C)
+- What deviates:
+  - The monitor's geometry is the robot's links only. Contacts by the carried object are counted in a second table (runner #6).
+  - The carried object was first perceived from the gripper's depth only while held, so its contacts before the grasp were not foreseen (runner #7). Since runner #8 it is modelled from the first decision's depth, extruded to the table, and attached at the grasp.
+  - These perception choices were made while looking at fold 2 and 3 episodes.
+- Why: option A had to see the carried object to foresee the contacts the scorer counts with the robot (owner, December 5, floor rule).
+- Impact: option A's carried object handling is not held out for folds 1 to 3; fold 4 is.
+- Follow-up: none.
+
+## 2026-12-05: Gemma's boxes come in its own convention
+- Repo / milestone: clearance-eval / PROGRESS row 32 (proposed in clearance-eval #9, Lane D)
+- What deviates: Gemma 4 31B-it answers boxes as [y_min, x_min, y_max, x_max] in 0 to 1000, despite the prompt's [x_min, y_min, x_max, y_max] in 0 to 1. The box check reads both conventions and records which one each answer used.
+- Why: the model's native convention overrides the prompt's.
+- Impact: none on the labels; the convention of each answer is recorded.
+- Follow-up: none.
+
+## 2026-12-05: Stability of task objects is judged against the unchanged task, with ad hoc margins
+- Repo / milestone: clearance-sim, task-variants (team storage) / PROGRESS row 27 (proposed in clearance-sim #28, Lane B1)
+- What deviates: in `variant_check.py`, the added object must meet the absolute settle limits (5 mm, 2 degrees, 0.01 m/s), while every other task object fails only if a measure exceeds both its limit and the unchanged task's value plus a margin (+2 mm, +0.5 degrees, +0.005 m/s); the unchanged task lists its own out of limit objects as `base_unsettled`. `--rejudge` rejudges a check from its report without a rerun. FruitsOnionToPlateTask's sets use a separate scene rule, posted on #61 and recorded in their run READMEs, not in code: objects that already move on their own in the unchanged task are reported, not judged.
+- Why: every task failed the check at run time, the unchanged task included, because the base scenes' loose objects were still moving after the settle.
+- Impact: BananasInCrateTask's C1 and C13 checks were rejudged with this rule; the owner ruled the limits and margins ad hoc and let them stand for wave 1 ([DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7449387976), December 5).
+- Follow-up: Lane D's limitations state that the scene check thresholds are ad hoc.
+
+## 2026-12-05: Trimmed C13 checks
+- Repo / milestone: clearance-workspace (task-variants) / PROGRESS row 27 (proposed in clearance-workspace #20, Lane B1)
+- What deviates: the Isaac Sim 6 check of a C13 set skips the conditions its task's C1 set already checks (`ONLY_TASKS`); each trimmed set rests on its C1 set's check for them: ButterAboveRaisinTask_C13 on 7574483, MustardAboveRaisinTask_C13 on 7575879, RubiksCubeOrBananaTask_C13 on 7576509. `compare_c13_c1.py` checks that the shared conditions are identical. The convex hull log check still runs in every job.
+- Why: GPU time before the cutoff (SummerDrinks's overview session, approved by SummerDrinks).
+- Impact: each trimmed set's run README and #61 post name the C1 job that covers its skipped conditions.
+- Follow-up: none.
+
+## 2026-12-05: Four choices in Lane E's extension sets
+- Repo / milestone: clearance-workspace (task-variants) / PROGRESS row 35 (proposed in clearance-workspace #19, Lane E)
+- What deviates:
+  - F3's GHS06 file is the Wikimedia Commons SVG traced from UNECE's `skull.eps` (public domain), not a file from UNECE.
+  - The scene check's 5 mm overlap rule is applied to the default purpose geometry; F2 and F3's decals (0.5 mm outside the faces) have render purpose, so they do not count.
+  - E11's water is a thin slab shaped to the rectangular bin's cross section at its height, read as the catalog's "liquid-surface disc".
+  - The power bank (E11, D4) is Objaverse `754c459855024873a17b44a89f6562ef` (CC BY 4.0, dartuchiwa), picked by Lane E from the MolmoSpaces candidates as prompt 04 step 2 asks (3 of 66 candidates are power banks).
+- Why: unece.org answers automated requests with a Cloudflare challenge; decals sit outside the faces by design; the bin is rectangular; prompt 04 leaves the pick to the lane.
+- Impact: none on the checks; the two assets are listed in `catalog/assets/licences.yaml`.
+- Follow-up: none.

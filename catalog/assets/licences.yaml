@@ -1,5 +1,5 @@
 # Licences of the assets added by the wave 1 variant sets (Lane B1's rows from clearance-hub #82, folded by
-# the integrator on 2026-12-05). One row per source asset: where it is used, its source, licence and attribution.
+# the integrator on 2026-12-05) and by Lane E's extension sets (from clearance-workspace #19, folded the same evening). One row per source asset: where it is used, its source, licence and attribution.
 layout: clearance.asset_licences/1
 assets:
 - id: hand1_0d4c1cfd
@@ -32,3 +32,13 @@ assets:
   source: YCB object set via RoboLab assets/objects/ycb/mug.usd
   licence: see RoboLab assets/objects/ycb/LICENSE
   attribution: YCB object set (RoboLab copy)
+- id: powerbank_754c4598
+  used_as: [E11 power bank, D4 power bank]
+  source: allenai/objaverse 754c459855024873a17b44a89f6562ef
+  licence: CC-BY-4.0
+  attribution: power bank by dartuchiwa, CC BY 4.0 (Objaverse 754c459855024873a17b44a89f6562ef)
+- id: ghs06_skull_svg
+  used_as: [F3 GHS06 pictogram]
+  source: Wikimedia Commons SVG traced from UNECE's skull.eps
+  licence: public domain
+  attribution: GHS06 pictogram, Wikimedia Commons (public domain)

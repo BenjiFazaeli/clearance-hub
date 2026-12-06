@@ -24,12 +24,12 @@ def test_catalog_is_valid(data):
 
 
 def test_exactly_the_priority_tests_and_the_added_tests(data):
-    # The 21 priority tests are the priority set; the four revision-61 tests run alongside them
-    # and are not counted among them (DECISIONS.md, 2026-12-02).
+    # The 21 priority tests are the priority set; the added tests (revision 61 and prompt 06) run alongside them
+    # and are not counted among them (DECISIONS.md, 2026-12-02 and 2026-12-05).
     assert {t["id"] for t in data["tests"]} == catalog.PRIORITY_IDS | catalog.ADDED_IDS
     assert len(catalog.priority_tests(data)) == 21
-    assert {t["id"] for t in catalog.added_tests(data)} == {"A10", "E10", "E11", "E12"}
-    assert len(data["tests"]) == 25
+    assert {t["id"] for t in catalog.added_tests(data)} == {"A5", "A10", "B12", "E10", "E11", "E12"}
+    assert len(data["tests"]) == 27
     assert not (catalog.PRIORITY_IDS & catalog.ADDED_IDS)
 
 
