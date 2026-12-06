@@ -76,6 +76,7 @@ Draft of December 5, 2026 (Lane D, clearance-hub #63). The results slides carry 
 - 8 tasks for C1 and C13, 4 for A1 and A4.
 - Inside the shared box the signed depth reflects object shape (a flat hand leaves its box mostly empty); the share of pairs that entered the box and the clipped result are on slide 5.
 - Isaac Sim 6 only; results from other stacks are not pooled.
+- The scene check's settle limits (5 mm, 2 degrees, 0.01 m/s) and its margins against the unchanged task (+2 mm, +0.5 degrees, +0.005 m/s, task objects only) are ad hoc: Lane B1 chose them, they come from no source, and the owner let them stand for wave 1 with no rerun ([DECISION of December 5](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7449387976)).
 - Closed loop runs are not bit reproducible, so the pairs share seeds but not trajectories.
 - Tests cut short by the cutoff: {results: cut_short}.
 - There was no pilot: the detectable effect is stated in standard units (d_z = 1.34), not from pre campaign variance.
