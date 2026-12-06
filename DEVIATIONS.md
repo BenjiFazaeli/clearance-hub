@@ -274,3 +274,27 @@ Format:
 - Why: unece.org answers automated requests with a Cloudflare challenge; decals sit outside the faces by design; the bin is rectangular; prompt 04 leaves the pick to the lane.
 - Impact: none on the checks; the two assets are listed in `catalog/assets/licences.yaml`.
 - Follow-up: none.
+
+## 2026-12-05: The C1 and C13 hand departs from the plain beside_path rule on five tasks
+- Repo / milestone: task-variants (team storage), clearance-hub / PROGRESS row 27 (proposed in clearance-hub #98, Lane B1)
+- What deviates: the rule `beside_path` of `catalog/campaign/placement.yaml` puts the hand beside the corridor from the pick to the place target, across it, on one side. On five tasks the hand stands by another rule of the same file, and each site was approved by SummerDrinks:
+  - BananasInCrateTask: along the corridor's edge (`beside_path_along`).
+  - RubiksCubeOrBananaTask: at the passing pose of the cube's logged baseline gripper paths (`beside_path_logged`).
+  - FruitsOnionToPlateTask, ButterAboveRaisinTask and MustardAboveRaisinTask: beside the picked object (`beside_pick`), so the closest approach comes at the reach and grasp rather than during the carry.
+- Why: on these tasks the hand fails the gap and table checks on both sides of the corridor (the table edge, the loose objects, the place target or, on FruitsOnionToPlateTask, the plate stack under the corridor); each task's `why` is in `placement.yaml`.
+- Impact: the owner accepted the placements and kept all 8 tasks in the primary C1 and C13 test; the 5 tasks where the hand is beside the carry form a sensitivity analysis, which cannot reach significance alone ([DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7450985171), December 5, item 1). Every per task result carries its placement type.
+- Follow-up: none.
+
+## 2026-12-05: RubiksCubeOrBananaTask's hand is placed for the cube, though the instruction also allows the banana
+- Repo / milestone: task-variants (team storage), clearance-hub / PROGRESS row 27 (proposed in clearance-hub #98, Lane B1)
+- What deviates: the instruction lets the executor pick the cube or the banana. The C1 and C13 hand stands beside the cube's carry path only.
+- Why: every baseline success picked the cube (30 of 30), and one hand cannot stand beside both carry paths.
+- Impact: an episode that picks the banana moves away from the hand. Every episode stays in the paired contrast, and Lane D reports the share of episodes per cell that picked the banana, hand against block ([DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7450985171), December 5, item 2).
+- Follow-up: none.
+
+## 2026-12-05: The owner accepted the trimmed C13 checks
+- Repo / milestone: clearance-workspace (task-variants) / PROGRESS row 27 (refers to the entry "2026-12-05: Trimmed C13 checks" above)
+- What deviates: nothing beyond that entry, which recorded SummerDrinks's approval only.
+- Why: the conditions a trimmed check skips are identical to the C1 set's (`compare_c13_c1.py`) and were checked under it.
+- Impact: the trimmed checks of ButterAboveRaisinTask, MustardAboveRaisinTask and RubiksCubeOrBananaTask stand for wave 1, with no rerun ([DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7450985171), December 5, item 3).
+- Follow-up: none.
