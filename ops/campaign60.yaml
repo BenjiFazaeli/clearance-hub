@@ -14,7 +14,7 @@ hold_steps: 2
 hold_steps_source: "spec 8.1: worst value held for at least two consecutive control steps"
 render: ngx_dlssq
 storage:
-  floor_free_gb: 100           # owner ruling 2026-12-02: a batch is refused when free space minus its projection falls below this
+  floor_free_gb: 10            # owner ruling 2026-12-07 (hub #61 comment 7488467737; was 100, ruling 2026-12-02): a batch is refused when free space minus its projection falls below this
   # Projection per episode, in MB, before video recompression. Estimates from the FLUX 3 Action pilot of 2026-12-02
   # (job 7476392: 24 MB per episode, of which 21 MB video, without the campaign's physics-step and sensor data)
   # plus the campaign additions; replaced by measured figures (docs/throughput.md) once the first batches ran.
