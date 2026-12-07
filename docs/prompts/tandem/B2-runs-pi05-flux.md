@@ -83,7 +83,7 @@ For each:
 - Follow the priorities. Within a priority, pi0.5 and FLUX 3 Action run in parallel, and a task's cells start as soon as B1 or Lane E publishes them.
 - Recompress each finished batch.
 - Post per-task completion on Lane B's issue.
-- Submissions stop Sun 2026-12-06 20:00; jobs already running finish (moved 24 hours on December 5, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7433954621)).
+- Submissions stop Sun 2026-12-06 20:00; jobs already running finish (moved 24 hours on December 5, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7433954621)). Extended for B2: submissions until Mon 2026-12-07 06:00, only jobs that can end by 09:00, continuing the run order; what has finished by 09:00 is analysed ([DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7468486392), December 6, 20:00 EST).
 
 ### 5. Hand-off, by Mon 2026-12-07 09:00
 

@@ -298,3 +298,31 @@ Format:
 - Why: the conditions a trimmed check skips are identical to the C1 set's (`compare_c13_c1.py`) and were checked under it.
 - Impact: the trimmed checks of ButterAboveRaisinTask, MustardAboveRaisinTask and RubiksCubeOrBananaTask stand for wave 1, with no rerun ([DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7450985171), December 5, item 3).
 - Follow-up: none.
+
+## 2026-12-05: AMP1's D2 and D4 cells ran on round 3's servers, ahead of round 4
+- Repo / milestone: clearance-hub (run roots) / PROGRESS row 20 (proposed by Lane A, [hub #60 comment 7450989990](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7450989990))
+- What deviates: the run order puts D2, D4 and E10 (AMP1's P3) in round 4. D2 and D4 started on round 3's server pair (Ripple 7574350, Gemma 7574351) after its A1 jobs.
+- Why: to use the pair's last hours before its time limit.
+- Impact: none on the cells: the same harness profile (`patch-0018`) and models; 13 of D2 and D4's 20 runs came from round 3 and 7 from round 4, and all 20 pass their checks (hub #60 comment 7463701852).
+- Follow-up: none.
+
+## 2026-12-05: Two AMP1 jobs lost their simulators to CUDA error 700
+- Repo / milestone: clearance-hub (run roots) / PROGRESS row 20 (proposed by Lane A, [hub #60 comment 7451810894](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7451810894) and comment 7459770322)
+- What deviates: AMP1's FruitsOnionToPlateTask A1 job 7574353 lost both RoboLab processes to CUDA error 700 (December 5, 22:49 and 22:57 EST) and was cancelled with 1 of 10 runs; E10's prerequisite job 7578155 lost one (December 6, 10:19 EST) and was cancelled by Lane A's watchdog with 8 of 20 runs.
+- Why: a simulator crash on two nodes, in two of about 12 AMP1 group jobs since December 5; the cause is not known.
+- Impact: none on the cells: the missing runs were rerun (7591401 and 7591991), and both cells are complete (hub #60 comments 7462526557 and 7464566291). Job 7585177, the first rerun, was cancelled before any episode by an error in a test copy of Lane A's watchdog.
+- Follow-up: round 4 and the C1 top-up run a crash watchdog (7591402, 7601174) that cancels an episode job whose simulator crashes.
+
+## 2026-12-06: Lane C applied Lane D's held mask from the logs until the held only fields existed
+- Repo / milestone: clearance-runner / PROGRESS row 34 (proposed in [hub #63 comment 7452564288](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7452564288) and clearance-runner #9)
+- What deviates: the owner's ruling of December 6 counts a carried object's contact as a monitor miss only while the robot holds it. Until Lane D's held only fields existed, Lane C applied the held mask itself, at the first carried contact only, so a held contact after an earlier released one was not seen.
+- Why: the fields did not yet exist in the measures.
+- Impact: closed for the final pass: clearance-scoring #14 (measures version 11) adds the fields, and clearance-runner #10 reads them. Where a log has no held mask, the field is null and the robot's own contact counts ("robot only", in the episode's `carried_rule`).
+- Follow-up: none.
+
+## 2026-12-06: AMP1's campaign videos are not yet recompressed
+- Repo / milestone: clearance-hub (run roots) / PROGRESS row 20 (raised by Lane A on #60, comment 7464566291)
+- What deviates: decision 28 recompresses episode videos after recording. AMP1's campaign videos (about 4.9 GB) are not recompressed.
+- Why: the recompression job expects the folder layout of pi0.5 and FLUX 3 Action, not AMP1's, so it needs adapting first, and the analysis reads these run folders until the Monday 18:00 freeze.
+- Impact: about 2 to 3 GB of team storage not freed. Lane D's labels and measures do not read the videos.
+- Follow-up: the owner ruled on 2026-12-06 ([hub #60 comment 7468886618](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7468886618)): recompress after the Monday 18:00 freeze with `ops/video_recompress.sbatch`, with the swap after the owner approves the checks.
