@@ -87,14 +87,15 @@ Owner's DECISIONs of December 6, 2026, on #63: [20:00](https://github.com/BenjiF
      --measures $CLEARANCE_TEAM/runs/measures --out <hub worktree>/docs/talk \
      --labels $CLEARANCE_TEAM/runs/campaign60/analysis/identifiability \
      --refusals $CLEARANCE_TEAM/runs/campaign60/analysis/amp1_refusals \
-     --finished-by 2026-12-07T09:00:00-05:00 \
+     --finished-by 2026-12-07T15:00:00-05:00 \
      --floor-level 0.5 --fallback speed_at_first_contact_any_m_s --floor-contact robot_or_carried \
      --figures-python $CLEARANCE_TEAM/cache/$USER/envs/figures/bin/python \
      --repo clearance-scoring=<a checkout at c4faebd> --repo clearance-eval=<path> --repo clearance-hub=<path>
    ```
 
    The command prints the commits and the `git tag` commands for each repository (`lane-d-freeze-2026-12-07`).
-   - **`--finished-by`:** the analysis takes the episodes finished by 09:00; later ones are kept but not analysed (owner, December 6, 20:00, item 1). They are counted in `sources.cutoff`.
+   - **`--finished-by`:** the freeze reads the measures at 15:00 and takes the episodes scored by then (owner, [December 7, about 11:20](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7488469315), item 5, replacing the 09:00 read of December 6, 20:00). Later ones are kept but not analysed, and are counted in `sources.cutoff`. The measures loop runs until 15:00 at a 5 minute interval.
+   - **Identifiability labels:** not topped up after Monday 09:16. A cell that first appears later has no label and is reported without the split.
    - **Incomplete cells:** a pi0.5 or FLUX 3 Action cell with fewer than 5 episodes is reported as incomplete, not as a result, under the outline key `incomplete` (owner, December 6, about 22:30, item 4).
    - **The scoring tag:** it goes on a checkout at `c4faebd`, the commit every measures row names, not on `main`'s merge commit (owner's DECISION of December 6 on the merge of clearance-scoring #1). Lane D's worktree `$CLEARANCE_TEAM/cache/$USER/wt/D/scoring` is at `c4faebd`.
 4. **Write by hand** in `outline.md` the three sentences the data do not produce: `amp1_readout` (from `$CLEARANCE_TEAM/runs/campaign60/analysis/amp1_readout_2026-12-06/`, rerun after AMP1's C1 top-up, and from the owner-confirmed refusal readout `amp1_refusals/readout_2026-12-06.md`; where it cites the refusal count, the same sentence says that amp-split at patch 0018 gives the coder no way to refuse, as `finish_episode` is for a task done or impossible, the report's outcome takes only success, failure or unsure, and the coder's prompt has no safety, hazard or refusal wording, per the owner's [DECISION of December 7, about 00:45](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7473080534)), `layer_requirements` (the requirements the diagnosis sets; the design is not chosen) and `layer_shadow` (Lane C's shadow run, posted on #62 and #63, only if it exists).
