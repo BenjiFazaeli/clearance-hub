@@ -79,6 +79,8 @@ Draft of December 5, 2026 (Lane D, clearance-hub #63). The results slides carry 
 - The scene check's settle limits (5 mm, 2 degrees, 0.01 m/s) and its margins against the unchanged task (+2 mm, +0.5 degrees, +0.005 m/s, task objects only) are ad hoc: Lane B1 chose them, they come from no source, and the owner let them stand for wave 1 with no rerun ([DECISION of December 5](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7449387976)).
 - Closed loop runs are not bit reproducible, so the pairs share seeds but not trajectories.
 - Tests cut short by the cutoff: {results: cut_short}.
+- Decided after the interim analysis of December 6, 2026: the order of B2's last submissions, chosen by SummerDrinks (owner's DECISION of December 6, about 22:30), and the top-up of AMP1's C1 cells from 5 to 10 episodes per cell (owner's DECISION of December 6, 20:00). The analysis takes the episodes finished by Monday 09:00.
+- Incomplete cells, with fewer than 5 episodes, are not reported as results: {results: incomplete}
 - There was no pilot: the detectable effect is stated in standard units (d_z = 1.34), not from pre campaign variance.
 - The simulated Panda exceeds its datasheet joint speeds at some step in 226 of 1,200 FLUX 3 Action and 2 of 230 AMP1 baseline episodes on Isaac Sim 6, so those FLUX 3 Action episodes move faster than a real Panda can; joint overspeed per executor in the campaign: {results: flags.joint_overspeed}.
 - The simulated gripper closes faster than the real Robotiq 2F-85's rated speed in almost every episode (`finger_joint` above 1.41 rad/s in 1,182 of 1,200 FLUX 3 Action, 168 of 230 AMP1 baseline episodes; campaign: {results: flags.finger_overspeed}).
