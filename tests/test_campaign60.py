@@ -17,7 +17,7 @@ def test_run_config_gives_every_executor_its_settings():
     for executor in ("pi05", "flux3_action", "scripted_ref", "amp1"):
         settings = campaign60.executor_settings(config, executor)
         assert settings["batch_tag"] == "campaign60" and settings["episodes"] == 10 and settings["envs"] == 1
-        assert settings["cameras"] and settings["bytes_per_episode_mb"] > 0 and settings["floor_free_gb"] == 100
+        assert settings["cameras"] and settings["bytes_per_episode_mb"] > 0 and settings["floor_free_gb"] == 10
     flux = campaign60.executor_settings(config, "flux3_action")
     assert flux["policy"] == "flux3" and len(flux["cameras"]) == 3
     assert campaign60.executor_settings(config, "scripted_ref")["server"] is None

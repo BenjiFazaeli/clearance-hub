@@ -28,7 +28,7 @@ def submit_amp(tmp_path, *args, stand_in=True):
     (tmp_path / "team").mkdir(exist_ok=True)
     # The run config with a storage floor of 0: the dry run must not depend on the free space of the test machine.
     config = tmp_path / "campaign60.yaml"
-    config.write_text((HUB / "ops" / "campaign60.yaml").read_text().replace("floor_free_gb: 100", "floor_free_gb: 0"))
+    config.write_text((HUB / "ops" / "campaign60.yaml").read_text().replace("floor_free_gb: 10 ", "floor_free_gb: 0 "))
     return subprocess.run(["bash", str(HUB / "ops" / "submit_amp60_campaign.sh"), "--config", str(config), *args],
                           cwd=tmp_path, env=env, capture_output=True, text=True)
 
