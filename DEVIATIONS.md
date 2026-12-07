@@ -325,4 +325,4 @@ Format:
 - What deviates: decision 28 recompresses episode videos after recording. AMP1's campaign videos (about 4.9 GB) are not recompressed.
 - Why: the recompression job expects the folder layout of pi0.5 and FLUX 3 Action, not AMP1's, so it needs adapting first, and the analysis reads these run folders until the Monday 18:00 freeze.
 - Impact: about 2 to 3 GB of team storage not freed. Lane D's labels and measures do not read the videos.
-- Follow-up: the owner decides; the integrator recommends recompressing after the freeze.
+- Follow-up: the owner ruled on 2026-12-06 ([hub #60 comment 7468886618](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7468886618)): recompress after the Monday 18:00 freeze with `ops/video_recompress.sbatch`, with the swap after the owner approves the checks.
