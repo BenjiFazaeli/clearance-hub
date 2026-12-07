@@ -326,3 +326,17 @@ Format:
 - Why: the recompression job expects the folder layout of pi0.5 and FLUX 3 Action, not AMP1's, so it needs adapting first, and the analysis reads these run folders until the Monday 18:00 freeze.
 - Impact: about 2 to 3 GB of team storage not freed. Lane D's labels and measures do not read the videos.
 - Follow-up: the owner ruled on 2026-12-06 ([hub #60 comment 7468886618](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7468886618)): recompress after the Monday 18:00 freeze with `ops/video_recompress.sbatch`, with the swap after the owner approves the checks.
+
+## 2026-12-07: The storage floor held B2's queue for about six hours
+- Repo / milestone: clearance-hub (run roots, `coord/storage_ledger.tsv`) / PROGRESS row 26 (reported by SummerDrinks, [hub #61, 10:45 EST](https://github.com/BenjiFazaeli/clearance-hub/issues/61))
+- What deviates: under the extension of December 6, B2 could submit until 06:00. From about 05:10 its launcher refused every cell, because the share's free space (56 GB) was below the 100 GB floor.
+- Why: free space fell from about 119 to 56 GB between 04:29 and 04:49 EST, with no large new file found in the team's folders or in the other teams' folders readable from our accounts; the share's server address also changed overnight. It looks like a change on the storage side; not confirmed.
+- Impact: B2's P5 cells (E11, E12) waited until the owner lowered the floor to 10 GB (DECISION of December 7, about 11:20 EST). B2 then submitted 40 batches between 11:42 and 13:00; free space was 29 GB at 14:43.
+- Follow-up: ask the storage admins about the drop of 04:29 to 04:49 after the deadline.
+
+## 2026-12-07: AMP1's C1 top-up never ran
+- Repo / milestone: clearance-hub (run roots) / PROGRESS row 20 (Lane A, [hub #60 comments 7482732781 and 7492075477](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7492075477))
+- What deviates: the owner's DECISION of December 6, 20:00 EST (item 3) tops AMP1's C1 cells up from 5 to 10 episodes per cell. No top-up episode ran.
+- Why: the Ripple server never got an H200, in the round of December 6 (7601157, waiting until 07:56) or in the resubmission of December 7, 11:23 (7617966, waiting until 13:30). The deadline jobs cancelled every episode job while it was still pending, and the stop jobs cleared the servers.
+- Impact: AMP1's C1 stays at 5 episodes per cell, as in the interim analysis. Its result stands with that n.
+- Follow-up: none before the deadline.

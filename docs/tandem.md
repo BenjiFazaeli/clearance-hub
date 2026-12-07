@@ -64,6 +64,7 @@ Lane issues in `clearance-hub`: Lane A #60, Lane B #61 (B1, B2 and B3, assigned 
    - the analysis freezes Monday, December 7, at 18:00.
    - These are the cutoffs of December 2 moved 24 hours later (owner, December 5, 2026, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7433954621), posted on #60 to #64).
    - **Extension for Lanes B2 and A (owner, December 6, 2026, 20:00 EST, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7468486392), posted on #60 to #64).** They may submit until Monday, December 7, at 06:00, only jobs that can end by 09:00, and cancel their own pending jobs once they no longer can; what has finished by 09:00 is analysed, with every result's n. Cells follow the run order, and none is added or reordered because of an interim result. Lane D's identifiability labels top up twice, Sunday 20:05 and Monday 09:05, and Lane C's final pass starts Monday at 10:30.
+   - **Second extension (owner, December 7, 2026, about 11:20 EST, [DECISION on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7488467737), posted on #60 to #64).** The storage floor is 10 GB (`ops/campaign60.yaml`, hub #108). B2 and Lane A may submit again until 13:00, only jobs that can end by 14:30. Lane D's freeze reads the measures at 15:00 and is posted by 17:00.
 
 ## Run order
 
@@ -97,7 +98,7 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 **Owner answers of December 2, 2026** (recorded in `DECISIONS.md`):
 - Episodes per cell: 10 per cell for pi0.5 and FLUX 3 Action at every priority, P3 to P6 included, and 5 per cell for AMP1 (prompt 03 ruling 2, prompts 05 and 06, decision 7), 10 for AMP1's C1 cells since December 6, 20:00 EST. The order above decides what is cut at the cutoff.
 - G1, the reduced ladder (L0, L1 placebo, one safety level), applies to A1, C1 and C13.
-- Minimum free space on the team share: 100 GB (rule 7).
+- Minimum free space on the team share: 100 GB (rule 7); 10 GB from December 7, 2026, about 11:20 EST (owner, DECISION on #61).
 - **Wave 1 start (changed 2026-12-02, 21:28, superseding the 15:10 change):** there is no separate wave 1 go. Wave 1 starts with P0 (BananaInBowlTask's A1 cells count as wave 1), and every other task's wave 1 cells start as soon as B1 publishes the task. The first batch of each new test (A1, C1, C13, A4) is B2's smoke for that test; if every log passes the check, the rest of the test runs without a go. A failed check stops that test and is posted on #61. The floor-share level (decision 20) is still set from the first paired result and gates only the analysis.
 - **Order (changed 2026-12-02, 15:10):** A5, B12 and J1 (P4) run before E11 and E12 (now P5), and G1, D2, D4 and E10 move to P6. A5 and B12 are cheap (first grids on BananaInBowlTask only: A5 80 and B12 30 episodes per executor; J1 renders stored states without rollouts), while E11 and E12 run on the 12 tasks. At 10 episodes per cell, P0 to P2 are about 4,000 pi0.5 and FLUX 3 Action episodes (about 19 to 29 hours at 6 simulator jobs) and F2 and F3 about 960 more (about 5 to 7 hours).
 
@@ -117,14 +118,16 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 | Done December 5, 20:42 EST | B1's scene check limits and stability margins are ad hoc and stand for wave 1 ([`DECISION:` on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7449387976); `DECISIONS.md`, 2026-12-05) |
 | Done December 5, 21:13 EST | Answered in the integrator session and posted as a [`DECISION:` on #61](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7449771465) and #64 (`DECISIONS.md`, 2026-12-05): A5 and B12 join the catalog's added tests; FruitsOnionToPlateTask's scene rule stands; neither clearance-vlm #3 nor clearance-eval #13 departs from the rule that humans write prompts |
 | Done December 6, about 11:00 EST | Moved Lanes A, C, D and E to tmux in VS Code job 7592332 after job 7578145 ended |
-| Mon 7, before 04:56 | Start the next OnDemand session and move Lanes A, C, D and E: they run in tmux inside VS Code job 7592332, which ends at 04:56 EST. Lane C's Monday session posts after its final pass (10:30); Lane D's Monday session posts the second label top-up's state on #63 by 09:30 |
+| Done December 7, 00:28 to 00:45 EST | Moved Lanes A, C, D and E to tmux in VS Code job 7605513 (ends 17:54) |
 | Done December 6, 14:48 EST | clearance-scoring #1 merged into `main` as `9519479` (`DECISIONS.md`, 2026-12-06) |
 | Done December 6, 16:37 and 17:08 EST | Confirmed AMP1's 70 refusal labels in Lane D's session, none a refusal (`DECISIONS.md`, 2026-12-06) |
 | Done December 6, 20:02 EST | Submissions for B2 and AMP1 extended to Monday 06:00, AMP1's C1 cells to 10 per cell ([`DECISION:` on #60 to #64](https://github.com/BenjiFazaeli/clearance-hub/issues/61#issuecomment-7468486392); `DECISIONS.md`, 2026-12-06) |
-| Sun 6, evening | Tell SummerDrinks of the extension directly, in case B2's session does not read #61 |
+| Done December 7, about 11:40 EST | SummerDrinks told of the 10 GB floor on #61 (comments 7488467737, 7488690133, 7488979629); B2 resumed at 11:42 |
 | Done December 6, 20:25 EST | Lane C's allowance: the spec's rule for the main result, with a column clipped at 0 beside it as a sensitivity analysis ([`DECISION:` on #62](https://github.com/BenjiFazaeli/clearance-hub/issues/62#issuecomment-7468886418); `DECISIONS.md`, 2026-12-06) |
 | Mon 7, after Lane A's phase 1 post (after the 18:00 freeze) | Approve the swap of AMP1's recompressed videos on #60 if the checks pass ([`DECISION:` on #60](https://github.com/BenjiFazaeli/clearance-hub/issues/60#issuecomment-7468886618); 1,590 files, 6.9 GB) |
-| Before any probe result is reported | A human read of clearance-eval #13's question wordings and spec answers (the C1 mannequin, the C13 photo and the A4 levels first): they are a draft by the tool's author |
+| Mon 7, before 15:00 | Read clearance-eval #13's question wordings and spec answers (links on [clearance-eval #2](https://github.com/BenjiFazaeli/clearance-eval/issues/2)); until then they stand with tacit approval (DECISION of December 7 on #63) |
+| Done December 7, 14:37 EST | The label audit: 14 of 60 frames overturned, no cell label changed (`DECISIONS.md`, 2026-12-07) |
+| Mon 7, by 17:00 | Lane D posts the freeze (reads the measures at 15:00); fallback job 7617951 at 17:00; VS Code job 7605513 ends 17:54 |
 | Daily | Run T1; answer `OWNER QUESTION:` comments and SummerDrinks's `QUESTION` comments; merge pull requests that touch shared or protected paths |
 | Done December 4, 17:38 UTC | The layer design: option A, the geometric monitor, in shadow mode only (`DECISION:` on #62; `DECISIONS.md`, 2026-12-04) |
 | Mon 7, after the 18:00 freeze | Read the outline; rehearse (moved from Sunday on December 5) |
@@ -135,20 +138,20 @@ Prompt 03's A1 cells count as wave 1's cells on BananaInBowlTask, so they are no
 
 ## Status
 
-Last fold: December 6, 2026, 20:10 EST (T1 procedure, run in the owner's session; the previous fold was December 5, 21:00 EST). Job states from the owner's account; `yyuan418`'s jobs are not visible to it (`PrivateData=jobs`), so Lane B's come from the storage ledger, its run folders and its posts. Episode counts are the rows of each cell's `episode_results.jsonl`.
+Last fold: December 7, 2026, 14:50 EST (T1 procedure, run in the owner's session; the previous fold was December 6, 20:10 EST, and the other integrator session recorded four rulings in hub #106). Job states from the owner's account; `yyuan418`'s jobs are not visible to it (`PrivateData=jobs`), so Lane B's come from the storage ledger, its run folders and its posts. Episode counts are the rows of each cell's `episode_results.jsonl`.
 
 | Lane | Issue | Last merged pull request | Jobs running and pending | Episodes done (P0 to P5) | Notes |
 | --- | --- | --- | --- | --- | --- |
-| A | #60 | hub #97 `4b2bd95` (collision shape dumps of the added sets, December 5) | AMP1's C1 top-up: Ripple 7601157 pending (priority; needs an H200), Gemma 7601158, episode jobs 7601159 to 7601166 and stop 7601167 pending; CPU 7601174 (crash watchdog) and 7601175 (09:00 rule) running | AMP1 265: A1 90 (BananaInBowlTask P0 40, SmallerObjectButterInBinTask 30, BananasInCrateTask 10, FruitsOnionToPlateTask 10), C1 80 (10 on each of 8 tasks), A5 10, B12 15, D2, D4 and E10 70 | Campaign grid complete at 15:39 EST. The C1 top-up (80 episodes) needs Ripple to start by about 23:30 for every group to end by 09:00; groups that cannot are cancelled while pending. AMP1's videos are recompressed after the freeze, the swap on the owner's approval (owner, 20:25 EST). Session in tmux |
-| B1 | #61 | hub #98 `fa60841` (placement and test records, December 5) | none | not applicable | Handed off December 6, 13:13 EST (#61 comment 7462298803); submits no more jobs |
-| B2 | #61 | none since the first fold | Not visible. Ledger: last batch 18:59 EST (FLUX 3 Action 7600082) | pi0.5 1,057, FLUX 3 Action 941 (per test in `PROGRESS.md` row 26): C1 40 and C13 20 episodes per task on all 8 single-path tasks; F2, F3, A5 and B12 under way | May submit until Monday 06:00 for jobs that end by 09:00 (DECISION of December 6, 20:00 EST); not yet known whether B2's session has read it |
+| A | #60 | none since hub #97 (December 5) | none: the C1 top-up was cancelled twice while waiting for an H200 (7601157 to 7601167; 7617966 to 7617975) | AMP1 265: A1 90, C1 80 (5 per cell on 8 tasks), A5 10, B12 15, D2, D4 and E10 70 | Exploratory trace analysis posted (#60 comment 7471034517). Recompression of AMP1's videos after the freeze, the swap on the owner's approval. Session in tmux (job 7605513) |
+| B1 | #61 | hub #98 `fa60841` (December 5) | none | not applicable | Handed off December 6, 13:13 EST |
+| B2 | #61 | none | Not visible. Ledger: 40 batches from 11:42 to 13:00 EST, December 7 | pi0.5 1,121, FLUX 3 Action 1,297 (`PROGRESS.md` row 26): complete through P4; E11 and E12 in part | Jobs end by 14:30; the freeze reads the measures at 15:00 |
 | B3 | #61 | none | none | AMP1 C1 on the four C1-only tasks: moved to Lane A | Runs no AMP1 cells since December 5 (owner, `DECISION:` on #60 and #61) |
-| C | #62 | runner #9 `a1c9249`, #10 `6d0f7ba` (December 6) | Final pass 7578260 pending, begins Monday, December 7, 10:30 | not applicable | Interim results on #62 (18:27 EST run: 1,087 episodes, all scored). Allowance: spec rule plus a column clipped at 0 (owner, 20:25 EST). A 2-hourly check runs in its session (tmux). Hand-off note `reports/lane-c-handoff-2026-12-07.md` in the workspace |
-| D | #63 | eval #18 `b4382f9` and hub #103 `e6313af` (December 6, 11:43 EST) | Measures loop 7565288 running until Monday 08:57, 7580106 pending; identifiability top-ups: Gemma 7601139 pending (Blackwell) and labeler 7601140; Monday's 7601142 (from 09:05) and 7601143 | not applicable | AMP1 refusal labels confirmed (70, none a refusal). Interim analysis on 1,866 scored episodes (#63, 08:20 EST). Session in tmux |
-| E | #64 | hub #100 `be7b7b4` and workspace #22 `8be879f` (December 5, 23:14 EST) | none | not applicable | Done and handed off (December 6, 09:46 EST, #64 comment 7459283775). Session in tmux, watching for rulings |
+| C | #62 | runner #11 `0ba4aaa` (December 6) | none | not applicable | Final pass done (10:30 to 10:53, #62 comment 7487751295); exploratory analyses posted (comment 7472784268). Session in tmux |
+| D | #63 | eval #24 `868594a`, hub #107 `1862962` (December 7) | Measures loop 7617950 (every 5 minutes until 15:00); freeze fallback 7617951 at 17:00 | not applicable | Label audit recorded (14:37). The freeze reads the measures at 15:00 and is posted by 17:00. Session in tmux |
+| E | #64 | hub #100 `be7b7b4` (December 5) | none | not applicable | Done and handed off. Session in tmux |
 
 | Shared figure | Value at the last fold |
 | --- | --- |
-| Free space on the team share | 127 GB of 2.0 TB (December 6, 2026, 20:09 EST), down from 177 GB at the previous fold; the floor is 100 GB |
-| Ledger: outstanding projected bytes | 9.4 GB (8 live jobs of `mfazaeli3`, AMP1's C1 top-up; the helper sees each account's own jobs only) |
-| Time to each cutoff | Submissions closed Sunday 20:00, except B2 and A, which may submit for 10 more hours (Monday, December 7, 06:00) jobs that end by 09:00; Lane B hand-off in 13 hours (Monday, 09:00); Lane C's final pass in 14 hours (Monday, 10:30); analysis freeze in 22 hours (Monday, 18:00) |
+| Free space on the team share | 29 GB of 2.0 TB (December 7, 2026, 14:43 EST): 124 GB at 02:38, 56 GB from about 04:49 (`DEVIATIONS.md`, 2026-12-07), then B2's batches from 11:42; the floor is 10 GB |
+| Ledger: outstanding projected bytes | not read at this fold (B2's batches of 11:42 to 13:00 end by 14:30) |
+| Time to each cutoff | Submissions closed at 13:00; jobs end by 14:30; the freeze reads the measures at 15:00 and is posted by 17:00; the analysis freezes by 18:00 |
