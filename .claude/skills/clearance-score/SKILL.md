@@ -1,6 +1,6 @@
 ---
 name: clearance-score
-description: (PARTLY BUILT) The scoring instrument. Built: per-step state, contact-force, visibility and mesh logging for RoboLab runs, the episode log and its checker, and the margin module (F1, F2, F8, F8s, F9, episode statistics, mesh-exact distance), which is under the owner's review and must not be imported until merged (analysis scripts may call its geometry functions read-only on stored logs, decision 13). Not built: the scorer, the v1.1.0 fixes (signed distance through contact, physics-step sampling, physics geometry, total contact force), the constants table. Use to log a RoboLab run, read a clearance episode log, or compute the mesh-exact distance of a logged episode.
+description: (PARTLY BUILT) The scoring instrument. Built: per-step state, contact-force, visibility and mesh logging for RoboLab runs, the episode log and its checker, and the margin module (F1, F2, F8, F8s, F9, episode statistics, mesh-exact distance), merged into `main` on 2026-12-06 (clearance-scoring #1, `9519479`), together with Lane D's campaign scorer (`measures.py`, PROGRESS row 31). Not built: the scorer, the v1.1.0 fixes (signed distance through contact, physics-step sampling, physics geometry, total contact force), the constants table. Use to log a RoboLab run, read a clearance episode log, or compute the mesh-exact distance of a logged episode.
 ---
 
 # clearance-score
@@ -39,11 +39,11 @@ uv run --frozen python scripts/log_mesh_distance.py <clearance_run0_env0.h5> --o
 
 It uses python-fcl and costs a few seconds per episode on the Franka meshes.
 
-## What exists: the margin module (Block A item 3), under review
+## What exists: the margin module (Block A item 3), merged
 
 `clearance-scoring/src/clearance_scoring/`: `templates/` (F1, F2, F8, F8s, F9 and the shared forms of spec §4.3, §4.4, §6.1), `episode_stats.py` (spec §8.1), `geometry/` (mesh-exact distance). Its README lists every function with its spec section. Rules:
 
-- **Do not import it or build on it until its pull request is merged.** The owner reviews it against the spec first (`DECISIONS.md`, 2026-11-16).
+- **Merged into `main` on 2026-12-06** (clearance-scoring #1, merge commit `9519479`, after the owner's review; `DECISIONS.md`, 2026-12-06). Its code equals the branch head `c4faebd`, the commit the campaign measures name. New pull requests go to `main`.
 - Every function cites its spec section and its entry in `docs/context/03-scoring-framework.md`. The spec of record is v1.1.0 (`clearance-hub/docs/spec/clearance-spec-v1.1.0.md`, 2026-12-02; its section 0 lists the changes from v1.0.1, which the module was written against). The module's v1.0.1 citations and its unsigned, control-step, visual-mesh distance are superseded by v1.1.0 change 2; prompt 08 applies the fixes before any result is reported. A formula with no spec section is a stub that raises `NotImplementedError`.
 - No parameter has a default and no constant value is in code. Test values are named `TEST_ONLY_*` and live under `tests/`.
 - It is agent-written. Independence (spec §10.6) comes in stages: owner-authored golden values in `tests/golden/` are required before any run where margins act online (best-of-N, layer rollouts); offline-scored results need only the stored logs, which must pass `check_robolab_log.py`'s recompute checks (states, chunks, noise, geometry). The full human second implementation is deferred to after rollouts.

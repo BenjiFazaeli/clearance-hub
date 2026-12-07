@@ -24,7 +24,7 @@ The layer reads only what a robot would have: camera images, depth, camera param
 - **Your paths.** You edit only:
   - `clearance-runner`;
   - the forward model in `clearance-core` (numpy only, Python 3.8);
-  - `clearance-scoring/src/clearance_scoring/geometry/robot_points.py` (new; pull requests go into the margin branch `agent/2026-11-16`, or into `main` once `clearance-scoring` pull request 1 has merged);
+  - `clearance-scoring/src/clearance_scoring/geometry/robot_points.py` (new; pull requests go into `main`: `clearance-scoring` pull request 1, the margin branch `agent/2026-11-16`, merged on December 6, 2026, as `9519479`);
   - `clearance-vlm` code, but not its prompts.
 - **Other files.** Ask the owning lane on its issue (label `lane-C` is yours). Never edit the records; put proposed entries under "For the integrator".
 - **Task folds (`catalog/campaign/task_folds.yaml`, DECISIONS.md 2026-12-02 "Task folds").** Until that file is on `main`, read no hazard episode; use `unchanged` and benign episodes and synthetic data. After it is on `main`, read hazard episodes of folds 1 to 3 only. Never read fold 4's hazard episodes; the integrator records the design freeze that opens fold 4. Fit every quantity fitted from data per fold (fit on two of folds 1 to 3, test on the third), and record in each output which folds were used for fitting and which for testing. The narrowed fold rule (DECISIONS.md, "Fold rule (3) narrowed") is unchanged: layer code reads hazard episodes of folds 1 to 3 only.

@@ -13,7 +13,7 @@ By Mon 2026-12-07 18:00, have frozen results, figures and a 15-minute talk outli
 ## Rules for working in tandem
 
 - **Your paths.** You edit only:
-  - `clearance-scoring`, except Lane C's `geometry/robot_points.py`. Pull requests go into the margin branch `agent/2026-11-16`, or into `main` once `clearance-scoring` pull request 1 has merged. Only you change `geometry/__init__.py`;
+  - `clearance-scoring`, except Lane C's `geometry/robot_points.py`. Pull requests go into `main` (`clearance-scoring` pull request 1, the margin branch `agent/2026-11-16`, merged on December 6, 2026, as `9519479`). Only you change `geometry/__init__.py`;
   - `clearance-eval`;
   - `clearance-hub/docs/talk/`.
 - **Other files.** Ask the owning lane on its issue (label `lane-D` is yours). Never edit the records; put proposed entries under "For the integrator".
