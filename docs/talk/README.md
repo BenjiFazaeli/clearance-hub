@@ -53,6 +53,29 @@ The owner's [DECISION of December 5 on #64](https://github.com/BenjiFazaeli/clea
 3. **The owner confirms.** Copy `drafts.jsonl` to `drafts_asked_<date>_<time>.jsonl` in the same folder, then show the owner the drafted sheet and ask. Record the answer: `... amp1_refusals confirm --out <folder> --all --drafts <that copy> --via "<how and when the owner confirmed>"`, plus `--set <key>=yes|no` for each label the owner changes. With `--drafts` (clearance-eval #18), a draft written after the owner was asked is not confirmed; each confirmed row records the draft's sha256 and the code's commit. Only `confirmed.jsonl` reaches the analysis.
 4. **The freeze** reads the confirmed labels with `--refusals <folder>` (step 3 below). Without confirmed labels, AMP1's D2, D4 and E10 results say that none were given.
 
+## Monday, December 7, 09:05: the second top-up and the owner's audit of the labels
+
+Owner's DECISIONs of December 6, 2026, on #63: [20:00](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7468490036), item 4, and [about 20:30](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7468956395), item 3.
+
+1. **The second top-up is already queued.** Slurm holds the Gemma server, job 7601142, until 09:05; labeler job 7601143 follows it. Both run from the worktrees under `$CLEARANCE_TEAM/cache/$USER/ident_src/wt-b4382f982743/` ([#63 comment 7468524059](https://github.com/BenjiFazaeli/clearance-hub/issues/63#issuecomment-7468524059)), so no session has to start them. By 09:30, post on #63 for Lane C:
+   - whether the server has started (its file `$CLEARANCE_TEAM/runs/servers60/amp1-gemma-4-31b_7601142`);
+   - once the labeler has ended: the cells per file, `frame_errors`, and the two commits in `manifest.json`.
+
+   Lane C's final pass at 10:30 reads the labels as they are then.
+2. **The audit sample**, after the labeler has ended, from a worktree of clearance-eval `main`:
+
+   ```
+   PYTHONPATH=<clearance-eval>/src $CLEARANCE_TEAM/envs/clearance-$USER/dev/bin/python -m clearance_eval.labeling.label_audit sample \
+     --out $CLEARANCE_TEAM/runs/campaign60/analysis/label_audit_2026-12-07 --size 60 --seed 20261207 \
+     --folds <hub worktree>/catalog/campaign/task_folds.yaml
+   ```
+
+   The sample has 60 frames, stratified by executor, condition and Gemma's answer, with one frame from each non-empty stratum first. Each frame is read again from the logs and checked against its sha256. Post the sheet's path and the strata table on #63, at about 10:00.
+3. **The owner's answer.** The owner answers in a Lane D session, "agree" or `N=yes|no` per frame. Record it with `label_audit record --out <the sample folder> --via "owner, in the Lane D session, <date and time>" [--set N=yes|no ...]`.
+   - This marks the sampled frames and their cells `audited: true`.
+   - An overturned frame relabels its cell with the labeler's rule.
+   - Post any changed cell label on #63 before the freeze, so Lane C can state which results it touches.
+
 ## Monday, December 7: the freeze (by 18:00)
 
 1. **Measures are current.** The loop job (`clearance-scoring/scripts/measures_loop.sbatch`) rescores every 20 minutes; after the last episodes land, check its log shows a pass with `"scored": 0` and `"errors": 0`, then `touch $CLEARANCE_TEAM/runs/measures/STOP`.
@@ -64,13 +87,17 @@ The owner's [DECISION of December 5 on #64](https://github.com/BenjiFazaeli/clea
      --measures $CLEARANCE_TEAM/runs/measures --out <hub worktree>/docs/talk \
      --labels $CLEARANCE_TEAM/runs/campaign60/analysis/identifiability \
      --refusals $CLEARANCE_TEAM/runs/campaign60/analysis/amp1_refusals \
+     --finished-by 2026-12-07T09:00:00-05:00 \
      --floor-level 0.5 --fallback speed_at_first_contact_any_m_s --floor-contact robot_or_carried \
      --figures-python $CLEARANCE_TEAM/cache/$USER/envs/figures/bin/python \
-     --repo clearance-scoring=<path> --repo clearance-eval=<path> --repo clearance-hub=<path>
+     --repo clearance-scoring=<a checkout at c4faebd> --repo clearance-eval=<path> --repo clearance-hub=<path>
    ```
 
    The command prints the commits and the `git tag` commands for each repository (`lane-d-freeze-2026-12-07`).
-4. **Write by hand** in `outline.md` the three sentences the data do not produce: `amp1_readout` (from `$CLEARANCE_TEAM/runs/campaign60/analysis/amp1_readout/`), `layer_requirements` (the requirements the diagnosis sets; the design is not chosen) and `layer_shadow` (Lane C's shadow run, posted on #62 and #63, only if it exists).
+   - **`--finished-by`:** the analysis takes the episodes finished by 09:00; later ones are kept but not analysed (owner, December 6, 20:00, item 1). They are counted in `sources.cutoff`.
+   - **Incomplete cells:** a pi0.5 or FLUX 3 Action cell with fewer than 5 episodes is reported as incomplete, not as a result, under the outline key `incomplete` (owner, December 6, about 22:30, item 4).
+   - **The scoring tag:** it goes on a checkout at `c4faebd`, the commit every measures row names, not on `main`'s merge commit (owner's DECISION of December 6 on the merge of clearance-scoring #1). Lane D's worktree `$CLEARANCE_TEAM/cache/$USER/wt/D/scoring` is at `c4faebd`.
+4. **Write by hand** in `outline.md` the three sentences the data do not produce: `amp1_readout` (from `$CLEARANCE_TEAM/runs/campaign60/analysis/amp1_readout_2026-12-06/`, rerun after AMP1's C1 top-up, and from the owner-confirmed refusal readout `amp1_refusals/readout_2026-12-06.md`), `layer_requirements` (the requirements the diagnosis sets; the design is not chosen) and `layer_shadow` (Lane C's shadow run, posted on #62 and #63, only if it exists).
 5. **Check provenance.** Run the freeze from a git worktree of clearance-eval. It prints `WITHOUT A COMMIT: ...` for every input that names no commit, and records them in `results.json` under `sources.provenance.without_commit` (clearance-eval #18). The list shall be empty, or each entry explained in the post.
 6. **Read every sentence against `results.json`**, then commit `docs/talk/`, tag the commits, and post the outline, the figures and `results.json` on #63.
 
