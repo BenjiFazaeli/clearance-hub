@@ -1,4 +1,4 @@
-"""Campaign runs on Isaac Sim 6.0.1 (prompt 03): run folders, episode-level resume, the storage gate
+"""Campaign runs on Isaac Sim 6.0.1: run folders, episode-level resume, the storage gate
 and the bytes-per-episode report. Used by ops/campaign60.sbatch through scripts/campaign60.py.
 
 A campaign run folder is $CLEARANCE_TEAM/runs/campaign60/<executor>/<variant>/, named by what it holds

@@ -1,11 +1,11 @@
-"""The shared storage ledger of campaign submissions (Lane A follow-up, 2026-12-02).
+"""The shared storage ledger of campaign submissions.
 
 Every launcher that submits episode jobs appends one row per job to
 ``$CLEARANCE_TEAM/coord/storage_ledger.tsv``: time, user, job id, lane, executor, runs and the bytes
 the job is projected to write. Before a batch, a launcher sums the projections of the ledger's jobs
 that are still pending or running for any user, and refuses the batch when the team share's free
-space, less that sum and the batch's own projection, would fall below the owner's floor
-(DECISIONS 2026-12-02: 100 GB). The file is created with a header row, group-writable, so every
+space, less that sum and the batch's own projection, would fall below the floor of free space
+that the run config sets. The file is created with a header row, group-writable, so every
 account's launchers share it.
 """
 

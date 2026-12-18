@@ -1,3 +1,3 @@
-"""Hub for the Clearance workspace: repo manifest, bootstrap scripts, Slurm and Hermes harness, shared agent rules, exported specifications, and the progress and decision logs."""
+"""Helpers of the Clearance hub: the test catalog, the baseline tables, the sweep planner, campaign run folders and storage accounting."""
 
 __version__ = "0.0.1"

@@ -2,7 +2,7 @@
 
 AMP1 (the amp-split harness) runs one task per simulator instance with `--num-runs N`, so a
 task's N episodes are the run indices 0 to N - 1 of one run folder, and a job that ends early
-is resubmitted with the same folder to run the missing indices (DECISIONS 2026-11-23). A task's
+is resubmitted with the same folder to run the missing indices. A task's
 episodes may therefore come from more than one job, which `baselines.filter_table` refuses by
 design; this module pools by run index instead and names the jobs of every task.
 
