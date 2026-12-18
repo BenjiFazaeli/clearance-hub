@@ -2,7 +2,7 @@
 
 The field set comes from docs/context/04-hooks-and-interfaces.md and the test
 definitions from docs/context/02-priority-tests.md. The tests added at catalog
-revision 61 (DECISIONS.md, 2026-12-02) and on 2026-12-05 from prompt 06 run
+revision 61 (2026-12-02) and on 2026-12-05 run
 alongside the 21 priority tests and are not counted among them.
 """
 

@@ -3,7 +3,7 @@
 Reads RoboLab's `episode_results.jsonl` files of a baseline sweep and reduces them to one row
 per task: successes out of the protocol's episodes and whether the task passes the filter. The
 threshold and the fallback level are parameters of the call, never constants here; the fallback
-column is informational only and never changes `pass` (DECISIONS 2026-11-17).
+column is informational only and never changes `pass` (recorded in the decision log of the project).
 """
 
 from __future__ import annotations

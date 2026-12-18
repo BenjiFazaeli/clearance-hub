@@ -1,4 +1,4 @@
-"""Recompress the episode videos of a finished run folder (decision 28, owner 2026-12-02).
+"""Recompress the episode videos of a finished run folder.
 
 RoboLab records episode videos with libx264 at preset ultrafast, CRF 23. This re-encodes them at
 preset slow and the same CRF (the saving comes from the preset: 29 to 43 percent of the original
@@ -10,7 +10,7 @@ into the run folder's ``recompress_manifest.tsv``; a later run skips what the ma
 
 Only finished episodes are touched: those with a done marker (``done/episode_NNN.json``, written
 by ops/campaign60.sbatch after the log check) whose job is no longer in the queue. The request
-store is never re-encoded (decision 28, amended: lossless compression only; ``scripts/npz_deflate.py``).
+store is never re-encoded (it is only compressed losslessly, by ``scripts/npz_deflate.py``).
 
 Sibling: ``ops/video_recompress.sbatch`` is the two-phase tool for the pre-campaign backlog (a
 verified hidden copy first, the swap after the owner's approval). It uses the same ffmpeg setting

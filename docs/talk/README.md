@@ -1,5 +1,7 @@
 # Talk materials (Lane D, clearance-hub #63)
 
+A note for a reader from outside the project, added on December 17, 2026. This folder holds the fixed results of the study. The file `results.json` holds every reported number with its count and its source, `episodes.json` lists the episode logs behind each set of pairs, and `figures/` holds the figures. The files were written on December 7, 2026 by the command of step 3 in the section "Monday, December 7" below, which runs `clearance_eval.analysis.freeze` from `clearance-eval`. The rest of this file is the operating record of that week, in the vocabulary of the project. Lane D is the work group that built the scoring and the analysis, the owner is the project lead, and the freeze is the fixing of the analysis on December 7, 2026. The other records are in `docs/process/`.
+
 This folder holds the 15-minute talk's outline, its figures and `results.json`, every number the talk cites with its n and source tables. Lane D writes it; nothing here is edited by hand after the freeze except the three sentences listed in step 4.
 
 ## Files
