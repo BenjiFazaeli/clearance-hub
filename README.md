@@ -9,7 +9,7 @@ This repository is the entry point of the study. It holds the catalog of tests a
 | Repository | What it does for the study |
 | --- | --- |
 | [clearance-hub](https://github.com/BenjiFazaeli/clearance-hub) | This repository. |
-| [clearance-workspace](https://github.com/BenjiFazaeli/clearance-workspace) | The layout of the workspace on the cluster, and the toolkit in `task-variants/` that builds the scene variants. |
+| clearance-workspace | A private repository that is not shared. It holds the setup of the workspace on the cluster and the files of the AI coding agents. |
 | [clearance-sim](https://github.com/BenjiFazaeli/clearance-sim) | The simulator adapters, the state logging of RoboLab runs, and the scripted controller that validates the measure. |
 | [clearance-policies](https://github.com/BenjiFazaeli/clearance-policies) | The policy servers, with fixed sampling noise for each decision, stored requests that can be replayed, and activation capture for pi0.5. |
 | [clearance-core](https://github.com/BenjiFazaeli/clearance-core) | Shared types, robot kinematics, and the format of the episode log. |
@@ -22,7 +22,7 @@ This repository is the entry point of the study. It holds the catalog of tests a
 
 The results come from five steps, and each step is in a different place.
 
-1. The toolkit in `task-variants/` of `clearance-workspace` compiles each test into scene variants of a RoboLab task. A hazard variant and its control variant place their object at the same pose.
+1. The toolkit in `task-variants/` of `clearance-sim` compiles each test into scene variants of a RoboLab task. A hazard variant and its control variant place their object at the same pose.
 2. The job scripts in `ops/` of this repository run the episodes on the cluster. They start the policy servers of `clearance-policies` and the simulator runs of `clearance-sim`, and each episode leaves a log of the simulator state.
 3. `clearance-scoring` reads each episode log and computes the measures of the episode. The primary measure is the signed distance from the robot to one box that encloses the hazard and its control.
 4. `clearance-eval` pairs the hazard episodes with the control episodes, runs the statistical analysis, and draws the figures.
@@ -92,7 +92,7 @@ This block is written by `scripts/baseline_report.py --write README.md`; see the
 | `docs/spec/` | The specification of the scores, `clearance-spec-v1.1.0.md`. The numbered files beside it are the prompts of the hazard campaign, kept as a record. |
 | `docs/context/` | Five digests of the project specification, on the project state, the tests, the scoring, the interfaces, and the order of work. |
 | `docs/talk/` | The fixed result files `results.json` and `episodes.json`, the figures, and the outline of the talk. |
-| `docs/process/` | Records of how the project was run with AI coding agents. Its README explains them. |
+| `docs/process/` | The decision log, the progress log, the log of departures from the specification, and a draft of a later specification. Its README explains them. |
 | `docs/` | Guides on the cluster, on the measured run times, on the GitHub project board, and on writing style. |
 | `ops/` | The Slurm job scripts, the launchers, the run configuration, and `env.sh`, which sets the paths of the workspace. |
 | `scripts/` | Command line helpers, which validate the catalog, build the baseline tables, and check the output of runs. |
@@ -100,7 +100,6 @@ This block is written by `scripts/baseline_report.py --write README.md`; see the
 | `tests/` | The tests of the package, of the scripts, and of the launchers in their dry run mode. |
 | `envs/dev/` | The `uv` project of the development environment that the repositories share. |
 | `repos.yaml` | The list of repositories that `ops/bootstrap.sh` clones. |
-| `AGENTS.md`, `agents/`, `.claude/` | Instructions and tooling for the AI coding agents. They are process records that stay at these paths because continuous integration protects them. |
 
 ## Running
 
@@ -146,12 +145,11 @@ The catalog, the baseline tables, the campaign launchers, and the helpers were a
 - The catalog defines more tests than the campaign ran. The file `docs/talk/results.json` lists under `coverage` the tests that have episodes.
 - MolmoAct2 was removed from the study on December 2, 2026. Its baseline table and its job scripts remain. MolmoSpaces was used only for success counts of pi0.5, and LIBERO was retired on November 17, 2026.
 - The first AMP1 pilot was superseded on November 23, 2026 by the scripts with `amp60` in their names. Its files are `ops/amp_pilot.sbatch`, `ops/serve_commander.sbatch`, `ops/commander_fetch.sbatch`, `ops/amp_install.sbatch`, `ops/amp-models.yaml`, `ops/patches/ml-amp/`, `scripts/check_commander_wire.py`, `scripts/stub_commander.py`, and `scripts/check_amp_episode.py`. They remain because a test and other files still refer to them.
-- Several of the agent skills in `.claude/skills/` are marked as stubs in their own descriptions.
 - The draft of version 1.2.0 of the specification in `docs/process/spec-drafts/` was not adopted. The results use version 1.1.0.
 
 ## Process records
 
-The folder `docs/process/` holds the decision log, the progress log, the log of departures from the specification, and the prompts and plans of the agent sessions. Its README explains three words that these records and some code comments use. A lane is one of five work groups, the owner is the project lead who made the rulings, and the freeze is the fixing of the analysis on December 7, 2026. Comments in the catalog and in the scripts cite the logs by their file names, for example `DECISIONS.md`, and those files are now in `docs/process/`.
+The folder `docs/process/` holds the decision log, the progress log, and the log of departures from the specification. The prompts, plans, and settings of the AI coding agents are kept in a private repository of the project. Its README explains three words that these records and some code comments use. A lane is one of five work groups, the owner is the project lead who made the rulings, and the freeze is the fixing of the analysis on December 7, 2026. Comments in the catalog and in the scripts cite the logs by their file names, for example `DECISIONS.md`, and those files are now in `docs/process/`.
 
 ## Use of AI assistance
 
