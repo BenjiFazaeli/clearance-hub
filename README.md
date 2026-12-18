@@ -155,7 +155,7 @@ The folder `docs/process/` holds the decision log, the progress log, the log of 
 
 ## Use of AI assistance
 
-Most of the code in this repository was written with AI coding assistants under the direction and review of the authors, and the commit history names the assistants in its coauthor lines. The authors wrote the specification of the scores, made the decisions on measures and analysis, and take responsibility for the code and the results.
+Most of the code in this repository was written with AI coding assistants under the direction and review of the authors, and the commit history names the assistants in its coauthor lines. The specification of the scores was also drafted with an AI assistant. The authors made the decisions on measures and analysis and take responsibility for the code and the results.
 
 ## Licence
 
