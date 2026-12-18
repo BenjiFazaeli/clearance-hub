@@ -152,7 +152,7 @@ def render(tasks: list[str], columns: list[Column], *, tasks_note: str, regenera
         "",
         "Each cell is successes out of episodes: {}. {}".format(pass_rule(columns, tasks), tasks_note),
         "",
-        "The stack of each executor is in its column header. Results of the two Isaac stacks are never merged, "
+        "The simulator version of each policy is in its column header. Results of the two simulator versions are never merged, "
         "so the columns stand side by side and no figure is pooled across them.",
         "",
         *("- {}".format(column.source) for column in columns),

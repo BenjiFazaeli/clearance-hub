@@ -38,7 +38,7 @@ COLUMNS = (
 AMP1_TABLE = "amp1_isaac6.yaml"
 TASKS_NOTE = (
     "The rows are the tasks in the pass sets of both pi0.5 and FLUX 3 Action, which are AMP1's baseline "
-    "task set (`DECISIONS.md`, 2026-11-23), in the order of `catalog/baselines/amp1_groups.txt`."
+    "task set, in the order of `catalog/baselines/amp1_groups.txt`."
 )
 REGENERATE = (
     "This block is written by `scripts/baseline_report.py --write README.md`; see the script for the "
