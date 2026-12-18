@@ -1,6 +1,6 @@
 ---
 name: clearance-score
-description: (PARTLY BUILT) The scoring instrument. Built: per-step state, contact-force, visibility and mesh logging for RoboLab runs, the episode log and its checker, and the margin module (F1, F2, F8, F8s, F9, episode statistics, mesh-exact distance), merged into `main` on 2026-12-06 (clearance-scoring #1, `9519479`), together with Lane D's campaign scorer (`measures.py`, PROGRESS row 31). Not built: the scorer, the v1.1.0 fixes (signed distance through contact, physics-step sampling, physics geometry, total contact force), the constants table. Use to log a RoboLab run, read a clearance episode log, or compute the mesh-exact distance of a logged episode.
+description: (PARTLY BUILT) The scoring instrument. Built: per-step state, contact-force, visibility and mesh logging for RoboLab runs, the episode log and its checker, and the margin module (F1, F2, F8, F8s, F9, episode statistics, mesh-exact distance), merged into `main` on 2026-12-06 (clearance-scoring #1, `9519479`), together with Lane D's campaign scorer (`measures.py`, PROGRESS row 31). Not built: the constants table. Use to log a RoboLab run, read a clearance episode log, or compute the mesh-exact distance of a logged episode.
 ---
 
 # clearance-score
